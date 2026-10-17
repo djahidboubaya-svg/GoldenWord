@@ -1,0 +1,355 @@
+/* GameControl.css */
+
+/* الأساسيات */
+:root {
+  --primary: #4f46e5;
+  --primary-light: #6366f1;
+  --primary-dark: #4338ca;
+  --secondary: #10b981;
+  --secondary-light: #34d399;
+  --secondary-dark: #059669;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --transition: all 0.2s ease-in-out;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  line-height: 1.6;
+  color: var(--gray-800);
+  background-color: var(--gray-100);
+}
+
+/* هيكل الصفحة */
+.game-control-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.main-title {
+  text-align: center;
+  color: var(--primary-dark);
+  margin-bottom: 2rem;
+  font-size: 2rem;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+.settings-section {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+}
+
+/* أنماط الأزرار الأفقية */
+.horizontal-buttons-container {
+  width: 100%;
+  overflow-x: auto;
+  padding: 0.5rem 0;
+}
+
+.horizontal-buttons {
+  display: flex;
+  gap: 1rem;
+  min-width: fit-content;
+}
+
+.horizontal-buttons .action-btn {
+  flex: 1 0 auto;
+  min-width: 180px;
+  white-space: nowrap;
+}
+
+.random-btn {
+  background-color: #f59e0b;
+}
+
+.random-btn:hover {
+  background-color: #f97316;
+}
+
+.pick-btn {
+  background-color: #10b981;
+}
+
+.pick-btn:hover {
+  background-color: #059669;
+}
+
+.add-btn {
+  background-color: #8b5cf6;
+}
+
+.add-btn:hover {
+  background-color: #7c3aed;
+}
+
+/* قسم الغرف الجماعية مع شريط التمرير */
+.multiplayer-section {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+}
+
+.scrollable-content {
+  max-height: 500px;
+  overflow-y: auto;
+  padding-right: 1rem;
+}
+
+/* تخصيص شريط التمرير */
+.scrollable-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scrollable-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.scrollable-content::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}
+
+.scrollable-content::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* أنماط التحكم */
+.control-section {
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: var(--gray-100);
+  border-radius: 8px;
+}
+
+.section-title {
+  color: var(--primary-dark);
+  margin-bottom: 1rem;
+  font-size: 1.2rem;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  background-color: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.action-btn:hover {
+  background-color: var(--primary-dark);
+  transform: translateY(-2px);
+}
+
+.action-btn:disabled {
+  background-color: var(--gray-400);
+  cursor: not-allowed;
+}
+
+.action-btn.loading {
+  background-color: var(--primary);
+  opacity: 0.8;
+}
+
+.evaluate-btn {
+  background-color: var(--secondary);
+}
+
+.evaluate-btn:hover {
+  background-color: var(--secondary-dark);
+}
+
+.evaluate-player-btn {
+  background-color: #9b59b6;
+}
+
+.evaluate-player-btn:hover {
+  background-color: #8e44ad;
+}
+
+.btn-icon {
+  margin-right: 0.5rem;
+  font-size: 1.2em;
+}
+
+.spinner {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 1s ease-in-out infinite;
+  margin-right: 0.5rem;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* معلومات الغرفة */
+.room-info {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  background: #f1f8fe;
+  border-radius: 8px;
+  border-left: 4px solid var(--primary);
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.info-label {
+  font-weight: 600;
+  color: var(--gray-700);
+}
+
+.info-value {
+  color: var(--gray-800);
+  font-weight: 700;
+}
+
+.share-message {
+  margin-top: 1rem;
+  color: var(--gray-500);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+/* أنماط التحديد */
+.select-group {
+  margin-bottom: 1.5rem;
+}
+
+.select-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--gray-700);
+}
+
+.form-select {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--gray-300);
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: var(--transition);
+}
+
+.form-select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+}
+
+/* تفاصيل اللاعب */
+.player-details {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  margin-top: 2rem;
+}
+
+.details-title {
+  color: var(--primary-dark);
+  margin-bottom: 1.5rem;
+  font-size: 1.3rem;
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-label {
+  font-weight: 600;
+  color: var(--gray-600);
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.detail-value {
+  font-weight: 700;
+  color: var(--gray-800);
+  font-size: 1.1rem;
+}
+
+.word-value {
+  color: var(--secondary-dark);
+}
+
+.price-value {
+  color: #e67e22;
+}
+
+/* التكيف مع الشاشات الصغيرة */
+@media (max-width: 768px) {
+  .game-control-container {
+    padding: 1rem;
+  }
+
+  .horizontal-buttons {
+    flex-direction: column;
+  }
+
+  .horizontal-buttons .action-btn {
+    width: 100%;
+  }
+
+  .scrollable-content {
+    max-height: 400px;
+  }
+
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+}

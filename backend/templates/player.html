@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صفحة اللاعب _الكلمةالذهبية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/static/audio_effects.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        button:active, .letter-card:active, .simple-number-btn:active {
+            transform: scale(0.95) !important;
+            transition: transform 0.08s ease;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 15px;
+            overflow: auto;
+        }
+
+        /* Style pour le mode plein écran */
+        body.fullscreen {
+            padding: 5px;
+        }
+
+        #gameSection {
+            height: auto;
+            min-height: 100vh;
+            width: 100%;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body.fullscreen #gameSection {
+            padding: 10px;
+        }
+
+        #gameSection::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #gameSection::-webkit-scrollbar-thumb {
+            background: rgba(255,215,0,0.5);
+            border-radius: 3px;
+        }
+
+        .join-form {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 500px;
+            animation: fadeInDown 1s ease-out;
+            margin-bottom: 20px;
+        }
+
+        body.fullscreen .join-form {
+            max-width: 95%;
+            padding: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            text-shadow: 0 0 5px rgba(0,0,0,0.7);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.95);
+            text-align: center;
+        }
+
+        button {
+            background: #FFD700;
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1.3rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: scale(1.03);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            margin-bottom: 25px;
+            animation: fadeInDown 1s ease-out;
+            text-align: center;
+            width: 100%;
+        }
+
+        body.fullscreen .header {
+            margin-bottom: 15px;
+        }
+
+        .title {
+            font-size: 2rem;
+            text-shadow: 0 0 10px rgba(0,0,0,0.5);
+            margin-bottom: 8px;
+        }
+
+        body.fullscreen .title {
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+
+        body.fullscreen .subtitle {
+            font-size: 1.2rem;
+        }
+
+        .quote-container {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            max-width: 100%;
+            animation: fadeIn 2s ease-out;
+            text-align: center;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        body.fullscreen .quote-container {
+            padding: 12px;
+            margin: 10px 0;
+        }
+
+        .quote {
+            font-size: 1.4rem;
+            line-height: 1.5;
+            text-shadow: 0 0 5px rgba(0,0,0,0.7);
+            text-align: center;
+        }
+
+        body.fullscreen .quote {
+            font-size: 1.3rem;
+        }
+
+        .letters-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            max-width: 100%;
+            margin: 0 auto 25px;
+            animation: slideInUp 1s ease-out;
+            padding: 10px;
+        }
+
+        body.fullscreen .letters-container {
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 8px;
+        }
+
+        /* تحسين البطاقات للهواتف */
+        .letter-card {
+            width: 100px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            position: relative;
+            transition: all 0.3s ease;
+            animation: popIn 0.5s ease-out;
+            cursor: pointer;
+            overflow: hidden;
+            border: 3px solid #FFD700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body.fullscreen .letter-card {
+            width: 90px;
+            height: 110px;
+        }
+
+        .letter-card:hover {
+            transform: scale(1.1);
+            z-index: 10;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.7);
+        }
+
+        /* الحرف في الزاوية العلوية اليمنى */
+        .letter-corner-top {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            font-size: 1.4rem;
+            font-weight: 900;
+            color: #1a2a6c;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.9);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #FFD700;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        body.fullscreen .letter-corner-top {
+            font-size: 1.3rem;
+            width: 28px;
+            height: 28px;
+            top: 5px;
+            right: 5px;
+        }
+
+        /* الترتيب الأبجدي في الزاوية السفلية اليسرى */
+        .letter-order-bottom {
+            position: absolute;
+            bottom: 6px;
+            left: 6px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #b21f1f;
+            background: rgba(255, 255, 255, 0.95);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #1a2a6c;
+            z-index: 2;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        body.fullscreen .letter-order-bottom {
+            font-size: 1rem;
+            width: 26px;
+            height: 26px;
+            bottom: 5px;
+            left: 5px;
+        }
+
+        /* تحسين حجم وعرض الصورة - في وسط البطاقة أفقياً وعمودياً */
+        .letter-image-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 10px;
+        }
+
+        body.fullscreen .letter-image-container {
+            padding: 8px;
+        }
+
+        .letter-image {
+            max-width: 70%;
+            max-height: 70%;
+            object-fit: contain;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.4));
+            transition: transform 0.3s ease;
+        }
+
+        .letter-card:hover .letter-image {
+            transform: scale(1.08);
+        }
+
+        .controls-bar {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .controls-bar {
+                top: 5px;
+                left: 5px;
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+        }
+
+        .control-btn {
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            width: auto;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border: 1px solid #FFD700;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 215, 0, 0.8);
+            color: #000;
+        }
+
+        .timer {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            font-size: 1.4rem;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 6px 12px;
+            border-radius: 8px;
+            animation: pulse 2s infinite;
+            z-index: 100;
+            border: 2px solid #FFD700;
+        }
+
+        body.fullscreen .timer {
+            font-size: 1.3rem;
+            padding: 5px 10px;
+        }
+
+        @media (max-width: 768px) {
+            .timer {
+                top: 5px;
+                right: 5px;
+                font-size: 1.2rem;
+                padding: 4px 8px;
+            }
+        }
+
+        .input-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto 25px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            position: relative;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        body.fullscreen .input-area {
+            padding: 12px;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .input-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        body.fullscreen .input-row {
+            gap: 10px;
+        }
+
+        /* تحسين حجم خط الإدخال للهواتف */
+        #wordInput {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.95);
+            text-align: center;
+            font-weight: bold;
+            color: #1a2a6c;
+            border: 3px solid #FFD700;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        body.fullscreen #wordInput {
+            padding: 12px;
+            font-size: 1.2rem;
+            border-width: 2px;
+        }
+
+        .price-input {
+            width: 100%;
+            max-width: 150px;
+            padding: 15px;
+            font-size: 1.3rem;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.95);
+            text-align: center;
+            font-weight: bold;
+            color: #b21f1f;
+            border: 3px solid #1a2a6c;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+
+        body.fullscreen .price-input {
+            padding: 12px;
+            font-size: 1.2rem;
+            max-width: 140px;
+            border-width: 2px;
+        }
+
+        /* تكبير تسمية السعر */
+        .price-label {
+            font-size: 1.2rem;
+            color: #FFD700;
+            font-weight: bold;
+            white-space: nowrap;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        body.fullscreen .price-label {
+            font-size: 1.1rem;
+        }
+
+        .submit-btn {
+            width: 100%;
+            max-width: 200px;
+            padding: 15px;
+            font-size: 1.3rem;
+            white-space: nowrap;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            border: 3px solid #2E7D32;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        body.fullscreen .submit-btn {
+            padding: 12px;
+            font-size: 1.2rem;
+            border-width: 2px;
+        }
+
+        .result {
+            margin: 15px 0;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            display: none;
+            max-width: 100%;
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .success {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.8), rgba(46, 125, 50, 0.8));
+            border: 2px solid #4CAF50;
+        }
+
+        .error {
+            background: linear-gradient(135deg, rgba(244, 67, 54, 0.8), rgba(183, 28, 28, 0.8));
+            border: 2px solid #f44336;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #FFD700;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        .fullscreen-btn {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: 2px solid #FFD700;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s;
+        }
+
+        .fullscreen-btn:hover {
+            background: rgba(255, 215, 0, 0.8);
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            .fullscreen-btn {
+                bottom: 5px;
+                left: 5px;
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* لوحة الأرقام المبسطة */
+        .number-pad-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease-out;
+            padding: 15px;
+        }
+
+        .simple-number-pad {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.9);
+            border: 3px solid #FFD700;
+            max-width: 320px;
+            width: 100%;
+            animation: slideInUp 0.4s ease-out;
+        }
+
+        .number-pad-display {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            font-size: 1.8rem;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #1a2a6c;
+            font-weight: bold;
+            border: 2px solid #FFD700;
+            min-height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            letter-spacing: 1px;
+        }
+
+        .simple-number-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .simple-number-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            padding: 15px;
+            font-size: 1.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #1a2a6c;
+            transition: all 0.2s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            min-height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .simple-number-btn:hover {
+            background: #FFD700;
+            transform: scale(1.03);
+        }
+
+        .simple-number-btn:active {
+            transform: scale(0.97);
+        }
+
+        .done-btn-container {
+            display: flex;
+            justify-content: center;
+        }
+
+        .simple-done-btn {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.4rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            width: 100%;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+            min-height: 50px;
+        }
+
+        .simple-done-btn:hover {
+            background: linear-gradient(135deg, #45a049, #1b5e20);
+            transform: scale(1.03);
+        }
+
+        /* Style pour la boîte de dialogue de saisie de mot */
+        .word-dialog-container {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.9);
+            border: 3px solid #FFD700;
+            max-width: 500px;
+            width: 100%;
+            animation: slideInUp 0.4s ease-out;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 768px) {
+            .word-dialog-container {
+                max-width: 95%;
+                padding: 15px;
+                max-height: 90vh;
+            }
+        }
+
+        .word-dialog-display {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            font-size: 1.6rem;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #1a2a6c;
+            font-weight: bold;
+            border: 2px solid #FFD700;
+            min-height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            letter-spacing: 1px;
+            word-break: break-all;
+        }
+
+        .word-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .word-control-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            padding: 12px;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #1a2a6c;
+            transition: all 0.2s;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .word-control-btn:hover {
+            background: #FFD700;
+            transform: scale(1.03);
+        }
+
+        .word-dialog-letters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(80px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+        }
+
+        .letter-card:nth-child(2n) {
+            animation-delay: 0.1s;
+        }
+
+        .letter-card:nth-child(3n) {
+            animation-delay: 0.2s;
+        }
+
+        .letter-card:nth-child(4n) {
+            animation-delay: 0.3s;
+        }
+
+        .letter-card.clicked {
+            animation: glow 0.5s ease;
+        }
+
+        /* تحسينات للهواتف الصغيرة جداً */
+        @media (max-width: 360px) {
+            .letter-card {
+                width: 85px;
+                height: 100px;
+            }
+
+            .letter-corner-top {
+                font-size: 1.2rem;
+                width: 26px;
+                height: 26px;
+            }
+
+            .letter-order-bottom {
+                font-size: 1rem;
+                width: 24px;
+                height: 24px;
+            }
+
+            .title {
+                font-size: 1.7rem;
+            }
+
+            .subtitle {
+                font-size: 1.1rem;
+            }
+
+            .quote {
+                font-size: 1.2rem;
+            }
+
+            #wordInput {
+                font-size: 1.2rem;
+                padding: 12px;
+            }
+
+            .price-input {
+                font-size: 1.2rem;
+                padding: 12px;
+                max-width: 130px;
+            }
+
+            .price-label {
+                font-size: 1.1rem;
+            }
+
+            .simple-number-pad {
+                padding: 15px;
+            }
+
+            .number-pad-display {
+                font-size: 1.6rem;
+                padding: 12px;
+                min-height: 55px;
+            }
+
+            .simple-number-btn {
+                padding: 12px;
+                font-size: 1.4rem;
+                min-height: 45px;
+            }
+
+            .simple-done-btn {
+                padding: 12px 25px;
+                font-size: 1.3rem;
+                min-height: 45px;
+            }
+        }
+
+        /* تحسينات للهواتف الكبيرة */
+        @media (min-width: 768px) {
+            .letter-card {
+                width: 120px;
+                height: 140px;
+            }
+
+            .letter-corner-top {
+                font-size: 1.6rem;
+                width: 35px;
+                height: 35px;
+                top: 8px;
+                right: 8px;
+            }
+
+            .letter-order-bottom {
+                font-size: 1.2rem;
+                width: 32px;
+                height: 32px;
+                bottom: 8px;
+                left: 8px;
+            }
+
+            .title {
+                font-size: 2.2rem;
+            }
+
+            .subtitle {
+                font-size: 1.4rem;
+            }
+
+            .quote {
+                font-size: 1.5rem;
+            }
+
+            .letters-container {
+                gap: 20px;
+                max-width: 90%;
+            }
+
+            .input-row {
+                flex-direction: row;
+                gap: 20px;
+            }
+
+            #wordInput {
+                font-size: 1.4rem;
+            }
+
+            .price-input {
+                font-size: 1.4rem;
+            }
+
+            .simple-number-pad {
+                max-width: 350px;
+            }
+
+            .input-area {
+                max-width: 90%;
+            }
+        }
+
+        /* تحسينات للشاشات الكبيرة */
+        @media (min-width: 1024px) {
+            body {
+                padding: 20px;
+            }
+
+            #gameSection {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .letter-card {
+                width: 150px;
+                height: 170px;
+            }
+
+            .letter-corner-top {
+                font-size: 1.8rem;
+                width: 40px;
+                height: 40px;
+                top: 10px;
+                right: 10px;
+            }
+
+            .letter-order-bottom {
+                font-size: 1.4rem;
+                width: 36px;
+                height: 36px;
+                bottom: 10px;
+                left: 10px;
+            }
+
+            .title {
+                font-size: 2.5rem;
+            }
+
+            .subtitle {
+                font-size: 1.6rem;
+            }
+
+            .quote {
+                font-size: 1.8rem;
+            }
+
+            .simple-number-pad {
+                max-width: 400px;
+                padding: 25px;
+            }
+
+            .letters-container {
+                max-width: 80%;
+                gap: 25px;
+            }
+
+            .input-area {
+                max-width: 80%;
+            }
+        }
+
+        /* تحسينات للأجهزة اللوحية المتوسطة */
+        @media (min-width: 768px) and (max-width: 1023px) {
+            .letters-container {
+                max-width: 90%;
+            }
+
+            .input-area {
+                max-width: 90%;
+            }
+        }
+
+        /* تحسينات للشاشات الصغيرة جداً */
+        @media (max-width: 320px) {
+            .letter-card {
+                width: 75px;
+                height: 90px;
+            }
+
+            .letter-corner-top {
+                font-size: 1.1rem;
+                width: 24px;
+                height: 24px;
+            }
+
+            .letter-order-bottom {
+                font-size: 0.9rem;
+                width: 22px;
+                height: 22px;
+            }
+
+            .title {
+                font-size: 1.5rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+        }
+
+        /* Ajuster la hauteur sur mobile */
+        @media (max-height: 700px) and (max-width: 768px) {
+            .letter-card {
+                width: 70px;
+                height: 85px;
+            }
+
+            .quote-container {
+                margin: 10px 0;
+                padding: 10px;
+            }
+
+            .input-area {
+                margin-bottom: 15px;
+                padding: 10px;
+            }
+        }
+
+        /* Empêcher le zoom automatique sur iOS */
+        @media (max-width: 768px) {
+            input, textarea, select {
+                font-size: 16px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- لوحة الأرقام المبسطة -->
+    <div id="numberPadOverlay" class="number-pad-overlay hidden">
+        <div class="simple-number-pad">
+            <div class="number-pad-display" id="numberPadDisplay">0</div>
+            <div class="simple-number-grid">
+                <button class="simple-number-btn" data-number="1">1</button>
+                <button class="simple-number-btn" data-number="2">2</button>
+                <button class="simple-number-btn" data-number="3">3</button>
+                <button class="simple-number-btn" data-number="4">4</button>
+                <button class="simple-number-btn" data-number="5">5</button>
+                <button class="simple-number-btn" data-number="6">6</button>
+                <button class="simple-number-btn" data-number="7">7</button>
+                <button class="simple-number-btn" data-number="8">8</button>
+                <button class="simple-number-btn" data-number="9">9</button>
+                <button class="simple-number-btn" data-number="0">0</button>
+                <button class="simple-number-btn" id="backspaceBtn">⌫</button>
+                <button class="simple-number-btn" id="clearBtn">مسح</button>
+            </div>
+            <div class="done-btn-container">
+                <button class="simple-done-btn" id="doneBtn">تم ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="joinSection">
+        <div class="join-form">
+            <h1 class="title">انضم إلى الغرفة</h1>
+
+            <div class="form-group">
+                <label for="roomCode">كود الغرفة *</label>
+                <input type="text" id="roomCode" placeholder="أدخل كود الغرفة" required>
+            </div>
+
+            <div class="form-group">
+                <label for="playerName">اسم اللاعب *</label>
+                <input type="text" id="playerName" placeholder="ادخل اسمك هنا" required>
+            </div>
+
+            <div class="form-group">
+                <label for="playerEmail">البريد الإلكتروني (اختياري)</label>
+                <input type="email" id="playerEmail" placeholder="ادخل بريدك الإلكتروني">
+            </div>
+
+            <button onclick="joinGame()" id="joinButton">ابدأ اللعب</button>
+        </div>
+    </div>
+
+    <div id="gameSection" class="hidden">
+        <!-- Barre de contrôle -->
+        <div class="controls-bar" style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center;">
+            <button class="control-btn" id="soundToggleBtn" onclick="toggleSound()" style="color: #ffd700;">
+                🔊 صوت
+            </button>
+            <div class="streak-badge" style="background: rgba(255,215,0,0.15); border: 1px solid #ffd700; border-radius: 20px; padding: 6px 14px; font-weight: bold; font-size: 0.95rem; color: #ffd700;">
+                🔥 المتتالية: <span id="streakCount">0</span>
+            </div>
+            <button class="control-btn" onclick="toggleFullscreen()">
+                <span id="fullscreenIcon">⛶</span> ملء الشاشة
+            </button>
+            <button class="control-btn" onclick="refreshGame()">
+                ↻ تحديث
+            </button>
+            <button class="control-btn" onclick="clearInput()">
+                ✕ مسح
+            </button>
+        </div>
+
+        <!-- Timer -->
+        <div class="timer" id="timer">03:00</div>
+
+        <div class="header">
+            <h1 class="title">لعبة الكلمة المبعثرة</h1>
+            <h2 class="subtitle">لكل حرف سعر و لكل كلمة ثمن</h2>
+        </div>
+
+        <div class="quote-container">
+            <p class="quote" id="quoteText"></p>
+        </div>
+
+        <div class="letters-container" id="lettersContainer"></div>
+
+        <!-- وسائل المساعدة الذهبية للأفواج (Team Lifelines) -->
+        <div style="display: flex; gap: 10px; justify-content: center; margin: 12px auto; max-width: 500px; width: 100%;">
+            <button id="btnHintLetter" onclick="useHintLetter()" style="background: rgba(14, 165, 233, 0.25); border: 2px solid #38bdf8; color: #f0f9ff; padding: 10px 14px; border-radius: 14px; font-weight: 800; font-size: 0.95rem; cursor: pointer; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: all 0.2s;">
+                🔍 كشف حرف
+            </button>
+            <button id="btnHintPrice" onclick="useHintPrice()" style="background: rgba(245, 158, 11, 0.25); border: 2px solid #fbbf24; color: #fffbeb; padding: 10px 14px; border-radius: 14px; font-weight: 800; font-size: 0.95rem; cursor: pointer; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: all 0.2s;">
+                🧮 تلميح الحساب
+            </button>
+        </div>
+        <div id="lifelineNotice" style="display: none; background: rgba(16, 185, 129, 0.2); border: 1px solid #34d399; color: #d1fae5; padding: 10px 16px; border-radius: 12px; font-size: 0.95rem; font-weight: 700; text-align: center; margin: 0 auto 12px; max-width: 500px;"></div>
+
+        <div class="input-area">
+            <div class="input-row">
+                <input type="text" id="wordInput" placeholder="اكتب الكلمة هنا" readonly onclick="openWordInputDialog()">
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%;">
+                    <span class="price-label">السعر المقترح:</span>
+                    <input type="text" id="priceInput" class="price-input" placeholder="0" readonly>
+                </div>
+            </div>
+            <button class="submit-btn" onclick="submitAnswer()">إرسال</button>
+        </div>
+
+        <div class="result" id="resultMessage"></div>
+
+        <button onclick="returnToJoin()" style="background: #f44336; margin-top: 15px; padding: 12px 20px; font-size: 1.1rem; width: 100%; max-width: 200px;">العودة للانضمام</button>
+
+        <!-- Bouton plein écran flottant -->
+        <button class="fullscreen-btn" onclick="toggleFullscreen()">
+            <span id="fullscreenIcon2">⛶</span> ملء الشاشة
+        </button>
+    </div>
+
+    <script>
+        let currentGame = null;
+        let currentPlayer = null;
+        let timeLeft = 180;
+        let timerInterval = null;
+        let currentRoom = null;
+        let apiBaseUrl = window.location.origin;
+        let isFullscreen = false;
+        let currentRoomCode = '';
+        let currentNumberInput = null;
+
+        // Détecter si on est sur mobile
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+        // Ordre alphabétique français (A=1, B=2, etc.)
+        const FRENCH_LETTER_VALUES = {
+            'A': 1, 'B': 2, 'C': 3, 'D': 4, 'E': 5, 'F': 6, 'G': 7, 'H': 8, 'I': 9, 'J': 10,
+            'K': 11, 'L': 12, 'M': 13, 'N': 14, 'O': 15, 'P': 16, 'Q': 17, 'R': 18, 'S': 19,
+            'T': 20, 'U': 21, 'V': 22, 'W': 23, 'X': 24, 'Y': 25, 'Z': 26
+        };
+
+        // Ordre des lettres arabes
+        const ARABIC_LETTER_VALUES = {
+            'ا': 1, 'ب': 2, 'ت': 3, 'ث': 4, 'ج': 5, 'ح': 6, 'خ': 7, 'د': 8, 'ذ': 9, 'ر': 10,
+            'ز': 11, 'س': 12, 'ش': 13, 'ص': 14, 'ض': 15, 'ط': 16, 'ظ': 17, 'ع': 18, 'غ': 19,
+            'ف': 20, 'ق': 21, 'ك': 22, 'ل': 23, 'م': 24, 'ن': 25, 'ه': 26, 'و': 27, 'ي': 28,
+            'ء': 29, 'ة': 30, 'ى': 31, 'ئ': 32, 'ؤ': 33, 'إ': 34, 'أ': 35, 'آ': 36
+        };
+
+        // URLs des images de lettres (français et anglais)
+        const LETTER_IMAGES = {
+            // Lettres françaises/anglaises
+            'A': '/static/letters/lettre_fr_a.png',
+            'B': '/static/letters/lettre_fr_b.png',
+            'C': '/static/letters/lettre_fr_c.png',
+            'D': '/static/letters/lettre_fr_d.png',
+            'E': '/static/letters/lettre_fr_e.png',
+            'F': '/static/letters/lettre_fr_f.png',
+            'G': '/static/letters/lettre_fr_g.png',
+            'H': '/static/letters/lettre_fr_h.png',
+            'I': '/static/letters/lettre_fr_i.png',
+            'J': '/static/letters/lettre_fr_j.png',
+            'K': '/static/letters/lettre_fr_k.png',
+            'L': '/static/letters/lettre_fr_l.png',
+            'M': '/static/letters/lettre_fr_m.png',
+            'N': '/static/letters/lettre_fr_n.png',
+            'O': '/static/letters/lettre_fr_o.png',
+            'P': '/static/letters/lettre_fr_p.png',
+            'Q': '/static/letters/lettre_fr_q.png',
+            'R': '/static/letters/lettre_fr_r.png',
+            'S': '/static/letters/lettre_fr_s.png',
+            'T': '/static/letters/lettre_fr_t.png',
+            'U': '/static/letters/lettre_fr_u.png',
+            'V': '/static/letters/lettre_fr_v.png',
+            'W': '/static/letters/lettre_fr_w.png',
+            'X': '/static/letters/lettre_fr_x.png',
+            'Y': '/static/letters/lettre_fr_y.png',
+            'Z': '/static/letters/lettre_fr_z.png',
+
+            // Lettres arabes (avec des images par défaut)
+            'ا': '/static/letters/lettre_ar_alif.png',
+            'ب': '/static/letters/lettre_ar_ba.png',
+            'ت': '/static/letters/lettre_ar_ta.png',
+            'ث': '/static/letters/lettre_ar_tha.png',
+            'ج': '/static/letters/lettre_ar_jim.png',
+            'ح': '/static/letters/lettre_ar_haa.png',
+            'خ': '/static/letters/lettre_ar_kha.png',
+            'د': '/static/letters/lettre_ar_dal.png',
+            'ذ': '/static/letters/lettre_ar_dhal.png',
+            'ر': '/static/letters/lettre_ar_ra.png',
+            'ز': '/static/letters/lettre_ar_zay.png',
+            'س': '/static/letters/lettre_ar_sin.png',
+            'ش': '/static/letters/lettre_ar_shin.png',
+            'ص': '/static/letters/lettre_ar_sad.png',
+            'ض': '/static/letters/lettre_ar_dad.png',
+            'ط': '/static/letters/lettre_ar_tah.png',
+            'ظ': '/static/letters/lettre_ar_thaa.png',
+            'ع': '/static/letters/lettre_ar_ayn.png',
+            'غ': '/static/letters/lettre_ar_ghayn.png',
+            'ف': '/static/letters/lettre_ar_fa.png',
+            'ق': '/static/letters/lettre_ar_qaf.png',
+            'ك': '/static/letters/lettre_ar_kaf.png',
+            'ل': '/static/letters/lettre_ar_lam.png',
+            'م': '/static/letters/lettre_ar_mim.png',
+            'ن': '/static/letters/lettre_ar_nun.png',
+            'ه': '/static/letters/lettre_ar_ha.png',
+            'و': '/static/letters/lettre_ar_waw.png',
+            'ي': '/static/letters/lettre_ar_ya.png'
+        };
+
+        // Image par défaut si l'image spécifique n'existe pas
+        const DEFAULT_IMAGE = '/static/letters/lettre_default.png';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // استرجاع الإعدادات المحفوظة لتسهيل العودة السريعة في حال انقطاع الشبكة
+            const savedRoom = localStorage.getItem('scrambleGameLastRoomCode');
+            const savedPlayer = localStorage.getItem('scrambleGameLastPlayerName');
+            if (savedRoom && document.getElementById('roomCode')) {
+                document.getElementById('roomCode').value = savedRoom;
+            }
+            if (savedPlayer && document.getElementById('playerName')) {
+                document.getElementById('playerName').value = savedPlayer;
+            }
+
+            // التأكد من أن لوحة الأرقام مخفية في البداية
+            document.getElementById('numberPadOverlay').classList.add('hidden');
+
+            console.log('🔄 تم مسح الإعدادات السابقة وتهيئة الحقول فارغة');
+
+            // إضافة مستمع حدث لحقل السعر لفتح لوحة الأرقام
+            document.getElementById('priceInput').addEventListener('click', function() {
+                showNumberPad(this);
+            });
+
+            // إضافة مستمعات أحداث لأزرار لوحة الأرقام
+            setupNumberPad();
+
+            // Cacher le bouton plein écran sur mobile si non supporté
+            if (isMobile && !document.documentElement.requestFullscreen) {
+                document.querySelector('.fullscreen-btn').style.display = 'none';
+                document.querySelector('.controls-bar .control-btn[onclick="toggleFullscreen()"]').style.display = 'none';
+            }
+        });
+
+        function setupNumberPad() {
+            // أزرار الأرقام
+            document.querySelectorAll('.simple-number-btn[data-number]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const number = this.getAttribute('data-number');
+                    appendToNumberPad(number);
+                });
+            });
+
+            // زر الحذف
+            document.getElementById('backspaceBtn').addEventListener('click', function() {
+                deleteLastDigit();
+            });
+
+            // زر المسح
+            document.getElementById('clearBtn').addEventListener('click', function() {
+                clearNumberPad();
+            });
+
+            // زر التم
+            document.getElementById('doneBtn').addEventListener('click', function() {
+                applyNumberToInput();
+            });
+
+            // إغلاق لوحة الأرقام بالنقر خارجها
+            document.getElementById('numberPadOverlay').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    hideNumberPad();
+                }
+            });
+
+            // منع إغلاق لوحة الأرقام بالنقر داخلها
+            document.querySelector('.simple-number-pad').addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        }
+
+        function showNumberPad(inputElement) {
+            currentNumberInput = inputElement;
+
+            // عرض القيمة الحالية في لوحة العرض
+            const currentValue = inputElement.value || '0';
+            document.getElementById('numberPadDisplay').textContent = currentValue;
+
+            // إظهار لوحة الأرقام
+            document.getElementById('numberPadOverlay').classList.remove('hidden');
+
+            // منع التمرير في الخلفية
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideNumberPad() {
+            currentNumberInput = null;
+
+            // إخفاء لوحة الأرقام
+            document.getElementById('numberPadOverlay').classList.add('hidden');
+
+            // إعادة التمرير
+            document.body.style.overflow = 'auto';
+        }
+
+        function appendToNumberPad(number) {
+            const display = document.getElementById('numberPadDisplay');
+            let currentValue = display.textContent;
+
+            // إذا كان العرض 0، استبدله بالرقم
+            if (currentValue === '0') {
+                currentValue = number;
+            } else {
+                currentValue += number;
+            }
+
+            // تحديث العرض
+            display.textContent = currentValue;
+        }
+
+        function deleteLastDigit() {
+            const display = document.getElementById('numberPadDisplay');
+            let currentValue = display.textContent;
+
+            if (currentValue.length > 1) {
+                currentValue = currentValue.slice(0, -1);
+            } else {
+                currentValue = '0';
+            }
+
+            display.textContent = currentValue;
+        }
+
+        function clearNumberPad() {
+            document.getElementById('numberPadDisplay').textContent = '0';
+        }
+
+        function applyNumberToInput() {
+            if (currentNumberInput) {
+                const display = document.getElementById('numberPadDisplay');
+                const value = display.textContent;
+
+                // تحويل القيمة إلى عدد طبيعي
+                const numericValue = parseInt(value) || 0;
+
+                // تحديث حقل الإدخال
+                currentNumberInput.value = numericValue;
+            }
+
+            hideNumberPad();
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+                isFullscreen = true;
+                document.body.classList.add('fullscreen');
+                document.getElementById('fullscreenIcon').textContent = '🗗';
+                document.getElementById('fullscreenIcon2').textContent = '🗗';
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    isFullscreen = false;
+                    document.body.classList.remove('fullscreen');
+                    document.getElementById('fullscreenIcon').textContent = '⛶';
+                    document.getElementById('fullscreenIcon2').textContent = '⛶';
+                }
+            }
+        }
+
+        function refreshGame() {
+            if (confirm('هل تريد تحديث اللعبة؟ سيتم إعادة تحميل البيانات الحالية.')) {
+                if (currentGame) {
+                    displayGame();
+                    showMessage('تم تحديث اللعبة', 'success');
+                }
+            }
+        }
+
+        function clearInput() {
+            document.getElementById('wordInput').value = '';
+            document.getElementById('priceInput').value = '0';
+            showMessage('تم مسح الحقول', 'success');
+        }
+
+        function showMessage(text, type = 'success') {
+            const resultElement = document.getElementById('resultMessage');
+            resultElement.textContent = text;
+            resultElement.className = `result ${type}`;
+            resultElement.style.display = 'block';
+
+            setTimeout(() => {
+                resultElement.style.display = 'none';
+            }, 2000);
+        }
+
+        function getLetterValue(letter, language = 'ar') {
+            if (language === 'ar') {
+                return ARABIC_LETTER_VALUES[letter] || 0;
+            } else {
+                // Pour le français/anglais
+                const upperLetter = letter.toUpperCase();
+                return FRENCH_LETTER_VALUES[upperLetter] || 0;
+            }
+        }
+
+        function getLetterImage(letter, language = 'ar') {
+            let imageKey = letter;
+
+            if (language !== 'ar') {
+                imageKey = letter.toUpperCase();
+            }
+
+            return LETTER_IMAGES[imageKey] || DEFAULT_IMAGE;
+        }
+
+        function detectLanguage(text) {
+            // Détecter si le texte contient des lettres arabes
+            const arabicRegex = /[\u0600-\u06FF]/;
+            return arabicRegex.test(text) ? 'ar' : 'fr';
+        }
+
+        // Nouvelle fonction pour gérer la saisie du mot
+        function openWordInputDialog() {
+            const wordInput = document.getElementById('wordInput');
+            const currentWord = wordInput.value;
+
+            // Créer une boîte de dialogue personnalisée
+            const dialogHTML = `
+                <div id="wordDialogOverlay" class="number-pad-overlay" style="display: flex;">
+                    <div class="simple-number-pad" style="max-width: 95%; width: 400px;">
+                        <div class="word-dialog-display" id="wordDialogDisplay">${currentWord || ''}</div>
+                        <div class="word-dialog-letters" id="wordDialogLetters">
+                            ${generateWordInputButtons()}
+                        </div>
+                        <div class="word-controls">
+                            <button class="word-control-btn" onclick="addToWordDialog(' ')">مسافة</button>
+                            <button class="word-control-btn" onclick="deleteLastFromWordDialog()">⌫ حذف</button>
+                            <button class="word-control-btn" onclick="clearWordDialog()">مسح الكل</button>
+                        </div>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="simple-done-btn" onclick="closeWordDialog(true)" style="background: linear-gradient(135deg, #4CAF50, #2E7D32); flex: 1;">تم ✓</button>
+                            <button class="simple-done-btn" onclick="closeWordDialog(false)" style="background: linear-gradient(135deg, #f44336, #c62828); flex: 1;">إلغاء</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Ajouter le dialogue à la page
+            const dialogContainer = document.createElement('div');
+            dialogContainer.innerHTML = dialogHTML;
+            document.body.appendChild(dialogContainer);
+
+            // Empêcher la fermeture accidentelle
+            document.getElementById('wordDialogOverlay').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeWordDialog(false);
+                }
+            });
+
+            // Empêcher la fermeture par clic à l'intérieur
+            document.querySelector('#wordDialogOverlay .simple-number-pad').addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+
+            // منع التمرير في الخلفية
+            document.body.style.overflow = 'hidden';
+        }
+
+        function generateWordInputButtons() {
+            if (!currentGame || !currentGame.scrambled_letters) return '';
+
+            const letters = currentGame.scrambled_letters.split('');
+            let buttonsHTML = '';
+
+            letters.forEach((letter, index) => {
+                buttonsHTML += `
+                    <div class="letter-card" style="width: 60px; height: 70px; cursor: pointer;" onclick="addToWordDialog('${letter}')">
+                        <div class="letter-corner-top" style="font-size: 1.2rem; width: 25px; height: 25px;">${letter}</div>
+                        <div class="letter-image-container">
+                            <img src="${getLetterImage(letter, currentGame.language)}" alt="${letter}" class="letter-image" onerror="this.src='${DEFAULT_IMAGE}'">
+                        </div>
+                    </div>
+                `;
+            });
+
+            return buttonsHTML;
+        }
+
+        function addToWordDialog(character) {
+            const display = document.getElementById('wordDialogDisplay');
+            display.textContent += character;
+        }
+
+        function deleteLastFromWordDialog() {
+            const display = document.getElementById('wordDialogDisplay');
+            const currentText = display.textContent;
+            if (currentText.length > 0) {
+                display.textContent = currentText.slice(0, -1);
+            }
+        }
+
+        function clearWordDialog() {
+            document.getElementById('wordDialogDisplay').textContent = '';
+        }
+
+        function closeWordDialog(saveChanges) {
+            const dialog = document.getElementById('wordDialogOverlay');
+            if (dialog) {
+                if (saveChanges) {
+                    const newWord = document.getElementById('wordDialogDisplay').textContent;
+                    document.getElementById('wordInput').value = newWord;
+                }
+                dialog.remove();
+
+                // إعادة التمرير
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        async function joinGame() {
+            const roomCode = document.getElementById('roomCode').value.trim();
+            const playerName = document.getElementById('playerName').value.trim();
+            const playerEmail = document.getElementById('playerEmail').value.trim();
+
+            // حفظ كود الغرفة في متغير عام
+            currentRoomCode = roomCode;
+
+            localStorage.setItem('scrambleGameLastRoomCode', roomCode);
+            localStorage.setItem('scrambleGameLastPlayerName', playerName);
+
+            if (!roomCode) {
+                alert('الرجاء إدخال كود الغرفة');
+                return;
+            }
+
+            if (!playerName) {
+                alert('الرجاء إدخال اسم اللاعب');
+                return;
+            }
+
+            const joinButton = document.getElementById('joinButton');
+            const originalText = joinButton.textContent;
+            joinButton.innerHTML = '<span class="loading"></span> جاري الانضمام...';
+            joinButton.disabled = true;
+
+            try {
+                console.log(`🔄 جاري جلب بيانات الغرفة: ${roomCode}`);
+
+                const roomResponse = await fetch(`${apiBaseUrl}/api/rooms/${roomCode}/game`, {
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!roomResponse.ok) {
+                    const errorText = await roomResponse.text();
+                    console.error('❌ خطأ في استجابة الغرفة:', errorText);
+
+                    if (roomResponse.status === 404) {
+                        throw new Error(`الغرفة "${roomCode}" غير موجودة على الخادم`);
+                    } else if (roomResponse.status === 500) {
+                        throw new Error('خطأ في الخادم الداخلي');
+                    } else {
+                        throw new Error(`خطأ ${roomResponse.status}: ${errorText.substring(0, 100)}`);
+                    }
+                }
+
+                const roomData = await roomResponse.json();
+                console.log('✅ بيانات الغرفة المستلمة:', roomData);
+
+                const requiredFields = ['quote', 'target_word', 'scrambled_letters'];
+                const missingFields = requiredFields.filter(field => !roomData[field]);
+
+                if (missingFields.length > 0) {
+                    throw new Error(`بيانات الغرفة غير مكتملة. الحقول الناقصة: ${missingFields.join(', ')}`);
+                }
+
+                currentRoom = roomData;
+                // التأكد من حفظ كود الغرفة في currentRoom أيضًا
+                currentRoom.room_code = roomCode;
+
+                // Détecter la langue
+                const language = detectLanguage(roomData.scrambled_letters);
+
+                console.log('👤 تسجيل اللاعب على الخادم...');
+                const playerResponse = await fetch(`${apiBaseUrl}/api/multiplayer/join`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        player_name: playerName,
+                        room_code: roomCode
+                    })
+                });
+
+                let playerData = { player_id: "player-" + Date.now() };
+                if (playerResponse.ok) {
+                    playerData = await playerResponse.json();
+                    console.log('✅ تم تسجيل اللاعب:', playerData);
+                } else {
+                    console.warn('⚠️ تم تسجيل اللاعب محلياً فقط');
+                }
+
+                currentPlayer = {
+                    id: playerData.player_id || "player-" + Date.now(),
+                    name: playerName,
+                    email: playerEmail
+                };
+
+                currentGame = {
+                    id: "game-" + Date.now(),
+                    room_id: roomData.id,
+                    quote: roomData.quote,
+                    scrambled_letters: roomData.scrambled_letters,
+                    target_word: roomData.target_word,
+                    language: language,
+                    letter_order: roomData.letter_order || {}
+                };
+
+                document.getElementById('joinSection').classList.add('hidden');
+                document.getElementById('gameSection').classList.remove('hidden');
+
+                if (typeof io !== 'undefined') {
+                    if (!window.playerSocket) window.playerSocket = io();
+                    window.playerSocket.emit('join_game_room', {
+                        room_code: roomCode,
+                        role: 'player',
+                        player_name: currentPlayer.name
+                    });
+                }
+
+                startTimer();
+                displayGame();
+
+                console.log('🎮 تم الانضمام للغرفة بنجاح!');
+                console.log('📊 تفاصيل الجلسة:', {
+                    room: roomCode,
+                    player: currentPlayer.name,
+                    language: language,
+                    quote: currentGame.quote.substring(0, 50) + '...',
+                    targetWord: currentGame.target_word
+                });
+
+            } catch (error) {
+                console.error('💥 خطأ في joinGame:', error);
+                alert(`حدث خطأ في الانضمام للغرفة:\n\n${error.message}\n\nكود الغرفة: ${roomCode}\n\nحاول:\n1. التأكد من صحة كود الغرفة\n2. الاتصال بالمسؤول`);
+            } finally {
+                joinButton.textContent = originalText;
+                joinButton.disabled = false;
+            }
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 180;
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if(timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('wordInput').disabled = true;
+                    document.getElementById('priceInput').disabled = true;
+                    alert('انتهى الوقت!');
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const timerElement = document.getElementById('timer');
+
+            if (timerElement) {
+                timerElement.textContent =
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+                if(timeLeft < 60) {
+                    timerElement.style.background = "rgba(255, 0, 0, 0.7)";
+                    timerElement.style.animation = "pulse 1s infinite";
+                }
+            }
+        }
+
+       function displayGame() {
+    const quoteText = document.getElementById('quoteText');
+    if (quoteText && currentGame) {
+        quoteText.textContent = currentGame.quote;
+    }
+
+    const lettersContainer = document.getElementById('lettersContainer');
+    if (!lettersContainer || !currentGame) return;
+
+    lettersContainer.innerHTML = '';
+
+    currentGame.scrambled_letters.split('').forEach((letter, index) => {
+        const letterCard = document.createElement('div');
+        letterCard.className = 'letter-card';
+
+        // RÉTABLIR l'événement onclick pour cliquer sur les cartes
+        letterCard.onclick = () => {
+            if (navigator.vibrate) navigator.vibrate([20]);
+            if (window.gameAudio) gameAudio.playClick();
+            const wordInput = document.getElementById('wordInput');
+            if (wordInput) {
+                wordInput.value += letter;
+                letterCard.classList.add('clicked');
+                setTimeout(() => {
+                    letterCard.classList.remove('clicked');
+                }, 500);
+            }
+        };
+
+        // الحرف في الزاوية العلوية اليمنى
+        const topCorner = document.createElement('div');
+        topCorner.className = 'letter-corner-top';
+        topCorner.textContent = letter;
+        letterCard.appendChild(topCorner);
+
+        // الترتيب الأبجدي في الزاوية السفلية اليسرى
+        const letterOrder = document.createElement('div');
+        letterOrder.className = 'letter-order-bottom';
+        const letterValue = getLetterValue(letter, currentGame.language);
+        letterOrder.textContent = letterValue;
+        letterCard.appendChild(letterOrder);
+
+        // حاوية الصورة في وسط البطاقة
+        const imageContainer = document.createElement('div');
+        imageContainer.className = 'letter-image-container';
+
+        const letterImg = document.createElement('img');
+        letterImg.className = 'letter-image';
+        letterImg.src = getLetterImage(letter, currentGame.language);
+        letterImg.alt = letter;
+        letterImg.onerror = function() {
+            this.src = DEFAULT_IMAGE;
+        };
+        imageContainer.appendChild(letterImg);
+        letterCard.appendChild(imageContainer);
+
+        lettersContainer.appendChild(letterCard);
+    });
+}
+
+        // ==========================================
+        // وسائل المساعدة الذهبية للأفواج (Team Lifelines)
+        // ==========================================
+        let hintLetterUsed = false;
+
+        function useHintLetter() {
+            if (hintLetterUsed) return;
+            if (navigator.vibrate) navigator.vibrate([35]);
+            if (window.gameAudio) gameAudio.playClick();
+
+            const wordInput = document.getElementById('wordInput');
+            if (!wordInput || !currentGame || !currentGame.scrambled_letters) return;
+
+            const letters = currentGame.scrambled_letters.split('');
+            const currentTyped = wordInput.value.split('');
+            let remaining = letters.find(l => !currentTyped.includes(l));
+            if (!remaining) remaining = letters[0];
+
+            wordInput.value += remaining;
+            hintLetterUsed = true;
+
+            const btn = document.getElementById('btnHintLetter');
+            if (btn) {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+                btn.innerHTML = '✔ تم كشف الحرف';
+            }
+
+            showLifelineNotice(`🔍 وسيلة مساعدة: تم تثبيت الحرف «${remaining}» في صندوق الكلمة! ✨`);
+        }
+
+        function useHintPrice() {
+            if (navigator.vibrate) navigator.vibrate([35]);
+            if (window.gameAudio) gameAudio.playClick();
+
+            const wordInput = document.getElementById('wordInput');
+            const word = (wordInput ? wordInput.value.trim() : '');
+
+            if (!word) {
+                showLifelineNotice('💡 طريقة الحساب الذهني: مجموع (رتبة الحرف الأبجدية × رقم موضعه 1، 2، 3...).');
+                return;
+            }
+
+            const firstChar = word[0];
+            const val = getLetterValue(firstChar, currentGame ? currentGame.language : 'ar');
+            showLifelineNotice(`🧮 تلميح الحساب: الحرف «${firstChar}» (رتبته ${val}) × الموضع 1 = ${val} نقطة.`);
+        }
+
+        function showLifelineNotice(msg) {
+            const el = document.getElementById('lifelineNotice');
+            if (el) {
+                el.textContent = msg;
+                el.style.display = 'block';
+                setTimeout(() => {
+                    el.style.display = 'none';
+                }, 6000);
+            }
+        }
+
+        function toggleSound() {
+            if (window.gameAudio) {
+                const isMuted = gameAudio.toggleMute();
+                const btn = document.getElementById('soundToggleBtn');
+                if (btn) {
+                    btn.textContent = isMuted ? '🔇 مكتوم' : '🔊 صوت';
+                    btn.style.color = isMuted ? '#ef4444' : '#ffd700';
+                }
+            }
+        }
+
+        function updateStreakDisplay() {
+            const streakEl = document.getElementById('streakCount');
+            if (streakEl) {
+                const streak = localStorage.getItem('goldenOneStreak') || '0';
+                streakEl.textContent = streak;
+            }
+        }
+
+        async function submitAnswer() {
+            const wordInput = document.getElementById('wordInput');
+            const priceInput = document.getElementById('priceInput');
+
+            if (!wordInput || !priceInput) return;
+
+            const word = wordInput.value.trim();
+            const price = priceInput.value.trim() || "0";
+
+            if (!word) {
+                if (window.gameAudio) gameAudio.playWrong();
+                showMessage('الرجاء إدخال كلمة أولاً', 'error');
+                return;
+            }
+
+            if (parseInt(price) <= 0) {
+                if (!confirm('لم تقم بإدخال سعر للكلمة. هل تريد الإرسال بسعر 0؟')) {
+                    return;
+                }
+            }
+
+            try {
+                // الحصول على كود الغرفة من المتغيرات المتاحة
+                const roomCode = currentRoomCode ||
+                                 (currentRoom && currentRoom.room_code) ||
+                                 document.getElementById('roomCode').value.trim();
+
+                console.log('📤 إرسال الإجابة:', {
+                    player_id: currentPlayer.id,
+                    submitted_word: word,
+                    suggested_price: parseInt(price),
+                    room_code: roomCode
+                });
+
+                const response = await fetch(`${apiBaseUrl}/api/multiplayer/submit-answer`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        player_id: currentPlayer.id,
+                        player_name: currentPlayer.name,
+                        submitted_word: word,
+                        suggested_price: parseInt(price),
+                        room_code: roomCode
+                    })
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('✅ تم إرسال الإجابة بنجاح:', result);
+                    if (result.player_id) {
+                        currentPlayer.id = result.player_id;
+                    }
+
+                    if (window.playerSocket) {
+                        const isSpeedBonus = (typeof timeLeft !== 'undefined' && timeLeft >= 30);
+                        window.playerSocket.emit('player_submit_answer', {
+                            room_code: roomCode,
+                            player_name: currentPlayer.name,
+                            submitted_word: word,
+                            suggested_price: parseInt(price),
+                            is_speed_bonus: isSpeedBonus
+                        });
+                    }
+
+                    let currentStreak = parseInt(localStorage.getItem('goldenOneStreak') || '0');
+
+                    if (result.is_valid && result.score > 0) {
+                        currentStreak++;
+                        localStorage.setItem('goldenOneStreak', currentStreak);
+                        updateStreakDisplay();
+                        if (window.gameAudio) gameAudio.playCorrect();
+
+                        const praises = [
+                            `🎉 إجابة ذهبية عبقرية! السعر مطابق (${result.score} نقطة)!`,
+                            `🌟 أداء خارق! الكلمة مقبولة والسعر متطابق بدقة! (+${result.score})`,
+                            `👑 متسابق مبدع! حققت العلامة الكاملة بنجاح!`,
+                            `🔥 حماس لا يتوقف! متتالية إجابات صحيحة x${currentStreak}!`
+                        ];
+                        const msg = praises[Math.floor(Math.random() * praises.length)];
+                        showMessage(msg, 'success');
+                    } else if (result.is_valid && result.score === 0) {
+                        if (window.gameAudio) gameAudio.playClick();
+                        showMessage(`👏 رائع! الكلمة صحيحة من الحروف المتاحة (السعر المحسوب: ${result.calculated_price})`, 'success');
+                    } else {
+                        currentStreak = 0;
+                        localStorage.setItem('goldenOneStreak', 0);
+                        updateStreakDisplay();
+                        if (window.gameAudio) gameAudio.playWrong();
+                        showMessage('⚠️ الكلمة تحتوي على حروف غير موجودة في الحروف المبعثرة، حاول مجدداً!', 'error');
+                    }
+
+                    wordInput.value = '';
+                    priceInput.value = '0';
+                } else {
+                    const errorText = await response.text();
+                    console.error('❌ خطأ في إرسال الإجابة:', errorText);
+                    if (window.gameAudio) gameAudio.playWrong();
+                    showMessage('حدث خطأ في إرسال الإجابة. حاول مرة أخرى.', 'error');
+                }
+
+            } catch (error) {
+                console.error('❌ خطأ في submitAnswer:', error);
+                if (window.gameAudio) gameAudio.playWrong();
+                showMessage('تعذر الاتصال بالخادم. حاول مرة أخرى.', 'error');
+            }
+        }
+
+        function returnToJoin() {
+            if (confirm('هل تريد العودة لشاشة الانضمام؟ سيتم فقدان التقدم الحالي.')) {
+                document.getElementById('gameSection').classList.add('hidden');
+                document.getElementById('joinSection').classList.remove('hidden');
+                clearInterval(timerInterval);
+                currentGame = null;
+                currentPlayer = null;
+                currentRoom = null;
+                currentRoomCode = '';
+            }
+        }
+
+        // Gestion du plein écran
+        document.addEventListener('fullscreenchange', function() {
+            isFullscreen = !!document.fullscreenElement;
+            document.body.classList.toggle('fullscreen', isFullscreen);
+
+            if (isFullscreen) {
+                document.getElementById('fullscreenIcon').textContent = '🗗';
+                document.getElementById('fullscreenIcon2').textContent = '🗗';
+            } else {
+                document.getElementById('fullscreenIcon').textContent = '⛶';
+                document.getElementById('fullscreenIcon2').textContent = '⛶';
+            }
+        });
+
+        // Écouteurs d'événements pour Enter والتهيئة التلقائية
+        document.addEventListener('DOMContentLoaded', function() {
+            // قراءة كود الغرفة الممرر تلقائياً عبر رمز QR
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomParam = urlParams.get('room') || urlParams.get('code');
+            const roomInput = document.getElementById('roomCode');
+            const nameInput = document.getElementById('playerName');
+
+            if (roomParam && roomInput) {
+                roomInput.value = roomParam.trim().toUpperCase();
+                nameInput?.focus();
+            } else {
+                const lastRoom = localStorage.getItem('scrambleGameLastRoomCode');
+                if (lastRoom && roomInput) {
+                    roomInput.value = lastRoom;
+                }
+            }
+
+            const lastPlayer = localStorage.getItem('scrambleGameLastPlayerName');
+            if (lastPlayer && nameInput && !nameInput.value) {
+                nameInput.value = lastPlayer;
+            }
+
+            document.getElementById('wordInput')?.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') submitAnswer();
+            });
+
+            document.getElementById('priceInput')?.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') submitAnswer();
+            });
+
+            document.getElementById('roomCode')?.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') joinGame();
+            });
+
+            document.getElementById('playerName')?.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') joinGame();
+            });
+
+            updateStreakDisplay();
+        });
+
+        console.log('🎮 لعبة الكلمة المبعثرة - لكل حرف سعر و لكل كلمة ثمن');
+    </script>
+</body>
+</html>

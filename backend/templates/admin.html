@@ -1,0 +1,3666 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة قاعدة البيانات - الكلمة الذهبية</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* إضافة أنماط جديدة للنافذة المنبثقة للفائزين */
+        .winners-container {
+            max-height: 70vh;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .winner-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid #f39c12;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .winner-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .winner-card.gold {
+            border-left-color: #FFD700;
+            background: linear-gradient(135deg, #FFF9C4 0%, #FFEB3B 100%);
+        }
+
+        .winner-card.silver {
+            border-left-color: #C0C0C0;
+            background: linear-gradient(135deg, #E8E8E8 0%, #B0B0B0 100%);
+        }
+
+        .winner-card.bronze {
+            border-left-color: #CD7F32;
+            background: linear-gradient(135deg, #E6D2B5 0%, #B08D57 100%);
+        }
+
+        .winner-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .winner-rank {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: white;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.16);
+        }
+
+        .rank-1 { background: linear-gradient(135deg, #FFD700 0%, #FF9800 100%); }
+        .rank-2 { background: linear-gradient(135deg, #C0C0C0 0%, #808080 100%); }
+        .rank-3 { background: linear-gradient(135deg, #CD7F32 0%, #8B4513 100%); }
+
+        .winner-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .detail-item strong {
+            color: #2c3e50;
+            margin-left: 5px;
+        }
+
+        .winner-stats {
+            display: flex;
+            gap: 15px;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 10px;
+            flex: 1;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #3498db;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #7f8c8d;
+        }
+
+        .trophy-icon {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 24px;
+            color: rgba(0,0,0,0.1);
+        }
+
+        .winner-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.85rem;
+        }
+
+        .winners-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .summary-stats {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .summary-stat {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .summary-value {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .winners-filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            min-width: 150px;
+            background: white;
+        }
+
+        .processing-message {
+            text-align: center;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+
+        .processing-message i {
+            font-size: 3rem;
+            color: #3498db;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+
+        /* بقية الأنماط الموجودة سابقاً تبقى كما هي */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .admin-container {
+            max-width: 1800px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .admin-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .admin-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .back-button {
+            position: absolute;
+            left: 30px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .back-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-50%) scale(1.05);
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            overflow-x: auto;
+        }
+
+        .tab {
+            padding: 20px 30px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #6c757d;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+            min-width: 150px;
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .tab.active {
+            color: #3498db;
+            border-bottom-color: #3498db;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border-left: 5px solid #3498db;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card i {
+            font-size: 2.5rem;
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .stat-card p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .table-header {
+            background: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #dee2e6;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-header h3 {
+            color: #2c3e50;
+            margin: 0;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box input,
+        .search-box select {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            font-size: 1rem;
+        }
+
+        .search-box input {
+            width: 250px;
+        }
+
+        .search-box button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .search-box button:hover {
+            background: #2980b9;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: right;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d68910;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+            gap: 10px;
+        }
+
+        .pagination button {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .pagination button.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .pagination button:hover:not(.active) {
+            background: #f8f9fa;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 700px;
+            position: relative;
+            animation: slideIn 0.4s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            color: white;
+            padding: 25px 30px;
+            border-radius: 20px 20px 0 0;
+            position: relative;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            font-family: 'Tajawal', Arial, sans-serif;
+        }
+
+        .modal-close {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px) scale(0.95); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+            font-family: Arial, sans-serif;
+            font-size: 1rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: Arial, sans-serif;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-width: 150px;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .bulk-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .bulk-actions select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .price-cell {
+            font-weight: bold;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .price-valid {
+            color: #27ae60;
+            background-color: #d4edda;
+        }
+
+        .price-invalid {
+            color: #e74c3c;
+            background-color: #f8d7da;
+        }
+
+        .price-partial {
+            color: #f39c12;
+            background-color: #fff3cd;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+
+        .detail-item strong {
+            color: #2c3e50;
+            display: block;
+            margin-bottom: 5px;
+            font-family: Arial, sans-serif;
+        }
+
+        .table-modern {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .table-modern th {
+            background: #f8f9fa;
+            padding: 12px 8px;
+            text-align: right;
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .table-modern td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #eee;
+            text-align: right;
+        }
+
+        .table-modern tr:hover {
+            background: #f8f9fa;
+        }
+
+        .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+        }
+
+        .game-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .game-status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .game-status-completed {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .game-status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab {
+                padding: 15px;
+            }
+
+            .table-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 10px 5px;
+            }
+
+            .back-button {
+                position: relative;
+                left: 0;
+                top: 0;
+                transform: none;
+                margin-bottom: 15px;
+                display: inline-block;
+            }
+
+            .table-actions {
+                flex-direction: column;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .bulk-actions {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 2% auto;
+            }
+
+            .modal-header {
+                padding: 20px;
+            }
+
+            .modal-body {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+
+        .room-answers-table {
+            font-size: 0.85rem;
+        }
+
+        .room-answers-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 12px 8px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .room-answers-table td {
+            padding: 10px 8px;
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .room-answers-table .table-actions {
+            display: flex;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .room-answers-table .btn-sm {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            min-width: auto;
+        }
+
+        .answer-statistics {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .answer-statistics .stat-item {
+            text-align: center;
+            padding: 10px;
+        }
+
+        .answer-statistics .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .answer-statistics .stat-item span:last-child {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <a href="/" class="back-button">
+                <i class="fas fa-arrow-left"></i>
+                العودة للرئيسية
+            </a>
+            <h1><i class="fas fa-database"></i> إدارة قاعدة البيانات</h1>
+            <p>إدارة الجمل، اللاعبين، الإجابات، الغرف، واللعبات</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('dashboard')"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</button>
+            <button class="tab" onclick="switchTab('analytics')"><i class="fas fa-chart-line"></i> تحليلات التجارب</button>
+            <button class="tab" onclick="switchTab('quotes')"><i class="fas fa-quote-right"></i> بنك الجمل</button>
+            <button class="tab" onclick="switchTab('players')"><i class="fas fa-users"></i> المتسابقين</button>
+            <button class="tab" onclick="switchTab('answers')"><i class="fas fa-check-double"></i> الإجابات</button>
+            <button class="tab" onclick="switchTab('rooms')"><i class="fas fa-door-open"></i> الغرف</button>
+            <button class="tab" onclick="switchTab('games')"><i class="fas fa-gamepad"></i> الألعاب</button>
+        </div>
+
+        <!-- لوحة التحكم -->
+        <div id="dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card" onclick="switchTab('quotes')">
+                    <i class="fas fa-quote-right"></i>
+                    <h3 id="total-quotes">0</h3>
+                    <p>إجمالي الجمل</p>
+                </div>
+                <div class="stat-card" onclick="switchTab('players')">
+                    <i class="fas fa-users"></i>
+                    <h3 id="total-players">0</h3>
+                    <p>إجمالي اللاعبين</p>
+                </div>
+                <div class="stat-card" onclick="switchTab('answers')">
+                    <i class="fas fa-reply"></i>
+                    <h3 id="total-answers">0</h3>
+                    <p>إجمالي الإجابات</p>
+                </div>
+                <div class="stat-card" onclick="switchTab('rooms')">
+                    <i class="fas fa-door-open"></i>
+                    <h3 id="total-rooms">0</h3>
+                    <p>إجمالي الغرف</p>
+                </div>
+                <div class="stat-card" onclick="switchTab('games')">
+                    <i class="fas fa-gamepad"></i>
+                    <h3 id="total-games">0</h3>
+                    <p>إجمالي اللعبات</p>
+                </div>
+                <div class="stat-card" onclick="showAllWinners()">
+                    <i class="fas fa-trophy"></i>
+                    <h3 id="total-winners">0</h3>
+                    <p>الفائزون في جميع الغرف</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <div class="table-header">
+                    <h3>آخر النشاطات</h3>
+                    <button type="button" class="btn btn-warning" onclick="showAllWinners()">
+                        <i class="fas fa-trophy"></i> عرض جميع الفائزين
+                    </button>
+                </div>
+                <div id="recent-activities">
+                    <div class="loading">
+                        <i class="fas fa-spinner"></i>
+                        <p>جاري تحميل النشاطات...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- إدارة الجمل -->
+        <div id="quotes" class="tab-content">
+            <div class="action-buttons">
+                <button type="button" class="btn btn-success" onclick="exportQuotes()">
+                    <i class="fas fa-download"></i> تصدير الجمل
+                </button>
+                <button type="button" class="btn btn-info" onclick="importQuotes()">
+                    <i class="fas fa-upload"></i> استيراد الجمل
+                </button>
+            </div>
+
+            <div class="table-header">
+                <h3>إدارة الجمل</h3>
+                <div class="search-box">
+                    <input type="text" id="search-quotes" placeholder="بحث في الجمل..." aria-label="بحث في الجمل">
+                    <select id="filter-quotes-language">
+                        <option value="">جميع اللغات</option>
+                        <option value="ar">العربية</option>
+                        <option value="fr">الفرنسية</option>
+                        <option value="en">الإنجليزية</option>
+                    </select>
+                    <select id="filter-quotes-status">
+                        <option value="">جميع الحالات</option>
+                        <option value="active">نشط</option>
+                        <option value="inactive">غير نشط</option>
+                    </select>
+                    <button type="button" onclick="searchQuotes()"><i class="fas fa-search"></i> بحث</button>
+                    <button type="button" class="btn btn-danger" onclick="clearFilters('quotes')">
+                        <i class="fas fa-times"></i> مسح الفلاتر
+                    </button>
+                </div>
+            </div>
+            <div id="quotes-table-container">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>جاري تحميل الجمل...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- اللاعبين -->
+        <div id="players" class="tab-content">
+            <div class="action-buttons">
+                <button type="button" class="btn btn-success" onclick="exportPlayers()">
+                    <i class="fas fa-download"></i> تصدير بيانات اللاعبين
+                </button>
+            </div>
+
+            <div class="table-header">
+                <h3>إدارة اللاعبين</h3>
+                <div class="search-box">
+                    <input type="text" id="search-players" placeholder="بحث في اللاعبين..." aria-label="بحث في اللاعبين">
+                    <select id="filter-players-status">
+                        <option value="">جميع الحالات</option>
+                        <option value="active">نشط</option>
+                        <option value="inactive">غير نشط</option>
+                    </select>
+                    <button type="button" onclick="searchPlayers()"><i class="fas fa-search"></i> بحث</button>
+                    <button type="button" class="btn btn-danger" onclick="clearFilters('players')">
+                        <i class="fas fa-times"></i> مسح الفلاتر
+                    </button>
+                </div>
+            </div>
+            <div id="players-table-container">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>جاري تحميل اللاعبين...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- الإجابات -->
+        <div id="answers" class="tab-content">
+            <div class="action-buttons">
+                <button type="button" class="btn btn-success" onclick="exportAnswers()">
+                    <i class="fas fa-download"></i> تصدير الإجابات
+                </button>
+                <button type="button" class="btn btn-warning" onclick="showWinnersInAnswers()">
+                    <i class="fas fa-trophy"></i> عرض الفائزين
+                </button>
+            </div>
+
+            <div class="table-header">
+                <h3>إدارة الإجابات</h3>
+                <div class="search-box">
+                    <input type="text" id="search-answers" placeholder="بحث في الإجابات..." aria-label="بحث في الإجابات">
+                    <select id="filter-answers-winner">
+                        <option value="all">جميع اللاعبين</option>
+                        <option value="winner">الفائزون فقط</option>
+                        <option value="not-winner">غير الفائزين</option>
+                    </select>
+                    <select id="filter-answers-language">
+                        <option value="">جميع اللغات</option>
+                        <option value="ar">العربية</option>
+                        <option value="fr">الفرنسية</option>
+                        <option value="en">الإنجليزية</option>
+                    </select>
+                    <button type="button" onclick="searchAnswers()"><i class="fas fa-search"></i> بحث</button>
+                    <button type="button" class="btn btn-danger" onclick="clearFilters('answers')">
+                        <i class="fas fa-times"></i> مسح الفلاتر
+                    </button>
+                </div>
+            </div>
+            <div id="answers-table-container">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>جاري تحميل الإجابات...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- الغرف -->
+        <div id="rooms" class="tab-content">
+            <div class="action-buttons">
+                <!-- تم إزالة زر إضافة غرفة -->
+            </div>
+
+            <div class="table-header">
+                <h3>إدارة الغرف</h3>
+                <div class="search-box">
+                    <input type="text" id="search-rooms" placeholder="بحث في الغرف..." aria-label="بحث في الغرف">
+                    <select id="filter-rooms-language">
+                        <option value="">جميع اللغات</option>
+                        <option value="ar">العربية</option>
+                        <option value="fr">الفرنسية</option>
+                        <option value="en">الإنجليزية</option>
+                    </select>
+                    <select id="filter-rooms-status">
+                        <option value="">جميع الحالات</option>
+                        <option value="active">نشط</option>
+                        <option value="inactive">غير نشط</option>
+                    </select>
+                    <button type="button" onclick="searchRooms()"><i class="fas fa-search"></i> بحث</button>
+                    <button type="button" class="btn btn-danger" onclick="clearFilters('rooms')">
+                        <i class="fas fa-times"></i> مسح الفلاتر
+                    </button>
+                </div>
+            </div>
+            <div id="rooms-table-container">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>جاري تحميل الغرف...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- اللعبات -->
+        <div id="games" class="tab-content">
+            <div class="action-buttons">
+                <button type="button" class="btn btn-success" onclick="exportGames()">
+                    <i class="fas fa-download"></i> تصدير بيانات اللعبات
+                </button>
+                <button type="button" class="btn btn-warning" onclick="loadGames()">
+                    <i class="fas fa-sync-alt"></i> تحديث
+                </button>
+            </div>
+
+            <div class="table-header">
+                <h3>إدارة اللعبات</h3>
+                <div class="search-box">
+                    <input type="text" id="search-games" placeholder="بحث في اللعبات..." aria-label="بحث في اللعبات">
+                    <select id="filter-games-status">
+                        <option value="">جميع الحالات</option>
+                        <option value="active">نشطة</option>
+                        <option value="completed">مكتملة</option>
+                        <option value="cancelled">ملغاة</option>
+                    </select>
+                    <button type="button" onclick="searchGames()"><i class="fas fa-search"></i> بحث</button>
+                    <button type="button" class="btn btn-danger" onclick="clearFilters('games')">
+                        <i class="fas fa-times"></i> مسح الفلاتر
+                    </button>
+                </div>
+            </div>
+            <div id="games-table-container">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>جاري تحميل اللعبات...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- تبويب تحليلات التجارب الحقيقية -->
+        <div id="analytics" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px;">
+                <div>
+                    <h2 style="color: #2c3e50; font-size: 1.8rem; margin-bottom: 5px;"><i class="fas fa-chart-line" style="color: #3b82f6;"></i> تحليلات التجارب ومؤشرات الأداء</h2>
+                    <p style="color: #64748b; font-size: 1rem;">بيانات وإحصائيات فعلية مستخرجة مباشرة من قاعدة بيانات المسابقة الحية (Live SQLite WAL)</p>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span id="analytics-db-status" class="status-badge status-active" style="padding: 8px 14px; font-size: 0.95rem;">
+                        <i class="fas fa-database"></i> SQLite WAL: نشط
+                    </span>
+                    <button class="btn btn-primary" onclick="loadAnalyticsData()">
+                        <i class="fas fa-sync-alt"></i> تحديث التحليلات
+                    </button>
+                </div>
+            </div>
+
+            <!-- مؤشرات الأداء الحقيقية -->
+            <div class="stats-grid" id="analytics-kpi-grid">
+                <div class="stat-card" style="border-left-color: #3b82f6;">
+                    <i class="fas fa-bullseye" style="color: #3b82f6;"></i>
+                    <h3 id="stat-accuracy-rate">0%</h3>
+                    <p>دقة الكلمات المقبولة</p>
+                </div>
+                <div class="stat-card" style="border-left-color: #10b981;">
+                    <i class="fas fa-calculator" style="color: #10b981;"></i>
+                    <h3 id="stat-price-accuracy">0%</h3>
+                    <p>دقة الأسعار المحسوبة</p>
+                </div>
+                <div class="stat-card" style="border-left-color: #f59e0b;">
+                    <i class="fas fa-star" style="color: #f59e0b;"></i>
+                    <h3 id="stat-avg-score">0</h3>
+                    <p>متوسط درجات الجلسات</p>
+                </div>
+                <div class="stat-card" style="border-left-color: #8b5cf6;">
+                    <i class="fas fa-tachometer-alt" style="color: #8b5cf6;"></i>
+                    <h3 id="stat-db-latency">0 ms</h3>
+                    <p>زمن استجابة الاستعلام</p>
+                </div>
+            </div>
+
+            <!-- بطاقة الرقم القياسي وبطاقة حجم البيانات -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-bottom: 25px;">
+                <div style="background: linear-gradient(135deg, #1e293b, #0f172a); color: white; padding: 25px; border-radius: 15px; border: 2px solid rgba(255, 215, 0, 0.3);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <span style="font-size: 1.2rem; font-weight: 700; color: #ffd700;"><i class="fas fa-crown"></i> أعلى رقم قياسي مسجل</span>
+                        <span class="status-badge status-active">أفضل أداء</span>
+                    </div>
+                    <div id="best-record-content">
+                        <div style="font-size: 2.5rem; font-weight: 900; color: #ffd700;" id="best-score-display">0 نقطة</div>
+                        <div style="font-size: 1.2rem; color: #cbd5e1; margin-top: 5px;" id="best-player-display">لا يوجد رقم قياسي بعد</div>
+                    </div>
+                </div>
+
+                <div style="background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;">
+                    <h3 style="font-size: 1.2rem; color: #1e293b; margin-bottom: 15px;"><i class="fas fa-server" style="color: #6366f1;"></i> صحة وسلامة النظام</h3>
+                    <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.95rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: #64748b;">حجم قاعدة البيانات:</span>
+                            <strong id="diag-db-size" style="color: #1e293b;">0 KB</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: #64748b;">سلامة الجداول (Integrity):</span>
+                            <strong id="diag-integrity" style="color: #10b981;">ok</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="color: #64748b;">وضع التزامن (WAL Mode):</span>
+                            <strong id="diag-wal" style="color: #3b82f6;">مفعّل</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- جدول المتسابقين الحقيقيين الأكثر تميزاً -->
+            <div class="table-container">
+                <div class="table-header">
+                    <h3><i class="fas fa-medal" style="color: #f59e0b;"></i> لوحة صدارة المتسابقين الفعليين (حسب البيانات الحقيقية)</h3>
+                </div>
+                <div id="analytics-top-players-container">
+                    <div class="loading"><i class="fas fa-spinner fa-spin"></i> جاري استخراج البيانات...</div>
+                </div>
+            </div>
+
+            <!-- جدول آخر التجارب والأنشطة المباشرة -->
+            <div class="table-container" style="margin-top: 25px;">
+                <div class="table-header">
+                    <h3><i class="fas fa-history" style="color: #3b82f6;"></i> سجل آخر التجارب والجلسات المسجلة</h3>
+                </div>
+                <div id="analytics-recent-activity-container">
+                    <div class="loading"><i class="fas fa-spinner fa-spin"></i> جاري استخراج البيانات...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal لعرض جميع الفائزين -->
+    <div id="winnersModal" class="modal">
+        <div class="modal-content" style="max-width: 1200px;">
+            <div class="modal-header">
+                <h3><i class="fas fa-trophy"></i> قائمة الفائزين</h3>
+                <button class="modal-close" onclick="closeWinnersModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="winnersContent">
+                    <div class="processing-message">
+                        <i class="fas fa-trophy"></i>
+                        <h3>جاري تحميل بيانات الفائزين</h3>
+                        <p>الرجاء الانتظار...</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="processingProgress"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal لعرض التفاصيل -->
+    <div id="detailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="detailsModalTitle">تفاصيل</h3>
+                <button class="modal-close" onclick="closeDetailsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="detailsModalContent">
+                    <!-- سيتم ملء المحتوى هنا -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال إجابات الغرفة -->
+    <div id="roomAnswersModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إجابات لاعبي الغرفة: <span id="roomCodeTitle"></span></h3>
+                <button class="modal-close" onclick="closeRoomAnswersModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="roomAnswersContent">
+                    <div class="loading"><i class="fas fa-spinner"></i> جاري التحميل...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال إجابات اللاعب -->
+    <div id="playerAnswersModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إجابات اللاعب: <span id="playerNameTitle"></span></h3>
+                <button class="modal-close" onclick="closePlayerAnswersModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="playerAnswersContent">
+                    <div class="loading"><i class="fas fa-spinner"></i> جاري التحميل...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال تفاصيل اللعبة -->
+    <div id="gameDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>تفاصيل اللعبة: <span id="gameIdTitle"></span></h3>
+                <button class="modal-close" onclick="closeGameDetailsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="gameDetailsContent">
+                    <div class="loading"><i class="fas fa-spinner"></i> جاري التحميل...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // المتغيرات العامة
+        let currentEditingId = null;
+        let currentData = {
+            quotes: [],
+            players: [],
+            answers: [],
+            rooms: [],
+            games: []
+        };
+
+        // API endpoints
+        const API_ENDPOINTS = {
+            quotes: '/api/admin/quotes',
+            players: '/api/admin/players',
+            answers: '/api/admin/answers',
+            rooms: '/api/admin/rooms',
+            games: '/api/admin/games',
+            roomAnswers: '/api/admin/rooms',
+            playerAnswers: '/api/admin/players'
+        };
+
+        // النظام يعتمد بنسبة 100% على البيانات الحقيقية من قاعدة بيانات SQLite (لا توجد بيانات وهمية)
+
+
+        // ========== دوال مساعدة ==========
+        function getGameStatusName(status) {
+            const statuses = {
+                'active': 'نشطة',
+                'completed': 'مكتملة',
+                'cancelled': 'ملغاة',
+                'waiting': 'في الانتظار'
+            };
+            return statuses[status] || status;
+        }
+
+        function getGameStatusClass(status) {
+            const classes = {
+                'active': 'game-status-active',
+                'completed': 'game-status-completed',
+                'cancelled': 'game-status-cancelled',
+                'waiting': 'game-status-waiting'
+            };
+            return classes[status] || 'game-status-completed';
+        }
+
+        function getLanguageName(code) {
+            if (!code || code === 'undefined' || code === 'null') return 'غير محدد';
+            const languages = {
+                'ar': 'العربية',
+                'fr': 'الفرنسية',
+                'en': 'الإنجليزية',
+                'arabic': 'العربية',
+                'french': 'الفرنسية',
+                'english': 'الإنجليزية'
+            };
+            return languages[code.toLowerCase()] || code;
+        }
+
+        function getAgeGroupName(group) {
+            const groups = {
+                'kids': 'أطفال',
+                'teens': 'مراهقين',
+                'adults': 'كبار'
+            };
+            return groups[group] || group;
+        }
+
+        function getDifficultyName(difficulty) {
+            const difficulties = {
+                'easy': 'سهل',
+                'medium': 'متوسط',
+                'hard': 'صعب'
+            };
+            return difficulties[difficulty] || difficulty;
+        }
+
+        function showAlert(message, type = 'success') {
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-' + type;
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check' : type === 'warning' ? 'exclamation-triangle' : 'exclamation-circle'}"></i>
+                ${message}
+            `;
+
+            document.body.insertBefore(alert, document.body.firstChild);
+
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.parentNode.removeChild(alert);
+                }
+            }, 5000);
+        }
+
+        function formatArabicDate(dateString) {
+            if (!dateString) return 'غير محدد';
+            try {
+                const date = new Date(dateString);
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const year = date.getFullYear();
+                const hour = String(date.getHours()).padStart(2, '0');
+                const minute = String(date.getMinutes()).padStart(2, '0');
+                return `${day}/${month}/${year} ${hour}:${minute}`;
+            } catch (error) {
+                return 'غير محدد';
+            }
+        }
+
+        function getResultClass(finalScore, isWordAccepted, isPriceCorrect) {
+            if (finalScore > 0) {
+                if (isWordAccepted && isPriceCorrect) {
+                    return 'price-valid';
+                } else if (isWordAccepted || isPriceCorrect) {
+                    return 'price-partial';
+                }
+            }
+            return 'price-invalid';
+        }
+
+        // ========== دوال API ==========
+        async function apiCall(endpoint, options = {}) {
+            console.log('🌐 API Call:', options.method || 'GET', endpoint, options);
+            try {
+                const response = await fetch(endpoint, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+
+                // التحقق مما إذا كانت الاستجابة JSON
+                const contentType = response.headers.get('content-type');
+                if (!contentType || !contentType.includes('application/json')) {
+                    const text = await response.text();
+                    console.log('📝 API Response (text):', text);
+                    try {
+                        const data = JSON.parse(text);
+                        return data;
+                    } catch {
+                        throw new Error(`الخادم لم يُرجع بيانات JSON صالحة: ${text.substring(0, 100)}`);
+                    }
+                }
+
+                if (!response.ok) {
+                    throw new Error('خطأ في استجابة الخادم: ' + response.status);
+                }
+
+                const data = await response.json();
+                console.log('✅ API Response:', data);
+                return data;
+            } catch (error) {
+                console.error('❌ API Error:', error);
+                throw error;
+            }
+        }
+
+        // ========== دوال التبويبات ==========
+        function switchTab(tabName, event) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            const targetTab = document.getElementById(tabName);
+            if (targetTab) {
+                targetTab.classList.add('active');
+            }
+            if (event) {
+                event.target.classList.add('active');
+            } else {
+                const tabBtn = document.querySelector(`.tab[onclick*="'${tabName}'"]`);
+                if (tabBtn) tabBtn.classList.add('active');
+            }
+            loadTabData(tabName);
+        }
+
+        function loadTabData(tabName) {
+            switch(tabName) {
+                case 'dashboard':
+                    loadDashboard();
+                    break;
+                case 'analytics':
+                    loadAnalyticsData();
+                    break;
+                case 'quotes':
+                    loadQuotes();
+                    break;
+                case 'players':
+                    loadPlayers();
+                    break;
+                case 'answers':
+                    loadAnswers();
+                    break;
+                case 'rooms':
+                    loadRooms();
+                    break;
+                case 'games':
+                    loadGames();
+                    break;
+            }
+        }
+
+        // ========== تحليلات الأداء الحقيقية ==========
+        async function loadAnalyticsData() {
+            try {
+                const [analytics, diagnostics] = await Promise.all([
+                    apiCall('/api/admin/analytics'),
+                    apiCall('/api/admin/system-diagnostics')
+                ]);
+
+                // إحصائيات عامة
+                document.getElementById('analytics-total-rooms').textContent = analytics.total_rooms || 0;
+                document.getElementById('analytics-total-players').textContent = analytics.total_players || 0;
+                document.getElementById('analytics-total-answers').textContent = analytics.total_answers || 0;
+                document.getElementById('analytics-total-winners').textContent = analytics.total_winners || 0;
+                document.getElementById('analytics-accuracy-rate').textContent = (analytics.accuracy_rate || 0) + '%';
+                document.getElementById('analytics-price-rate').textContent = (analytics.price_accuracy_rate || 0) + '%';
+                document.getElementById('analytics-avg-score').textContent = analytics.average_score || 0;
+                document.getElementById('analytics-highest-score').textContent = analytics.highest_score || 0;
+
+                // الرقم القياسي
+                if (analytics.best_record && analytics.best_record.score > 0) {
+                    document.getElementById('best-score-display').textContent = analytics.best_record.score + ' نقطة';
+                    document.getElementById('best-player-display').textContent = `${analytics.best_record.player} (الكلمة: "${analytics.best_record.word}" | الغرفة: ${analytics.best_record.room})`;
+                } else {
+                    document.getElementById('best-score-display').textContent = '0 نقطة';
+                    document.getElementById('best-player-display').textContent = 'لا يوجد رقم قياسي مسجل بعد في المنافسات';
+                }
+
+                // صحة النظام
+                document.getElementById('diag-db-size').textContent = (diagnostics.file_size_kb || 0) + ' KB';
+                document.getElementById('diag-integrity').textContent = diagnostics.integrity_status || 'ok';
+                document.getElementById('diag-wal').textContent = diagnostics.wal_mode ? 'مفعّل (أداء فائق السرعة)' : 'تقليدي';
+
+                // جدول أفضل المتسابقين الحقيقيين
+                const topPlayersContainer = document.getElementById('analytics-top-players-container');
+                if (!analytics.top_players || analytics.top_players.length === 0) {
+                    topPlayersContainer.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-medal"></i>
+                            <p>لا يوجد متسابقون مسجلون بعد في قاعدة البيانات الفعلية</p>
+                        </div>
+                    `;
+                } else {
+                    topPlayersContainer.innerHTML = `
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>المركز</th>
+                                        <th>اسم المتسابق</th>
+                                        <th>البريد الإلكتروني</th>
+                                        <th>عدد الإجابات</th>
+                                        <th>إجمالي النقاط</th>
+                                        <th>مرات الفوز</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${analytics.top_players.map((p, idx) => `
+                                        <tr>
+                                            <td><strong>${idx === 0 ? '🥇 #1' : idx === 1 ? '🥈 #2' : idx === 2 ? '🥉 #3' : '#' + (idx + 1)}</strong></td>
+                                            <td><strong>${p.name || 'غير معروف'}</strong></td>
+                                            <td>${p.email || '-'}</td>
+                                            <td>${p.answers_count || 0}</td>
+                                            <td><span class="price-cell price-valid">${p.total_points || 0}</span></td>
+                                            <td><span class="status-badge status-active">👑 ${p.wins || 0}</span></td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+
+                // سجل النشاطات الحقيقية
+                const recentContainer = document.getElementById('analytics-recent-activity-container');
+                if (!analytics.recent_activity || analytics.recent_activity.length === 0) {
+                    recentContainer.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-history"></i>
+                            <p>لا توجد إجابات أو تجارب مسجلة بعد في قاعدة البيانات</p>
+                        </div>
+                    `;
+                } else {
+                    recentContainer.innerHTML = `
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>المتسابق</th>
+                                        <th>الكلمة المقدمة</th>
+                                        <th>النقاط</th>
+                                        <th>الغرفة</th>
+                                        <th>الفوز</th>
+                                        <th>الوقت</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${analytics.recent_activity.map(act => `
+                                        <tr>
+                                            <td>#${act.id}</td>
+                                            <td><strong>${act.player || 'غير معروف'}</strong></td>
+                                            <td><strong>${act.word || '-'}</strong></td>
+                                            <td><span class="price-cell price-valid">${act.score || 0}</span></td>
+                                            <td><span class="status-badge status-pending">${act.room || '-'}</span></td>
+                                            <td>${act.is_winner ? '<span class="status-badge status-active">👑 فائز</span>' : '-'}</td>
+                                            <td>${formatArabicDate(act.time)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+                showAlert('خطأ أثناء تحميل بيانات التحليلات: ' + error.message, 'error');
+            }
+        }
+
+        // ========== لوحة التحكم الحقيقية ==========
+        async function loadDashboard() {
+            try {
+                const [quotes, players, answers, rooms, games] = await Promise.all([
+                    apiCall(API_ENDPOINTS.quotes),
+                    apiCall(API_ENDPOINTS.players),
+                    apiCall(API_ENDPOINTS.answers),
+                    apiCall(API_ENDPOINTS.rooms),
+                    apiCall(API_ENDPOINTS.games)
+                ]);
+
+                currentData.quotes = Array.isArray(quotes) ? quotes : [];
+                currentData.players = Array.isArray(players) ? players : [];
+                currentData.answers = Array.isArray(answers) ? answers : [];
+                currentData.rooms = Array.isArray(rooms) ? rooms : [];
+                currentData.games = Array.isArray(games) ? games : [];
+
+                document.getElementById('total-quotes').textContent = currentData.quotes.length;
+                document.getElementById('total-players').textContent = currentData.players.length;
+                document.getElementById('total-answers').textContent = currentData.answers.length;
+                document.getElementById('total-rooms').textContent = currentData.rooms.length;
+                document.getElementById('total-games').textContent = currentData.games.length;
+
+                // حساب عدد الفائزين الفعلي من الإجابات
+                const winnersCount = currentData.answers.filter(a => a.is_winner).length;
+                document.getElementById('total-winners').textContent = winnersCount;
+
+                displayRecentActivities(currentData.quotes, currentData.players, currentData.answers, currentData.rooms, currentData.games);
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showAlert('تعذر جلب بيانات لوحة التحكم من الخادم: ' + error.message, 'error');
+                document.getElementById('recent-activities').innerHTML =
+                    '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><p>تعذر تحميل النشاطات من الخادم</p></div>';
+            }
+        }
+
+        function displayRecentActivities(quotes, players, answers, rooms, games) {
+            const activities = [];
+            const recentQuotes = quotes.slice(-2);
+            const recentPlayers = players.slice(-1);
+            const recentAnswers = answers.slice(-2);
+            const recentRooms = rooms.slice(-1);
+            const recentGames = games.slice(-1);
+
+            recentQuotes.forEach(q => activities.push({
+                type: 'quote',
+                text: 'جملة: "' + (q.text || '').substring(0, 50) + '..."',
+                time: formatArabicDate(q.created_at) || 'غير محدد'
+            }));
+
+            recentPlayers.forEach(p => activities.push({
+                type: 'player',
+                text: 'لاعب جديد: ' + (p.name || p.email),
+                time: formatArabicDate(p.created_at) || 'غير محدد'
+            }));
+
+            recentAnswers.forEach(a => activities.push({
+                type: 'answer',
+                text: 'إجابة من ' + a.player_name + ': ' + a.submitted_word,
+                time: formatArabicDate(a.created_at || a.submitted_at) || 'غير محدد'
+            }));
+
+            recentRooms.forEach(r => activities.push({
+                type: 'room',
+                text: 'غرفة: ' + (r.room_name || r.room_code),
+                time: formatArabicDate(r.created_at) || 'غير محدد'
+            }));
+
+            recentGames.forEach(g => activities.push({
+                type: 'game',
+                text: 'لعبة جديدة في ' + g.room_code,
+                time: formatArabicDate(g.created_at) || 'غير محدد'
+            }));
+
+            if (!activities.length) {
+                document.getElementById('recent-activities').innerHTML =
+                    '<div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد نشاطات حديثة</p></div>';
+                return;
+            }
+
+            const activitiesHtml = `
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>النشاط</th>
+                                <th>الوقت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${activities.map(ac => `
+                                <tr>
+                                    <td><i class="fas fa-${getActivityIcon(ac.type)}"></i> ${ac.text}</td>
+                                    <td>${ac.time}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <div style="text-align:center; padding:8px; font-size:0.8rem; color:#888">
+                        آخر تحديث: ${formatArabicDate(new Date().toISOString())}
+                    </div>
+                </div>
+            `;
+            document.getElementById('recent-activities').innerHTML = activitiesHtml;
+        }
+
+        function getActivityIcon(type) {
+            const icons = {
+                'quote': 'quote-right',
+                'answer': 'reply',
+                'room': 'door-open',
+                'player': 'user',
+                'game': 'gamepad'
+            };
+            return icons[type] || 'info-circle';
+        }
+
+        // ========== إدارة الجمل ==========
+        async function loadQuotes() {
+            try {
+                console.log('🔄 جاري تحميل الجمل...');
+                const quotes = await apiCall(API_ENDPOINTS.quotes);
+                currentData.quotes = Array.isArray(quotes) ? quotes : [];
+                displayQuotes(currentData.quotes);
+            } catch (error) {
+                console.error('Error loading quotes:', error);
+                showAlert('تعذر تحميل الجمل من قاعدة البيانات: ' + error.message, 'error');
+                currentData.quotes = [];
+                displayQuotes([]);
+            }
+        }
+
+        function displayQuotes(quotes) {
+            console.log('📊 عرض الجمل:', quotes);
+            if (!quotes || quotes.length === 0) {
+                document.getElementById('quotes-table-container').innerHTML =
+                    '<div class="empty-state"><i class="fas fa-quote-right"></i><p>لا توجد جمل مضافة</p></div>';
+                return;
+            }
+
+            const html = `
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>النص</th>
+                                <th>اللغة</th>
+                                <th>المادة / الفئة</th>
+                                <th>المستوى التعليمي</th>
+                                <th>التفاعل</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${quotes.map(quote => `
+                                <tr>
+                                    <td>${quote.id}</td>
+                                    <td style="max-width: 320px; font-weight: 600;">${quote.text || ''}</td>
+                                    <td>${getLanguageName(quote.language)}</td>
+                                    <td><span class="status-badge" style="background: rgba(33, 150, 243, 0.15); color: #1976d2;">${quote.category || 'عام'}</span></td>
+                                    <td><span style="font-size: 0.85rem; color: #475569;">${quote.educational_level || 'التعليم المتوسط'}</span></td>
+                                    <td>
+                                        <span title="إعجابات" style="color: #ef4444; font-weight: 700; margin-left: 6px;">❤️ ${quote.likes_count || 0}</span>
+                                        <span title="مشاهدات" style="color: #64748b; font-size: 0.85rem;">👁️ ${quote.views_count || 0}</span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge ${quote.is_active ? 'status-active' : 'status-inactive'}">
+                                            ${quote.is_active ? 'نشط' : 'غير نشط'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button class="btn btn-primary" onclick="viewQuote(${quote.id})">
+                                                <i class="fas fa-eye"></i> عرض
+                                            </button>
+                                            <button class="btn btn-warning" onclick="editQuote(${quote.id})">
+                                                <i class="fas fa-edit"></i> تعديل
+                                            </button>
+                                            <button class="btn btn-danger" onclick="deleteQuote(${quote.id})">
+                                                <i class="fas fa-trash"></i> حذف
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('quotes-table-container').innerHTML = html;
+        }
+
+        async function editQuote(id) {
+            console.log('✏️ تعديل الجملة:', id);
+            try {
+                const quote = currentData.quotes.find(q => q.id === id) || MOCK_DATA.quotes.find(q => q.id === id);
+                if (!quote) {
+                    showAlert('لم يتم العثور على الجملة', 'error');
+                    return;
+                }
+                currentEditingId = id;
+                showAlert('وظيفة تعديل الجمل قيد التطوير', 'warning');
+            } catch (error) {
+                console.error('Error loading quote:', error);
+                showAlert('خطأ في تحميل بيانات الجملة', 'error');
+            }
+        }
+
+        async function deleteQuote(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الجملة؟')) {
+                try {
+                    await apiCall(API_ENDPOINTS.quotes + '/' + id, { method: 'DELETE' });
+                    currentData.quotes = currentData.quotes.filter(quote => quote.id !== id);
+                    showAlert('تم حذف الجملة بنجاح', 'success');
+                    loadQuotes();
+                } catch (error) {
+                    console.error('Error deleting quote:', error);
+                    showAlert('خطأ في حذف الجملة: ' + error.message, 'error');
+                }
+            }
+        }
+
+        async function viewQuote(id) {
+            console.log('👀 عرض الجملة:', id);
+            try {
+                const quote = currentData.quotes.find(q => q.id === id) || MOCK_DATA.quotes.find(q => q.id === id);
+                if (!quote) {
+                    showAlert('لم يتم العثور على الجملة', 'error');
+                    return;
+                }
+                const content = `
+                    <div class="quote-details">
+                        <p><strong>النص:</strong> ${quote.text}</p>
+                        <p><strong>اللغة:</strong> ${getLanguageName(quote.language)}</p>
+                        <p><strong>المادة / الفئة:</strong> ${quote.category || 'غير محدد'}</p>
+                        <p><strong>المؤلف / المصدر:</strong> ${quote.author || 'غير محدد'}</p>
+                        <p><strong>المستوى التعليمي:</strong> ${quote.educational_level || 'التعليم المتوسط'}</p>
+                        <p><strong>عدد الإعجابات:</strong> ❤️ ${quote.likes_count || 0}</p>
+                        <p><strong>عدد المشاهدات:</strong> 👁️ ${quote.views_count || 0}</p>
+                        <p><strong>الفئة العمرية:</strong> ${getAgeGroupName(quote.age_group)}</p>
+                        <p><strong>الحالة:</strong> ${quote.is_active ? 'نشط' : 'غير نشط'}</p>
+                        <p><strong>تاريخ الإضافة:</strong> ${formatArabicDate(quote.created_at)}</p>
+                    </div>
+                `;
+                document.getElementById('detailsModalTitle').textContent = 'تفاصيل الجملة';
+                document.getElementById('detailsModalContent').innerHTML = content;
+                document.getElementById('detailsModal').style.display = 'block';
+            } catch (error) {
+                console.error('Error viewing quote:', error);
+                showAlert('خطأ في عرض تفاصيل الجملة', 'error');
+            }
+        }
+
+        // ========== إدارة اللاعبين ==========
+        async function loadPlayers() {
+            try {
+                const players = await apiCall(API_ENDPOINTS.players);
+                currentData.players = Array.isArray(players) ? players : [];
+                displayPlayers(currentData.players);
+            } catch (error) {
+                console.error('Error loading players:', error);
+                showAlert('تعذر تحميل اللاعبين من قاعدة البيانات: ' + error.message, 'error');
+                currentData.players = [];
+                displayPlayers([]);
+            }
+        }
+
+        function displayPlayers(players) {
+            if (!players || players.length === 0) {
+                document.getElementById('players-table-container').innerHTML =
+                    '<div class="empty-state"><i class="fas fa-users"></i><p>لا توجد لاعبين</p></div>';
+                return;
+            }
+
+            const html = `
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>الاسم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>رقم اللعبة</th>
+                                <th>عدد الإجابات</th>
+                                <th>النقاط</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${players.map(player => `
+                                <tr>
+                                    <td>${player.id}</td>
+                                    <td>${player.name || 'غير محدد'}</td>
+                                    <td>${player.email || 'غير محدد'}</td>
+                                    <td>${player.game_id || 'غير محدد'}</td>
+                                    <td>${player.answers_count || 0}</td>
+                                    <td>${player.total_points || 0}</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button class="btn btn-primary" onclick="viewPlayer(${player.id})">
+                                                <i class="fas fa-eye"></i> عرض
+                                            </button>
+                                            <button class="btn btn-info" onclick="showPlayerAnswers(${player.id})">
+                                                <i class="fas fa-list"></i> إجابات اللاعب
+                                            </button>
+                                            <button class="btn btn-danger" onclick="deletePlayer(${player.id})">
+                                                <i class="fas fa-trash"></i> حذف
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('players-table-container').innerHTML = html;
+        }
+
+        async function deletePlayer(id) {
+            if (confirm('هل أنت متأكد من حذف هذا اللاعب؟')) {
+                try {
+                    await apiCall(API_ENDPOINTS.players + '/' + id, { method: 'DELETE' });
+                    currentData.players = currentData.players.filter(player => player.id !== id);
+                    showAlert('تم حذف اللاعب بنجاح', 'success');
+                    loadPlayers();
+                } catch (error) {
+                    console.error('Error deleting player:', error);
+                    showAlert('خطأ في حذف اللاعب: ' + error.message, 'error');
+                }
+            }
+        }
+
+        async function viewPlayer(id) {
+            try {
+                const player = currentData.players.find(p => p.id === id);
+                if (!player) {
+                    showAlert('لم يتم العثور على اللاعب', 'error');
+                    return;
+                }
+                const content = `
+                    <div class="player-details">
+                        <p><strong>الاسم:</strong> ${player.name || 'غير محدد'}</p>
+                        <p><strong>البريد الإلكتروني:</strong> ${player.email || 'غير محدد'}</p>
+                        <p><strong>رقم اللعبة:</strong> ${player.game_id || 'غير محدد'}</p>
+                        <p><strong>عدد الإجابات:</strong> ${player.answers_count || 0}</p>
+                        <p><strong>إجمالي النقاط:</strong> ${player.total_points || 0}</p>
+                        <p><strong>تاريخ التسجيل:</strong> ${formatArabicDate(player.created_at)}</p>
+                    </div>
+                `;
+                document.getElementById('detailsModalTitle').textContent = 'تفاصيل اللاعب';
+                document.getElementById('detailsModalContent').innerHTML = content;
+                document.getElementById('detailsModal').style.display = 'block';
+            } catch (error) {
+                console.error('Error viewing player:', error);
+                showAlert('خطأ في عرض تفاصيل اللاعب', 'error');
+            }
+        }
+
+        // ========== إدارة الإجابات ==========
+        async function loadAnswers() {
+            try {
+                const answers = await apiCall(API_ENDPOINTS.answers);
+                currentData.answers = Array.isArray(answers) ? answers : [];
+                displayAnswers(currentData.answers);
+            } catch (error) {
+                console.error('Error loading answers:', error);
+                showAlert('تعذر تحميل الإجابات من قاعدة البيانات: ' + error.message, 'error');
+                currentData.answers = [];
+                displayAnswers([]);
+            }
+        }
+
+        function displayAnswers(answers) {
+            if (!answers || answers.length === 0) {
+                document.getElementById('answers-table-container').innerHTML =
+                    '<div class="empty-state"><i class="fas fa-reply"></i><p>لا توجد إجابات</p></div>';
+                return;
+            }
+
+            const html = `
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>اللاعب</th>
+                                <th>الكلمة المقدمة</th>
+                                <th>النتيجة النهائية</th>
+                                <th>الترتيب</th>
+                                <th>الفائز</th>
+                                <th>اللغة</th>
+                                <th>تاريخ الإرسال</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${answers.map(answer => {
+                                const finalScore = answer.hasOwnProperty('final_score') ? answer.final_score : 'غير محسوب';
+                                const playerRank = answer.hasOwnProperty('player_rank') && answer.player_rank !== null ? '#' + answer.player_rank : 'غير محدد';
+                                const isWinner = answer.hasOwnProperty('is_winner') ? answer.is_winner : false;
+                                return `
+                                <tr>
+                                    <td>${answer.id}</td>
+                                    <td>${answer.player_name || 'غير معروف'}</td>
+                                    <td>${answer.submitted_word || 'غير محدد'}</td>
+                                    <td class="price-cell ${getResultClass(finalScore, answer.is_word_accepted, answer.is_price_correct)}">
+                                        ${finalScore !== 'غير محسوب' ? finalScore : '<span style="color: #6c757d;">غير محسوب</span>'}
+                                    </td>
+                                    <td>${playerRank}</td>
+                                    <td>
+                                        ${isWinner ?
+                                            '<span class="status-badge status-active">👑 فائز</span>' :
+                                            '<span class="status-badge status-inactive">-</span>'
+                                        }
+                                    </td>
+                                    <td>${getLanguageName(answer.language)}</td>
+                                    <td>${formatArabicDate(answer.created_at || answer.submitted_at)}</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button class="btn btn-primary" onclick="viewAnswer(${answer.id})">
+                                                <i class="fas fa-eye"></i> عرض
+                                            </button>
+                                            <button class="btn btn-secondary" onclick="showGameForAnswer(${answer.id})">
+                                                <i class="fas fa-gamepad"></i> اللعبة
+                                            </button>
+                                            <button class="btn btn-danger" onclick="deleteAnswer(${answer.id})">
+                                                <i class="fas fa-trash"></i> حذف
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `}).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('answers-table-container').innerHTML = html;
+        }
+
+        async function deleteAnswer(id) {
+            if (confirm('هل أنت متأكد من حذف هذه الإجابة؟')) {
+                try {
+                    await apiCall(API_ENDPOINTS.answers, {
+                        method: 'DELETE',
+                        body: JSON.stringify({
+                            answer_id: id
+                        })
+                    });
+
+                    currentData.answers = currentData.answers.filter(answer => answer.id !== id);
+                    showAlert('تم حذف الإجابة بنجاح', 'success');
+                    loadAnswers();
+                } catch (error) {
+                    console.error('Error deleting answer:', error);
+                    showAlert('خطأ في حذف الإجابة: ' + error.message, 'error');
+                }
+            }
+        }
+
+        async function viewAnswer(id) {
+            try {
+                const answer = currentData.answers.find(a => a.id === id);
+                if (!answer) {
+                    showAlert('لم يتم العثور على الإجابة', 'error');
+                    return;
+                }
+
+                setTimeout(() => {
+                    const content = `
+                        <div class="answer-details">
+                            <div class="details-grid">
+                                <div class="detail-item">
+                                    <strong>اللاعب:</strong> ${answer.player_name || 'غير معروف'}
+                                </div>
+                                <div class="detail-item">
+                                    <strong>الكلمة المقدمة:</strong> ${answer.submitted_word || 'غير محدد'}
+                                </div>
+                                <div class="detail-item">
+                                    <strong>السعر المقترح:</strong> ${answer.suggested_price || 0}
+                                </div>
+                                <div class="detail-item">
+                                    <strong>السعر المحسوب:</strong> ${answer.calculated_price || 0}
+                                </div>
+                                <div class="detail-item">
+                                    <strong>حالة الكلمة:</strong>
+                                    <span class="status-badge ${answer.is_word_accepted ? 'status-active' : 'status-inactive'}">
+                                        ${answer.is_word_accepted ? '✓ مقبولة' : '✗ مرفوضة'}
+                                    </span>
+                                </div>
+                                <div class="detail-item">
+                                    <strong>صحة السعر:</strong>
+                                    <span class="status-badge ${answer.is_price_correct ? 'status-active' : 'status-inactive'}">
+                                        ${answer.is_price_correct ? '✓ صحيح' : '✗ خاطئ'}
+                                    </span>
+                                </div>
+                                <div class="detail-item">
+                                    <strong>النتيجة النهائية:</strong>
+                                    <span class="price-cell ${getResultClass(answer.final_score, answer.is_word_accepted, answer.is_price_correct)}">
+                                        ${answer.final_score || 0}
+                                    </span>
+                                </div>
+                                <div class="detail-item">
+                                    <strong>الترتيب:</strong> ${answer.player_rank ? 'المركز #' + answer.player_rank : 'غير محدد'}
+                                </div>
+                                <div class="detail-item">
+                                    <strong>حالة الفوز:</strong>
+                                    ${answer.is_winner ?
+                                        '<span class="status-badge status-active">👑 فائز في الجولة</span>' :
+                                        '<span class="status-badge status-inactive">لم يفز</span>'
+                                    }
+                                </div>
+                                <div class="detail-item">
+                                    <strong>اللغة:</strong> ${getLanguageName(answer.language)}
+                                </div>
+                                <div class="detail-item">
+                                    <strong>تاريخ الإرسال:</strong> ${formatArabicDate(answer.created_at || answer.submitted_at)}
+                                </div>
+                            </div>
+                            <div class="result-summary" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                                <h4 style="margin-bottom: 10px;">📊 ملخص النتيجة:</h4>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                                    <div><strong>الكلمة:</strong> ${answer.is_word_accepted ? '✓ مقبولة' : '✗ مرفوضة'}</div>
+                                    <div><strong>السعر:</strong> ${answer.is_price_correct ? '✓ صحيح' : '✗ خاطئ'}</div>
+                                    <div><strong>النتيجة:</strong> ${answer.final_score || 0} نقطة</div>
+                                    <div><strong>الترتيب:</strong> ${answer.player_rank ? '#' + answer.player_rank : 'غير محدد'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    document.getElementById('detailsModalTitle').textContent = 'تفاصيل الإجابة';
+                    document.getElementById('detailsModalContent').innerHTML = content;
+                    document.getElementById('detailsModal').style.display = 'block';
+                }, 50);
+
+            } catch (error) {
+                console.error('Error viewing answer:', error);
+                showAlert('خطأ في عرض تفاصيل الإجابة', 'error');
+            }
+        }
+
+        // ========== إدارة الغرف ==========
+        async function loadRooms() {
+            try {
+                const rooms = await apiCall(API_ENDPOINTS.rooms);
+                currentData.rooms = Array.isArray(rooms) ? rooms : [];
+                displayRooms(currentData.rooms);
+            } catch (error) {
+                console.error('Error loading rooms:', error);
+                showAlert('تعذر تحميل الغرف من قاعدة البيانات: ' + error.message, 'error');
+                currentData.rooms = [];
+                displayRooms([]);
+            }
+        }
+
+        function displayRooms(rooms) {
+            if (!rooms || rooms.length === 0) {
+                document.getElementById('rooms-table-container').innerHTML =
+                    '<div class="empty-state"><i class="fas fa-door-open"></i><p>لا توجد غرف</p></div>';
+                return;
+            }
+
+            const html = `
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>كود الغرفة</th>
+                                <th>اسم الغرفة</th>
+                                <th>اللغة</th>
+                                <th>عدد اللاعبين</th>
+                                <th>الحد الأقصى</th>
+                                <th>نوع الغرفة</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rooms.map(room => {
+                                const playerCount = room.player_count !== undefined && room.player_count !== null
+                                    ? room.player_count
+                                    : 0;
+                                const maxPlayers = room.max_players || 'غير محدد';
+                                const isLocal = room.is_local ? ' <span class="status-badge status-pending">محلي</span>' : '';
+                                return `
+                                <tr>
+                                    <td>${room.room_code}${isLocal}</td>
+                                    <td>${room.room_name || 'غير محدد'}</td>
+                                    <td>${getLanguageName(room.language)}</td>
+                                    <td>${playerCount}</td>
+                                    <td>${maxPlayers}</td>
+                                    <td>
+                                        <span class="status-badge ${room.is_private ? 'status-active' : 'status-inactive'}">
+                                            ${room.is_private ? 'خاصة' : 'عامة'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge ${room.is_active ? 'status-active' : 'status-inactive'}">
+                                            ${room.is_active ? 'نشط' : 'غير نشط'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button class="btn btn-primary" onclick="viewRoom('${room.room_code}')">
+                                                <i class="fas fa-eye"></i> عرض
+                                            </button>
+                                            <button class="btn btn-info btn-sm" onclick="showRoomAnswers('${room.room_code}')">
+                                                <i class="fas fa-list"></i> إجابات
+                                            </button>
+                                            <button class="btn btn-danger" onclick="deleteRoom('${room.room_code}')">
+                                                <i class="fas fa-trash"></i> حذف
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `}).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            document.getElementById('rooms-table-container').innerHTML = html;
+        }
+
+        async function deleteRoom(roomCode) {
+            if (confirm('هل أنت متأكد من حذف هذه الغرفة؟')) {
+                try {
+                    await apiCall(API_ENDPOINTS.rooms + '/' + roomCode, { method: 'DELETE' });
+                    currentData.rooms = currentData.rooms.filter(room => room.room_code !== roomCode);
+                    showAlert('تم حذف الغرفة بنجاح', 'success');
+                    loadRooms();
+                } catch (error) {
+                    console.error('Error deleting room:', error);
+                    showAlert('خطأ في حذف الغرفة: ' + error.message, 'error');
+                }
+            }
+        }
+
+        async function viewRoom(roomCode) {
+            try {
+                const room = currentData.rooms.find(r => r.room_code === roomCode);
+                if (!room) {
+                    showAlert('لم يتم العثور على الغرفة', 'error');
+                    return;
+                }
+                let playerCount = 'غير محدد';
+                if (room.player_count !== undefined && room.player_count !== null) {
+                    playerCount = room.player_count;
+                } else if (room.players_count !== undefined && room.players_count !== null) {
+                    playerCount = room.players_count;
+                } else if (room.current_players !== undefined && room.current_players !== null) {
+                    playerCount = room.current_players;
+                }
+                const content = `
+                    <div class="room-details">
+                        <p><strong>كود الغرفة:</strong> ${room.room_code}</p>
+                        <p><strong>اسم الغرفة:</strong> ${room.room_name || 'غير محدد'}</p>
+                        <p><strong>اللغة:</strong> ${getLanguageName(room.language)}</p>
+                        <p><strong>عدد اللاعبين:</strong> ${playerCount}</p>
+                        <p><strong>الحد الأقصى للاعبين:</strong> ${room.max_players || 'غير محدد'}</p>
+                        <p><strong>الحالة:</strong> ${room.is_active ? 'نشط' : 'غير نشط'}</p>
+                        <p><strong>نوع الغرفة:</strong> ${room.is_private ? 'خاصة' : 'عامة'}</p>
+                        <p><strong>تاريخ الإنشاء:</strong> ${formatArabicDate(room.created_at)}</p>
+                    </div>
+                `;
+                document.getElementById('detailsModalTitle').textContent = 'تفاصيل الغرفة';
+                document.getElementById('detailsModalContent').innerHTML = content;
+                document.getElementById('detailsModal').style.display = 'block';
+            } catch (error) {
+                console.error('Error viewing room:', error);
+                showAlert('خطأ في عرض تفاصيل الغرفة', 'error');
+            }
+        }
+
+        // ========== إدارة اللعبات ==========
+        async function loadGames() {
+            try {
+                console.log('🔄 جاري تحميل اللعبات...');
+                const games = await apiCall(API_ENDPOINTS.games);
+                currentData.games = Array.isArray(games) ? games : [];
+                displayGames(currentData.games);
+            } catch (error) {
+                console.error('Error loading games:', error);
+                showAlert('تعذر تحميل اللعبات من قاعدة البيانات: ' + error.message, 'error');
+                currentData.games = [];
+                displayGames([]);
+            }
+        }
+
+        function displayGames(games) {
+            console.log('📊 عرض اللعبات:', games);
+            const container = document.getElementById('games-table-container');
+            if (!games || games.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-gamepad"></i>
+                        <p>لا توجد لعبات في قاعدة البيانات</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const html = `
+                <div class="table-responsive">
+                    <table class="table-modern">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>اللغة</th>
+                                <th>الجملة</th>
+                                <th>الكلمة المستهدفة</th>
+                                <th>الحروف المخلوطة</th>
+                                <th>المصدر</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${games.map(game => {
+                                const isLocal = game.is_local;
+                                const sourceBadge = isLocal ?
+                                    '<span class="status-badge status-pending">محلي</span>' :
+                                    '<span class="status-badge status-active">خادم</span>';
+                                return `
+                                <tr>
+                                    <td><strong>${game.id}</strong></td>
+                                    <td>${getLanguageName(game.language)}</td>
+                                    <td title="${game.quote}">${(game.quote || '').substring(0, 50)}${game.quote && game.quote.length > 50 ? '...' : ''}</td>
+                                    <td><span class="status-badge status-active">${game.target_word}</span></td>
+                                    <td><code title="${game.scrambled_letters}">${(game.scrambled_letters || '').substring(0, 20)}${game.scrambled_letters && game.scrambled_letters.length > 20 ? '...' : ''}</code></td>
+                                    <td>${sourceBadge}</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button class="btn btn-primary btn-sm" onclick="viewGame(${game.id})">
+                                                <i class="fas fa-eye"></i> عرض
+                                            </button>
+                                            <button class="btn btn-warning btn-sm" onclick="editGame(${game.id})">
+                                                <i class="fas fa-edit"></i> تعديل
+                                            </button>
+                                            <button class="btn btn-danger btn-sm" onclick="deleteGame(${game.id})">
+                                                <i class="fas fa-trash"></i> حذف
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `}).join('')}
+                        </tbody>
+                    </table>
+                    <div style="padding: 15px; background: #f8f9fa; border-top: 1px solid #dee2e6;">
+                        <div style="display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.9rem;">
+                            <div><strong>إجمالي اللعبات:</strong> ${games.length}</div>
+                            <div><strong>من الخادم:</strong> ${games.filter(g => !g.is_local).length}</div>
+                            <div><strong>محلية:</strong> ${games.filter(g => g.is_local).length}</div>
+                            <div><strong>العربية:</strong> ${games.filter(g => g.language === 'ar').length}</div>
+                            <div><strong>الإنجليزية:</strong> ${games.filter(g => g.language === 'en').length}</div>
+                            <div><strong>الفرنسية:</strong> ${games.filter(g => g.language === 'fr').length}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        async function editGame(id) {
+            try {
+                console.log('✏️ تعديل اللعبة:', id);
+                let game = currentData.games.find(g => g.id == id);
+                if (!game) {
+                    game = await apiCall(API_ENDPOINTS.games + '/' + id);
+                }
+                if (!game) {
+                    showAlert('لم يتم العثور على اللعبة', 'error');
+                    return;
+                }
+                currentEditingId = id;
+                showAlert('لم يعد من الممكن تعديل الألعاب من خلال هذه الواجهة', 'warning');
+            } catch (error) {
+                console.error('Error loading game data:', error);
+                showAlert('خطأ في تحميل بيانات اللعبة', 'error');
+            }
+        }
+
+        async function deleteGame(id) {
+            if (confirm('هل أنت متأكد من حذف هذه اللعبة؟')) {
+                try {
+                    await apiCall(API_ENDPOINTS.games + '/' + id, { method: 'DELETE' });
+                    currentData.games = currentData.games.filter(game => game.id !== id);
+                    showAlert('تم حذف اللعبة بنجاح', 'success');
+                    loadGames();
+                } catch (error) {
+                    console.error('Error deleting game:', error);
+                    showAlert('خطأ في حذف اللعبة: ' + error.message, 'error');
+                }
+            }
+        }
+
+        async function viewGame(id) {
+            try {
+                const game = await apiCall(API_ENDPOINTS.games + '/' + id);
+                if (!game) {
+                    showAlert('لم يتم العثور على اللعبة', 'error');
+                    return;
+                }
+                const content = `
+                    <div class="game-details">
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <strong>معرف اللعبة:</strong> ${game.id}
+                            </div>
+                            <div class="detail-item">
+                                <strong>اللغة:</strong> ${getLanguageName(game.language)}
+                            </div>
+                            <div class="detail-item">
+                                <strong>الجملة:</strong>
+                                <div style="padding: 10px; background: #f8f9fa; border-radius: 5px; margin-top: 5px;">
+                                    ${game.quote}
+                                </div>
+                            </div>
+                            <div class="detail-item">
+                                <strong>الكلمة المستهدفة:</strong>
+                                <span class="status-badge status-active" style="font-size: 1.1rem;">
+                                    ${game.target_word}
+                                </span>
+                            </div>
+                            <div class="detail-item">
+                                <strong>الحروف المخلوطة:</strong>
+                                <div style="padding: 10px; background: #e9ecef; border-radius: 5px; margin-top: 5px; font-family: monospace; font-size: 1.2rem; letter-spacing: 2px;">
+                                    ${game.scrambled_letters}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('gameIdTitle').textContent = 'لعبة #' + game.id;
+                document.getElementById('gameDetailsContent').innerHTML = content;
+                document.getElementById('gameDetailsModal').style.display = 'block';
+            } catch (error) {
+                console.error('Error viewing game:', error);
+                showAlert('خطأ في جلب تفاصيل اللعبة', 'error');
+            }
+        }
+
+        // ========== دوال البحث والتصفية ==========
+        function searchQuotes() {
+            const searchTerm = document.getElementById('search-quotes').value.toLowerCase();
+            const languageFilter = document.getElementById('filter-quotes-language').value;
+            const statusFilter = document.getElementById('filter-quotes-status').value;
+            let filteredQuotes = currentData.quotes;
+            if (searchTerm) {
+                filteredQuotes = filteredQuotes.filter(quote =>
+                    quote.text && quote.text.toLowerCase().includes(searchTerm)
+                );
+            }
+            if (languageFilter) {
+                filteredQuotes = filteredQuotes.filter(quote =>
+                    quote.language === languageFilter
+                );
+            }
+            if (statusFilter) {
+                const isActive = statusFilter === 'active';
+                filteredQuotes = filteredQuotes.filter(quote =>
+                    quote.is_active === isActive
+                );
+            }
+            displayQuotes(filteredQuotes);
+        }
+
+        function searchPlayers() {
+            const searchTerm = document.getElementById('search-players').value.toLowerCase();
+            const statusFilter = document.getElementById('filter-players-status').value;
+            let filteredPlayers = currentData.players;
+            if (searchTerm) {
+                filteredPlayers = filteredPlayers.filter(player =>
+                    (player.name && player.name.toLowerCase().includes(searchTerm)) ||
+                    (player.email && player.email.toLowerCase().includes(searchTerm)) ||
+                    (player.game_id && player.game_id.toString().includes(searchTerm))
+                );
+            }
+            if (statusFilter) {
+                const isActive = statusFilter === 'active';
+                filteredPlayers = filteredPlayers.filter(player =>
+                    player.is_active === isActive
+                );
+            }
+            displayPlayers(filteredPlayers);
+        }
+
+        function searchAnswers() {
+            const searchTerm = document.getElementById('search-answers').value.toLowerCase();
+            const languageFilter = document.getElementById('filter-answers-language').value;
+            const winnerFilter = document.getElementById('filter-answers-winner') ? document.getElementById('filter-answers-winner').value : 'all';
+            let filteredAnswers = currentData.answers;
+            if (searchTerm) {
+                filteredAnswers = filteredAnswers.filter(answer =>
+                    (answer.player_name && answer.player_name.toLowerCase().includes(searchTerm)) ||
+                    (answer.submitted_word && answer.submitted_word.toLowerCase().includes(searchTerm))
+                );
+            }
+            if (languageFilter) {
+                filteredAnswers = filteredAnswers.filter(answer =>
+                    answer.language === languageFilter
+                );
+            }
+            if (winnerFilter === 'winner') {
+                filteredAnswers = filteredAnswers.filter(answer => answer.is_winner);
+            } else if (winnerFilter === 'not-winner') {
+                filteredAnswers = filteredAnswers.filter(answer => !answer.is_winner);
+            }
+            displayAnswers(filteredAnswers);
+        }
+
+        function searchRooms() {
+            const searchTerm = document.getElementById('search-rooms').value.toLowerCase();
+            const languageFilter = document.getElementById('filter-rooms-language').value;
+            const statusFilter = document.getElementById('filter-rooms-status').value;
+            let filteredRooms = currentData.rooms;
+            if (searchTerm) {
+                filteredRooms = filteredRooms.filter(room =>
+                    (room.room_name && room.room_name.toLowerCase().includes(searchTerm)) ||
+                    (room.room_code && room.room_code.toLowerCase().includes(searchTerm))
+                );
+            }
+            if (languageFilter) {
+                filteredRooms = filteredRooms.filter(room =>
+                    room.language === languageFilter
+                );
+            }
+            if (statusFilter) {
+                const isActive = statusFilter === 'active';
+                filteredRooms = filteredRooms.filter(room =>
+                    room.is_active === isActive
+                );
+            }
+            displayRooms(filteredRooms);
+        }
+
+        function searchGames() {
+            const searchTerm = document.getElementById('search-games').value.toLowerCase();
+            const statusFilter = document.getElementById('filter-games-status').value;
+            let filteredGames = currentData.games;
+            if (searchTerm) {
+                filteredGames = filteredGames.filter(game =>
+                    (game.quote && game.quote.toLowerCase().includes(searchTerm)) ||
+                    (game.target_word && game.target_word.toLowerCase().includes(searchTerm)) ||
+                    (game.id && game.id.toString().includes(searchTerm))
+                );
+            }
+            if (statusFilter) {
+                filteredGames = filteredGames.filter(game =>
+                    game.status === statusFilter
+                );
+            }
+            displayGames(filteredGames);
+        }
+
+        function clearFilters(type) {
+            switch(type) {
+                case 'quotes':
+                    document.getElementById('search-quotes').value = '';
+                    document.getElementById('filter-quotes-language').value = '';
+                    document.getElementById('filter-quotes-status').value = '';
+                    displayQuotes(currentData.quotes);
+                    break;
+                case 'players':
+                    document.getElementById('search-players').value = '';
+                    document.getElementById('filter-players-status').value = '';
+                    displayPlayers(currentData.players);
+                    break;
+                case 'answers':
+                    document.getElementById('search-answers').value = '';
+                    if (document.getElementById('filter-answers-winner')) {
+                        document.getElementById('filter-answers-winner').value = 'all';
+                    }
+                    document.getElementById('filter-answers-language').value = '';
+                    displayAnswers(currentData.answers);
+                    break;
+                case 'rooms':
+                    document.getElementById('search-rooms').value = '';
+                    document.getElementById('filter-rooms-language').value = '';
+                    document.getElementById('filter-rooms-status').value = '';
+                    displayRooms(currentData.rooms);
+                    break;
+                case 'games':
+                    document.getElementById('search-games').value = '';
+                    document.getElementById('filter-games-status').value = '';
+                    displayGames(currentData.games);
+                    break;
+            }
+            showAlert('تم مسح الفلاتر بنجاح', 'success');
+        }
+
+        // ========== دوال إضافية ==========
+        async function showGameForAnswer(answerId) {
+            console.log('🎮 جلب اللعبة للإجابة:', answerId);
+
+            try {
+                const answersResponse = await fetch('/api/admin/answers');
+
+                if (!answersResponse.ok) {
+                    throw new Error('خطأ في جلب الإجابات: ' + answersResponse.status);
+                }
+
+                const allAnswers = await answersResponse.json();
+                const answer = allAnswers.find(a => a.id == answerId);
+
+                console.log('📋 الإجابة من قاعدة البيانات:', answer);
+
+                if (!answer) {
+                    showAlert('❌ لم يتم العثور على الإجابة', 'error');
+                    return;
+                }
+
+                if (!answer.game_id) {
+                    showAlert('⚠️ هذه الإجابة غير مرتبطة بلعبة', 'warning');
+                    return;
+                }
+
+                console.log('🎯 game_id:', answer.game_id);
+
+                await viewGame(answer.game_id);
+
+            } catch (error) {
+                console.error('❌ خطأ:', error);
+                showAlert('حدث خطأ في عرض اللعبة: ' + error.message, 'error');
+            }
+        }
+
+        // ========== دوال التصدير ==========
+        function exportQuotes() { showAlert('وظيفة تصدير الجمل قيد التطوير', 'success'); }
+        function exportPlayers() { showAlert('وظيفة تصدير بيانات اللاعبين قيد التطوير', 'success'); }
+        function exportAnswers() { showAlert('وظيفة تصدير بيانات الإجابات قيد التطوير', 'success'); }
+        function exportGames() { showAlert('وظيفة تصدير بيانات اللعبات قيد التطوير', 'success'); }
+        function importQuotes() { showAlert('وظيفة استيراد الجمل قيد التطوير', 'success'); }
+
+        // ========== دوال إضافية للغرف ==========
+        async function showRoomAnswers(roomCode) {
+            console.log('🔄 جلب إجابات الغرفة:', roomCode);
+
+            document.getElementById('roomCodeTitle').textContent = roomCode;
+            document.getElementById('roomAnswersContent').innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>جاري تحميل إجابات الغرفة ${roomCode}...</p>
+                </div>
+            `;
+            document.getElementById('roomAnswersModal').style.display = 'block';
+
+            try {
+                const answers = await apiCall('/api/admin/rooms/' + roomCode + '/answers');
+                console.log('✅ إجابات الغرفة المستلمة:', answers);
+
+                if (answers && Array.isArray(answers) && answers.length > 0) {
+                    displayRoomAnswersModal(answers, roomCode);
+                } else {
+                    document.getElementById('roomAnswersContent').innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>لا توجد إجابات مسجلة للغرفة ${roomCode}</p>
+                            <small style="color: #6c757d; margin-top: 10px;">
+                                قد يكون اللاعبون لم يقدموا إجابات بعد أو تم مسح البيانات.
+                            </small>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('❌ خطأ في تحميل إجابات الغرفة:', error);
+                document.getElementById('roomAnswersContent').innerHTML = `
+                    <div class="alert alert-error">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <strong>خطأ في تحميل إجابات الغرفة</strong>
+                            <div style="margin-top: 10px; font-size: 0.9rem;">
+                                ${error.message || 'حدث خطأ غير متوقع'}
+                            </div>
+                            <button class="btn btn-warning" onclick="showRoomAnswers('${roomCode}')" style="margin-top: 10px;">
+                                <i class="fas fa-redo"></i> إعادة المحاولة
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function displayRoomAnswersModal(answers, roomCode) {
+            console.log('📊 عرض إجابات الغرفة:', answers);
+
+            if (!answers || answers.length === 0) {
+                document.getElementById('roomAnswersContent').innerHTML =
+                    '<div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد إجابات لهذه الغرفة</p></div>';
+                return;
+            }
+
+            const processedAnswers = answers.map(answer => {
+                return {
+                    id: answer.id || 0,
+                    player_name: answer.player_name || answer.playerName || 'غير معروف',
+                    submitted_word: answer.submitted_word || answer.submittedWord || answer.word || 'غير محدد',
+                    suggested_price: answer.suggested_price || answer.suggestedPrice || answer.price || 0,
+                    calculated_price: answer.calculated_price || answer.calculatedPrice || answer.actual_price || 0,
+                    is_word_accepted: answer.is_word_accepted !== undefined ? answer.is_word_accepted :
+                                    (answer.wordAccepted !== undefined ? answer.wordAccepted : true),
+                    is_price_correct: answer.is_price_correct !== undefined ? answer.is_price_correct :
+                                    (answer.priceCorrect !== undefined ? answer.priceCorrect : false),
+                    final_score: answer.final_score || answer.finalScore || answer.score || 0,
+                    player_rank: answer.player_rank || answer.playerRank || answer.rank || null,
+                    is_winner: answer.is_winner !== undefined ? answer.is_winner :
+                              (answer.winner !== undefined ? answer.winner : false),
+                    language: answer.language || 'ar',
+                    created_at: answer.created_at || answer.createdAt || answer.submitted_at || answer.timestamp,
+                    room_code: answer.room_code || answer.roomCode || roomCode
+                };
+            });
+
+            console.log('🔄 البيانات المعالجة:', processedAnswers);
+
+            const html = `
+                <div class="answer-statistics">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; text-align: center;">
+                        <div class="stat-item">
+                            <span class="stat-number">${processedAnswers.length}</span>
+                            <span>إجمالي الإجابات</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">${processedAnswers.filter(a => a.is_winner).length}</span>
+                            <span>عدد الفائزين</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">${Math.round(processedAnswers.reduce((sum, a) => sum + (a.final_score || 0), 0) / processedAnswers.length)}</span>
+                            <span>متوسط النقاط</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">${processedAnswers.filter(a => a.is_word_accepted).length}</span>
+                            <span>كلمات مقبولة</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table-modern room-answers-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>اللاعب</th>
+                                <th>الكلمة المقدمة</th>
+                                <th>السعر المقترح</th>
+                                <th>السعر المحسوب</th>
+                                <th>حالة الكلمة</th>
+                                <th>صحة السعر</th>
+                                <th>النتيجة</th>
+                                <th>الترتيب</th>
+                                <th>الفائز</th>
+                                <th>التاريخ</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${processedAnswers.map((answer, index) => {
+                                const finalScore = answer.final_score !== null && answer.final_score !== undefined ?
+                                    answer.final_score : 0;
+                                const playerRank = answer.player_rank !== null && answer.player_rank !== undefined ?
+                                    '#' + answer.player_rank : '-';
+                                const isWinner = answer.is_winner;
+                                const isWordAccepted = answer.is_word_accepted;
+                                const isPriceCorrect = answer.is_price_correct;
+
+                                return `
+                                <tr>
+                                    <td>${index + 1}</td>
+                                    <td><strong>${answer.player_name}</strong></td>
+                                    <td><strong style="color: #2c3e50;">${answer.submitted_word}</strong></td>
+                                    <td>${answer.suggested_price}</td>
+                                    <td>${answer.calculated_price}</td>
+                                    <td>
+                                        <span class="status-badge ${isWordAccepted ? 'status-active' : 'status-inactive'}">
+                                            ${isWordAccepted ? '✓ مقبولة' : '✗ مرفوضة'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge ${isPriceCorrect ? 'status-active' : 'status-inactive'}">
+                                            ${isPriceCorrect ? '✓ صحيح' : '✗ خاطئ'}
+                                        </span>
+                                    </td>
+                                    <td class="price-cell ${getResultClass(finalScore, isWordAccepted, isPriceCorrect)}">
+                                        <strong>${finalScore}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge ${answer.player_rank <= 3 ? 'status-active' : 'status-inactive'}">
+                                            ${playerRank}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        ${isWinner ?
+                                            '<span class="status-badge status-active">👑 فائز</span>' :
+                                            '<span class="status-badge status-inactive">-</span>'
+                                        }
+                                    </td>
+                                    <td>${formatArabicDate(answer.created_at)}</td>
+                                    <td>
+                                        <div class="table-actions">
+                                             <button class="btn btn-primary btn-sm" onclick="closeRoomAnswersModal(); setTimeout(() => viewAnswer(${answer.id}), 50);">
+                                                 <i class="fas fa-eye"></i>
+                                             </button>
+                                             <button class="btn btn-info btn-sm" onclick="closeRoomAnswersModal(); setTimeout(() => showGameForAnswer(${answer.id}), 50);">
+                                                   <i class="fas fa-gamepad"></i>
+                                             </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `}).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <strong>كود الغرفة:</strong> ${roomCode}
+                        </div>
+                        <div>
+                            <strong>آخر تحديث:</strong> ${formatArabicDate(new Date().toISOString())}
+                        </div>
+                        <button class="btn btn-success" onclick="exportRoomAnswers('${roomCode}')">
+                            <i class="fas fa-download"></i> تصدير الإجابات
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('roomAnswersContent').innerHTML = html;
+        }
+
+        function closeRoomAnswersModal() {
+            document.getElementById('roomAnswersModal').style.display = 'none';
+        }
+
+        async function showPlayerAnswers(playerId) {
+            console.log('🔄 جلب إجابات اللاعب:', playerId);
+
+            const player = currentData.players.find(p => p.id === playerId);
+            const playerName = player ? player.name : 'اللاعب #' + playerId;
+
+            document.getElementById('playerNameTitle').textContent = playerName;
+            document.getElementById('playerAnswersContent').innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p>جاري تحميل إجابات ${playerName}...</p>
+                </div>
+            `;
+            document.getElementById('playerAnswersModal').style.display = 'block';
+
+            try {
+                const answers = await apiCall('/api/admin/players/' + playerId + '/answers');
+                console.log('✅ إجابات اللاعب المستلمة:', answers);
+
+                if (answers && Array.isArray(answers) && answers.length > 0) {
+                    displayPlayerAnswersTable(answers, player);
+                } else {
+                    document.getElementById('playerAnswersContent').innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>لا توجد إجابات مسجلة للاعب ${playerName}</p>
+                            <small style="color: #6c757d; margin-top: 10px;">
+                                قد يكون اللاعب لم يقدم أي إجابات بعد.
+                            </small>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('❌ خطأ في تحميل إجابات اللاعب:', error);
+                document.getElementById('playerAnswersContent').innerHTML = `
+                    <div class="alert alert-error">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <strong>خطأ في تحميل إجابات اللاعب</strong>
+                            <div style="margin-top: 10px; font-size: 0.9rem;">
+                                ${error.message || 'حدث خطأ غير متوقع'}
+                            </div>
+                            <button class="btn btn-warning" onclick="showPlayerAnswers(${playerId})" style="margin-top: 10px;">
+                                <i class="fas fa-redo"></i> إعادة المحاولة
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function displayPlayerAnswersTable(answers, player) {
+            console.log('📊 عرض إجابات اللاعب:', answers);
+
+            if (!answers || answers.length === 0) {
+                document.getElementById('playerAnswersContent').innerHTML =
+                    '<div class="empty-state"><i class="fas fa-inbox"></i><p>لا توجد إجابات لهذا اللاعب</p></div>';
+                return;
+            }
+
+            const processedAnswers = answers.map(answer => {
+                return {
+                    id: answer.id || 0,
+                    player_name: answer.player_name || answer.playerName || (player ? player.name : 'غير معروف'),
+                    submitted_word: answer.submitted_word || answer.submittedWord || answer.word || 'غير محدد',
+                    suggested_price: answer.suggested_price || answer.suggestedPrice || answer.price || 0,
+                    calculated_price: answer.calculated_price || answer.calculatedPrice || answer.actual_price || 0,
+                    is_word_accepted: answer.is_word_accepted !== undefined ? answer.is_word_accepted :
+                                    (answer.wordAccepted !== undefined ? answer.wordAccepted : true),
+                    is_price_correct: answer.is_price_correct !== undefined ? answer.is_price_correct :
+                                    (answer.priceCorrect !== undefined ? answer.priceCorrect : false),
+                    final_score: answer.final_score || answer.finalScore || answer.score || 0,
+                    player_rank: answer.player_rank || answer.playerRank || answer.rank || null,
+                    is_winner: answer.is_winner !== undefined ? answer.is_winner :
+                              (answer.winner !== undefined ? answer.winner : false),
+                    language: answer.language || 'ar',
+                    created_at: answer.created_at || answer.createdAt || answer.submitted_at || answer.timestamp,
+                    room_code: answer.room_code || answer.roomCode || 'غير محدد',
+                    game_id: answer.game_id || answer.gameId || null
+                };
+            });
+
+            const totalAnswers = processedAnswers.length;
+            const totalScore = processedAnswers.reduce((sum, a) => sum + (a.final_score || 0), 0);
+            const averageScore = Math.round(totalScore / totalAnswers);
+            const winsCount = processedAnswers.filter(a => a.is_winner).length;
+            const acceptedWords = processedAnswers.filter(a => a.is_word_accepted).length;
+            const correctPrices = processedAnswers.filter(a => a.is_price_correct).length;
+
+            const html = `
+                <div class="answer-statistics">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; text-align: center;">
+                        <div class="stat-item">
+                            <span class="stat-number">${totalAnswers}</span>
+                            <span>إجمالي الإجابات</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">${winsCount}</span>
+                            <span>مرات الفوز</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">${averageScore}</span>
+                            <span>متوسط النقاط</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">${acceptedWords}</span>
+                            <span>كلمات مقبولة</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">${correctPrices}</span>
+                            <span>أسعار صحيحة</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table-modern room-answers-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>الكلمة المقدمة</th>
+                                <th>الغرفة</th>
+                                <th>السعر المقترح</th>
+                                <th>السعر المحسوب</th>
+                                <th>حالة الكلمة</th>
+                                <th>صحة السعر</th>
+                                <th>النتيجة</th>
+                                <th>الترتيب</th>
+                                <th>الفائز</th>
+                                <th>اللغة</th>
+                                <th>التاريخ</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${processedAnswers.map((answer, index) => {
+                                const finalScore = answer.final_score || 0;
+                                const playerRank = answer.player_rank ? '#' + answer.player_rank : '-';
+                                const isWinner = answer.is_winner;
+                                const isWordAccepted = answer.is_word_accepted;
+                                const isPriceCorrect = answer.is_price_correct;
+
+                                return `
+                                <tr>
+                                    <td>${index + 1}</td>
+                                    <td><strong style="color: #2c3e50;">${answer.submitted_word}</strong></td>
+                                    <td>
+                                        ${answer.room_code && answer.room_code !== 'غير محدد' ? `
+                                            <button class="btn btn-sm btn-warning" onclick="viewRoom('${answer.room_code}'); closePlayerAnswersModal();">
+                                                <i class="fas fa-door-open"></i> ${answer.room_code}
+                                            </button>
+                                        ` : '<span style="color: #6c757d;">-</span>'}
+                                    </td>
+                                    <td>${answer.suggested_price}</td>
+                                    <td>${answer.calculated_price}</td>
+                                    <td>
+                                        <span class="status-badge ${isWordAccepted ? 'status-active' : 'status-inactive'}">
+                                            ${isWordAccepted ? '✓ مقبولة' : '✗ مرفوضة'}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge ${isPriceCorrect ? 'status-active' : 'status-inactive'}">
+                                            ${isPriceCorrect ? '✓ صحيح' : '✗ خاطئ'}
+                                        </span>
+                                    </td>
+                                    <td class="price-cell ${getResultClass(finalScore, isWordAccepted, isPriceCorrect)}">
+                                        <strong>${finalScore}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge ${answer.player_rank && answer.player_rank <= 3 ? 'status-active' : 'status-inactive'}">
+                                            ${playerRank}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        ${isWinner ?
+                                            '<span class="status-badge status-active">👑</span>' :
+                                            '<span class="status-badge status-inactive">-</span>'
+                                        }
+                                    </td>
+                                    <td>${getLanguageName(answer.language)}</td>
+                                    <td>${formatArabicDate(answer.created_at)}</td>
+                                    <td>
+                                       <div class="table-actions">
+                                            <button class="btn btn-primary btn-sm" onclick="viewAnswer(${answer.id})">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="btn btn-info btn-sm" onclick="showGameForAnswer(${answer.id})">
+                                                 <i class="fas fa-gamepad"></i>
+                                             </button>
+                                              ${answer.room_code && answer.room_code !== 'غير محدد' ? `
+                                              <button class="btn btn-secondary btn-sm" onclick="showRoomAnswers('${answer.room_code}')">
+                                                  <i class="fas fa-list"></i>
+                                               </button>
+                                               ` : ''}
+                                       </div>
+                                    </td>
+                                </tr>
+                            `}).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <div>
+                            <strong>اللاعب:</strong> ${player ? player.name : 'غير معروف'}
+                        </div>
+                        <div>
+                            <strong>البريد الإلكتروني:</strong> ${player ? player.email : 'غير محدد'}
+                        </div>
+                        <div>
+                            <strong>إجمالي النقاط:</strong> ${player ? player.total_points : totalScore}
+                        </div>
+                        <div>
+                            <strong>آخر تحديث:</strong> ${formatArabicDate(new Date().toISOString())}
+                        </div>
+                        <button class="btn btn-success" onclick="exportPlayerAnswers(${player ? player.id : ''})">
+                            <i class="fas fa-download"></i> تصدير إجابات اللاعب
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('playerAnswersContent').innerHTML = html;
+        }
+
+        function closePlayerAnswersModal() {
+            document.getElementById('playerAnswersModal').style.display = 'none';
+        }
+
+        function closeGameDetailsModal() {
+            document.getElementById('gameDetailsModal').style.display = 'none';
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('detailsModal').style.display = 'none';
+        }
+
+        // ========== دالة عرض الفائزين فقط ==========
+        async function showAllWinners() {
+            console.log('🏆 جاري جلب الفائزين...');
+
+            // عرض نافذة التحميل
+            document.getElementById('winnersModal').style.display = 'block';
+            document.getElementById('winnersContent').innerHTML = `
+                <div class="processing-message">
+                    <i class="fas fa-trophy fa-spin"></i>
+                    <h3>جاري تحميل بيانات الفائزين</h3>
+                    <p>الرجاء الانتظار أثناء جلب البيانات...</p>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="processingProgress" style="width: 50%"></div>
+                    </div>
+                </div>
+            `;
+
+            try {
+                // جلب البيانات
+                const [answers, rooms] = await Promise.all([
+                    apiCall(API_ENDPOINTS.answers),
+                    apiCall(API_ENDPOINTS.rooms)
+                ]);
+
+                // تصفية الفائزين فقط
+                const winners = answers.filter(a => a.is_winner);
+
+                // تحديث شريط التقدم
+                document.getElementById('processingProgress').style.width = '100%';
+
+                // عرض الفائزين
+                displayWinnersOnly(winners, rooms);
+
+            } catch (error) {
+                console.error('❌ خطأ في جلب الفائزين:', error);
+                document.getElementById('winnersContent').innerHTML = `
+                    <div class="alert alert-error">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <strong>خطأ في جلب بيانات الفائزين</strong>
+                            <div style="margin-top: 10px; font-size: 0.9rem;">
+                                ${error.message || 'حدث خطأ غير متوقع'}
+                            </div>
+                            <div style="margin-top: 15px;">
+                                <button class="btn btn-warning" onclick="showAllWinners()">
+                                    <i class="fas fa-redo"></i> إعادة المحاولة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // ========== دالة عرض الفائزين فقط ==========
+        function displayWinnersOnly(winners, rooms) {
+            console.log('📊 عرض الفائزين فقط:', winners);
+
+            if (winners.length === 0) {
+                document.getElementById('winnersContent').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-trophy"></i>
+                        <h3>لم يتم العثور على فائزين</h3>
+                        <p>لا توجد إجابات تحقق شروط الفوز</p>
+                        <div style="margin-top: 20px;">
+                            <button class="btn btn-primary" onclick="switchTab('answers')">
+                                <i class="fas fa-reply"></i> الانتقال إلى الإجابات
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // تجميع الفائزين حسب الغرفة
+            const winnersByRoom = {};
+            winners.forEach(winner => {
+                const roomCode = winner.room_code;
+                if (!roomCode) return;
+
+                if (!winnersByRoom[roomCode]) {
+                    const room = rooms.find(r => r.room_code === roomCode);
+                    winnersByRoom[roomCode] = {
+                        room_name: room ? room.room_name : roomCode,
+                        room_language: room ? room.language : 'ar',
+                        winners: []
+                    };
+                }
+                winnersByRoom[roomCode].winners.push(winner);
+            });
+
+            // إحصائيات عامة
+            const totalWinners = winners.length;
+            const totalRooms = Object.keys(winnersByRoom).length;
+
+            // أفضل 3 فائزين حسب النقاط
+            const topWinners = [...winners]
+                .sort((a, b) => (b.final_score || 0) - (a.final_score || 0))
+                .slice(0, 3);
+
+            let html = `
+                <div class="winners-summary">
+                    <h3><i class="fas fa-crown"></i> قائمة الفائزين</h3>
+                    <div class="summary-stats">
+                        <div class="summary-stat">
+                            <span class="summary-value">${totalWinners}</span>
+                            <span class="summary-label">إجمالي الفائزين</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="summary-value">${totalRooms}</span>
+                            <span class="summary-label">عدد الغرف</span>
+                        </div>
+                        <div class="summary-stat">
+                            <span class="summary-value">${topWinners.length}</span>
+                            <span class="summary-label">أعلى النقاط</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="winners-filters">
+                    <div class="filter-group">
+                        <label><i class="fas fa-filter"></i> تصفية حسب الغرفة:</label>
+                        <select id="filterByRoom" onchange="filterWinnersByRoom()">
+                            <option value="all">جميع الغرف</option>
+                            ${Object.keys(winnersByRoom).map(roomCode => `
+                                <option value="${roomCode}">${winnersByRoom[roomCode].room_name}</option>
+                            `).join('')}
+                        </select>
+                    </div>
+                    <div style="flex: 1;"></div>
+                    <button class="btn btn-success" onclick="exportWinners(winners)">
+                        <i class="fas fa-download"></i> تصدير الفائزين
+                    </button>
+                </div>
+
+                <div class="winners-container">
+            `;
+
+            // عرض أفضل 3 فائزين في قسم خاص
+            if (topWinners.length > 0) {
+                html += `
+                    <div style="margin-bottom: 30px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3><i class="fas fa-medal"></i> أفضل الفائزين</h3>
+                            <span class="status-badge status-active">
+                                أعلى النقاط
+                            </span>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                `;
+
+                topWinners.forEach((winner, index) => {
+                    const medalColors = ['#FFD700', '#C0C0C0', '#CD7F32'];
+                    const medalNames = ['🥇 المركز الأول', '🥈 المركز الثاني', '🥉 المركز الثالث'];
+
+                    html += `
+                        <div class="winner-card" style="border-left: 5px solid ${medalColors[index]};">
+                            <div style="position: absolute; top: 10px; left: 10px; font-size: 24px;">
+                                ${index === 0 ? '🥇' : index === 1 ? '🥈' : '🥉'}
+                            </div>
+                            <div class="winner-header">
+                                <div class="winner-rank" style="background: ${medalColors[index]};">
+                                    ${index + 1}
+                                </div>
+                                <h4 style="margin: 0; flex: 1; text-align: right;">${winner.player_name}</h4>
+                            </div>
+
+                            <div class="winner-details">
+                                <div class="detail-item">
+                                    <strong>الكلمة الفائزة:</strong> ${winner.submitted_word || 'غير محدد'}
+                                </div>
+                                <div class="detail-item">
+                                    <strong>الغرفة:</strong> ${winner.room_code}
+                                </div>
+                                <div class="detail-item">
+                                    <strong>النتيجة:</strong> ${winner.final_score || 0} نقطة
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 15px; text-align: center;">
+                                <span class="status-badge status-active" style="font-size: 1.1rem;">
+                                    ${medalNames[index]}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+
+            // عرض جميع الفائزين حسب الغرفة
+            Object.keys(winnersByRoom).forEach(roomCode => {
+                const roomData = winnersByRoom[roomCode];
+                const roomWinners = roomData.winners;
+
+                html += `
+                    <div class="winner-room-section" data-room="${roomCode}" style="margin-bottom: 25px;">
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <h4 style="margin: 0;">
+                                    <i class="fas fa-door-open"></i> ${roomData.room_name}
+                                </h4>
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <span style="background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 4px;">
+                                        <i class="fas fa-language"></i> ${getLanguageName(roomData.room_language)}
+                                    </span>
+                                    <span style="background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 4px;">
+                                        <i class="fas fa-trophy"></i> ${roomWinners.length} فائز
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px;">
+                `;
+
+                roomWinners.forEach(winner => {
+                    html += `
+                        <div class="winner-card" data-score="${winner.final_score || 0}">
+                            <div class="winner-header">
+                                <h4 style="margin: 0; flex: 1;">${winner.player_name}</h4>
+                                <span class="status-badge status-active">
+                                    👑 فائز
+                                </span>
+                            </div>
+
+                            <div style="margin: 10px 0;">
+                                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                                    <span style="background: #e3f2fd; padding: 4px 8px; border-radius: 4px; font-size: 0.9rem;">
+                                        <i class="fas fa-font"></i> ${winner.submitted_word || 'غير محدد'}
+                                    </span>
+                                    <span style="background: #f3e5f5; padding: 4px 8px; border-radius: 4px; font-size: 0.9rem;">
+                                        <i class="fas fa-star"></i> ${winner.final_score || 0} نقطة
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div style="font-size: 0.85rem; color: #666; margin-top: 10px;">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                    <span><i class="far fa-calendar"></i> ${formatArabicDate(winner.created_at)}</span>
+                                    <span>#${winner.game_id || 'غير محدد'}</span>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 15px; display: flex; gap: 10px;">
+                                <button class="btn btn-primary btn-sm" onclick="closeWinnersModal(); setTimeout(() => viewAnswer(${winner.id}), 100);" style="flex: 1;">
+                                    <i class="fas fa-eye"></i> عرض التفاصيل
+                                </button>
+                                <button class="btn btn-info btn-sm" onclick="viewRoom('${roomCode}');" style="flex: 1;">
+                                    <i class="fas fa-door-open"></i> الغرفة
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px; text-align: center;">
+                    <h4><i class="fas fa-info-circle"></i> ملاحظة</h4>
+                    <p style="color: #666; margin: 10px 0;">
+                        يتم عرض الفائزين فقط حسب البيانات المخزنة في قاعدة البيانات.
+                        يتم تحديث حالة الفوز تلقائياً عند انتهاء كل جولة.
+                    </p>
+                    <div style="display: flex; justify-content: center; gap: 15px; margin-top: 15px;">
+                        <button class="btn btn-primary" onclick="switchTab('answers')">
+                            <i class="fas fa-reply"></i> الانتقال إلى الإجابات
+                        </button>
+                        <button class="btn btn-secondary" onclick="showAllWinners()">
+                            <i class="fas fa-sync-alt"></i> تحديث القائمة
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('winnersContent').innerHTML = html;
+        }
+
+        // ========== دوال مساعدة للفائزين ==========
+        function filterWinnersByRoom() {
+            const selectedRoom = document.getElementById('filterByRoom').value;
+            const roomSections = document.querySelectorAll('.winner-room-section');
+
+            roomSections.forEach(section => {
+                if (selectedRoom === 'all' || section.dataset.room === selectedRoom) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+        }
+
+        function exportWinners(winners) {
+            // إنشاء بيانات CSV
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "اللاعب,الكلمة,الغرفة,اللعبة,النقاط النهائية,تاريخ الفوز\n";
+
+            winners.forEach(winner => {
+                const row = [
+                    winner.player_name,
+                    winner.submitted_word || 'غير محدد',
+                    winner.room_code,
+                    winner.game_id || 'غير محدد',
+                    winner.final_score || 0,
+                    formatArabicDate(winner.created_at)
+                ].map(field => `"${field}"`).join(',');
+
+                csvContent += row + "\n";
+            });
+
+            // إنشاء رابط التحميل
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `الفائزين_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showAlert('تم تصدير قائمة الفائزين بنجاح', 'success');
+        }
+
+        function closeWinnersModal() {
+            document.getElementById('winnersModal').style.display = 'none';
+        }
+
+        function showWinnersInAnswers() {
+            if (document.getElementById('filter-answers-winner')) {
+                document.getElementById('filter-answers-winner').value = 'winner';
+            }
+            searchAnswers();
+            switchTab('answers');
+        }
+
+        function exportRoomAnswers(roomCode) {
+            showAlert('وظيفة تصدير إجابات الغرفة ' + roomCode + ' قيد التطوير', 'success');
+        }
+
+        function exportPlayerAnswers(playerId) {
+            showAlert('وظيفة تصدير إجابات اللاعب قيد التطوير', 'success');
+        }
+
+        // ========== تهيئة التطبيق ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 بدء تحميل التطبيق...');
+            loadDashboard();
+        });
+
+        // إغلاق النوافذ المنبثقة عند النقر خارجها
+        window.onclick = function(event) {
+            const modals = ['winnersModal', 'detailsModal', 'roomAnswersModal', 'playerAnswersModal', 'gameDetailsModal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target === modal) {
+                    switch(modalId) {
+                        case 'winnersModal':
+                            closeWinnersModal();
+                            break;
+                        case 'detailsModal':
+                            closeDetailsModal();
+                            break;
+                        case 'roomAnswersModal':
+                            closeRoomAnswersModal();
+                            break;
+                        case 'playerAnswersModal':
+                            closePlayerAnswersModal();
+                            break;
+                        case 'gameDetailsModal':
+                            closeGameDetailsModal();
+                            break;
+                    }
+                }
+            });
+        };
+    </script>
+</body>
+</html>

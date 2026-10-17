@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>عجلة اختيار رؤساء وقادة الأفواج — الكلمة الذهبية</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@700;800;900&family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/static/audio_effects.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Tajawal', 'Cairo', sans-serif;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            width: 1000px;
+            max-width: 98%;
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff, #ffd700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 25px rgba(255, 215, 0, 0.4);
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .wheel-container {
+            width: 420px;
+            height: 420px;
+            position: relative;
+            margin: 15px auto;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at center, rgba(255,255,255,.15), rgba(0,0,0,.6)),
+                repeating-conic-gradient(
+                    #ef4444 0 30deg,
+                    #f97316 30deg 60deg,
+                    #eab308 60deg 90deg,
+                    #22c55e 90deg 120deg,
+                    #3b82f6 120deg 150deg,
+                    #8b5cf6 150deg 180deg,
+                    #ec4899 180deg 210deg,
+                    #ef4444 210deg 240deg,
+                    #f97316 240deg 270deg,
+                    #eab308 270deg 300deg,
+                    #22c55e 300deg 330deg,
+                    #3b82f6 330deg 360deg
+                );
+            border: 12px solid #ffd700;
+            box-shadow: 0 0 60px rgba(255, 215, 0, 0.5), inset 0 0 40px rgba(0,0,0,0.7);
+            will-change: transform;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .axis {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffd700, #b45309);
+            border: 3px solid #fff;
+            box-shadow: inset 0 0 10px #000, 0 0 20px rgba(0, 0, 0, 0.8);
+            z-index: 5;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 22px solid transparent;
+            border-right: 22px solid transparent;
+            border-top: 45px solid #ef4444;
+            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.8));
+            z-index: 10;
+        }
+
+        .wheel-number {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.75);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: 900;
+            color: #ffd700;
+            text-shadow: 1px 1px 4px #000;
+            pointer-events: none;
+        }
+
+        .side-panel {
+            flex: 1;
+            min-width: 280px;
+            max-width: 360px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .history-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #ffd700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-list {
+            list-style: none;
+            max-height: 240px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            padding: 10px 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .history-item.recent {
+            border-color: #22c55e;
+            background: rgba(34, 197, 94, 0.15);
+            color: #86efac;
+        }
+
+        .btn-action {
+            padding: 16px 45px;
+            font-size: 1.4rem;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #ffd700 0%, #f59e0b 100%);
+            color: #000;
+            font-weight: 900;
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.4);
+            transition: all 0.3s ease;
+            margin-top: 20px;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 15px 35px rgba(245, 158, 11, 0.6);
+        }
+
+        .btn-clear {
+            background: transparent;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #f87171;
+            padding: 4px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .result-banner {
+            margin-top: 15px;
+            font-size: 1.6rem;
+            font-weight: 900;
+            color: #ffd700;
+            min-height: 40px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎡 عجلة تعيين رؤساء وقادة الأفواج</h1>
+    <p class="subtitle">السحب الشفاف لاختيار قادة الفرق والطلبة الممثلين للمسابقة</p>
+
+    <div class="main-layout">
+        <div class="wheel-container">
+            <div class="pointer" id="pointer"></div>
+            <div class="wheel" id="wheel">
+                <div class="axis"></div>
+            </div>
+        </div>
+
+        <div class="side-panel">
+            <div class="history-title">
+                <span>📋 القادة الذين تم اختيارهم:</span>
+                <button class="btn-clear" onclick="clearHistory()">مسح السجل</button>
+            </div>
+            <ul class="history-list" id="historyList">
+                <li style="color: #64748b; text-align: center; padding: 15px;">لم يتم اختيار أي قائد بعد</li>
+            </ul>
+            <div class="result-banner" id="resultBanner"></div>
+        </div>
+    </div>
+
+    <button class="btn-action" id="btn">ابدأ الدوران 🎲</button>
+</div>
+
+<script>
+    const TOTAL = 12;
+    const STEP = 360 / TOTAL;
+    const RADIUS = 155;
+
+    let rotation = 0;
+    let speed = 0;
+    let spinning = false;
+    let stopping = false;
+    let lastStep = 0;
+
+    const wheel = document.getElementById("wheel");
+    const btn = document.getElementById("btn");
+    const resultBanner = document.getElementById("resultBanner");
+    const historyList = document.getElementById("historyList");
+
+    const numbers = [];
+
+    // توزيع الأرقام الـ 12 على العجلة
+    for (let i = 1; i <= TOTAL; i++) {
+        const angle = (i - 1) * STEP + STEP / 2 - 90;
+        const rad = angle * Math.PI / 180;
+        const x = RADIUS * Math.cos(rad);
+        const y = RADIUS * Math.sin(rad);
+
+        const d = document.createElement("div");
+        d.className = "wheel-number";
+        d.textContent = i;
+        d.style.left = `calc(50% + ${x}px)`;
+        d.style.top = `calc(50% + ${y}px)`;
+        wheel.appendChild(d);
+        numbers.push(d);
+    }
+
+    function render() {
+        wheel.style.transform = `rotate(${rotation}deg)`;
+        numbers.forEach(n => {
+            n.style.transform = `translate(-50%, -50%) rotate(${-rotation}deg)`;
+        });
+    }
+    render();
+
+    // استعادة السجل السابق
+    function loadHistory() {
+        const saved = JSON.parse(localStorage.getItem('goldenOneLeaderHistory') || '[]');
+        if (saved.length === 0) {
+            historyList.innerHTML = '<li style="color: #64748b; text-align: center; padding: 15px;">لم يتم اختيار أي قائد بعد</li>';
+            return;
+        }
+
+        historyList.innerHTML = '';
+        saved.forEach((num, idx) => {
+            const li = document.createElement('li');
+            li.className = 'history-item' + (idx === 0 ? ' recent' : '');
+            li.innerHTML = `<span>👑 قائد الفوج ${num}</span> <span style="font-size: 0.9rem; opacity: 0.7;">رقم ${num}</span>`;
+            historyList.appendChild(li);
+        });
+    }
+    loadHistory();
+
+    function recordWinner(num) {
+        const saved = JSON.parse(localStorage.getItem('goldenOneLeaderHistory') || '[]');
+        saved.unshift(num);
+        localStorage.setItem('goldenOneLeaderHistory', JSON.stringify(saved));
+        loadHistory();
+
+        resultBanner.textContent = `🎉 تم اختيار: قائد الفوج رقم (${num})!`;
+        window.gameSound.playCorrect();
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    }
+
+    function clearHistory() {
+        if (confirm('هل تريد مسح سجل القادة المختارين؟')) {
+            localStorage.removeItem('goldenOneLeaderHistory');
+            loadHistory();
+            resultBanner.textContent = '';
+        }
+    }
+
+    function calculateWinningNumber() {
+        // حساب الرقم تحت المؤشر في أعلى العجلة (270 درجة)
+        const normalized = (360 - (rotation % 360) + 360) % 360;
+        const index = Math.floor(normalized / STEP) + 1;
+        return (index > TOTAL) ? 1 : index;
+    }
+
+    function loop() {
+        if (!spinning && speed < 0.05) {
+            speed = 0;
+            const winningNum = calculateWinningNumber();
+            recordWinner(winningNum);
+            btn.textContent = "ابدأ الدوران 🎲";
+            btn.disabled = false;
+            broadcastWheelState(false, false, winningNum);
+            return;
+        }
+
+        rotation += speed;
+
+        if (stopping) {
+            speed *= 0.978;
+        }
+
+        render();
+
+        const step = Math.floor(rotation / STEP);
+        if (step !== lastStep) {
+            window.gameSound.playTimerTick();
+            lastStep = step;
+        }
+
+        requestAnimationFrame(loop);
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomCode = (urlParams.get('room') || localStorage.getItem('goldenOneLastRoom') || '').toUpperCase();
+    let socket = null;
+
+    try {
+        socket = io();
+        socket.on('connect', () => {
+            socket.emit('join_game_room', {
+                room_code: roomCode || 'GLOBAL',
+                role: 'display'
+            });
+        });
+    } catch(e) {
+        console.warn('Socket error on team-leaders:', e);
+    }
+
+    function broadcastWheelState(isSpinning, isStopping, winner = null) {
+        try {
+            if (socket) {
+                socket.emit('host_display_control', {
+                    room_code: roomCode || 'GLOBAL',
+                    command: 'wheel_state_changed',
+                    payload: { spinning: isSpinning, stopping: isStopping, winner: winner }
+                });
+            }
+        } catch (e) {
+            console.warn(e);
+        }
+    }
+
+    btn.onclick = () => {
+        window.gameSound.init();
+        if (!spinning) {
+            spinning = true;
+            stopping = false;
+            speed = 12 + Math.random() * 4;
+            btn.textContent = "أوقف الدوران 🛑";
+            resultBanner.textContent = "العجلة تدور الآن...";
+            broadcastWheelState(true, false);
+            loop();
+        } else if (!stopping) {
+            spinning = false;
+            stopping = true;
+            btn.textContent = "جاري التوقف...";
+            btn.disabled = true;
+            broadcastWheelState(false, true);
+        }
+    };
+
+    function handleWheelCommand(cmd) {
+        if (cmd === 'spin_wheel') {
+            if (!spinning) btn.click();
+        } else if (cmd === 'stop_wheel') {
+            if (spinning && !stopping) btn.click();
+        } else if (cmd === 'toggle_wheel') {
+            if (!spinning) {
+                btn.click();
+            } else if (!stopping) {
+                btn.click();
+            }
+        }
+    }
+
+    // الاستماع لأوامر تحكم ريموت الأستاذ للتنقل بين الواجهات
+    if (socket) {
+        socket.on('display_control_command', (data) => {
+            const cmd = data.command;
+            const payload = data.payload || {};
+            const rCode = data.room_code || roomCode;
+            if (cmd === 'set_mode') {
+                if (payload.mode === 'leaders') return;
+                if (payload.mode === 'game') {
+                    window.location.href = '/display' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
+                } else if (payload.mode === 'gallery') {
+                    window.location.href = '/players-gallery' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
+                } else if (payload.mode === 'home') {
+                    window.location.href = '/';
+                } else {
+                    window.location.href = '/display' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
+                }
+            } else if (cmd === 'redirect' && payload.url) {
+                window.location.href = payload.url;
+            } else {
+                handleWheelCommand(cmd);
+            }
+        });
+    }
+
+    // استقبال الأوامر إذا كانت الصفحة معروضة داخل إطار المسلاط (Iframe)
+    window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'stage_command') {
+            const cmd = event.data.command;
+            handleWheelCommand(cmd);
+        }
+    });
+</script>
+
+</body>
+</html>

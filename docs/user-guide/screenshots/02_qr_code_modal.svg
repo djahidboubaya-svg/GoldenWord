@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" width="1000" height="700" direction="rtl">
+  <defs>
+    <linearGradient id="bgBack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <filter id="modalShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="20" stdDeviation="25" flood-color="#000" flood-opacity="0.8"/>
+    </filter>
+  </defs>
+
+  <!-- Darkened background backdrop -->
+  <rect width="1000" height="700" fill="url(#bgBack)"/>
+  <rect width="1000" height="700" fill="rgba(0,0,0,0.65)"/>
+
+  <!-- Modal Container -->
+  <rect x="250" y="45" width="500" height="610" rx="24" fill="#ffffff" filter="url(#modalShadow)"/>
+
+  <!-- Modal Title -->
+  <text x="500" y="105" font-family="'Cairo','Tajawal',sans-serif" font-size="28" font-weight="900" fill="#1e293b" text-anchor="middle">🔗 رمز QR للاتصال المباشر بالحصة</text>
+  <text x="500" y="132" font-family="'Cairo','Tajawal',sans-serif" font-size="16" font-weight="600" fill="#64748b" text-anchor="middle">وجّه كاميرا هاتف التلميذ أو اللوحة الذكية للانضمام فوراً</text>
+
+  <!-- Simulated Crisp QR Code Box -->
+  <rect x="360" y="155" width="280" height="280" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+  
+  <!-- QR Code Visual Representation (High Contrast Matrix) -->
+  <g fill="#0f172a" transform="translate(380, 175)">
+    <!-- Top-Left Finder Pattern -->
+    <rect x="0" y="0" width="60" height="60" rx="6"/>
+    <rect x="10" y="10" width="40" height="40" rx="4" fill="#fff"/>
+    <rect x="20" y="20" width="20" height="20" rx="2" fill="#0f172a"/>
+
+    <!-- Top-Right Finder Pattern -->
+    <rect x="180" y="0" width="60" height="60" rx="6"/>
+    <rect x="190" y="10" width="40" height="40" rx="4" fill="#fff"/>
+    <rect x="200" y="20" width="20" height="20" rx="2" fill="#0f172a"/>
+
+    <!-- Bottom-Left Finder Pattern -->
+    <rect x="0" y="180" width="60" height="60" rx="6"/>
+    <rect x="10" y="190" width="40" height="40" rx="4" fill="#fff"/>
+    <rect x="20" y="200" width="20" height="20" rx="2" fill="#0f172a"/>
+
+    <!-- Matrix data blocks -->
+    <rect x="75" y="10" width="15" height="15"/>
+    <rect x="105" y="10" width="30" height="15"/>
+    <rect x="150" y="10" width="15" height="30"/>
+    <rect x="75" y="40" width="30" height="15"/>
+    <rect x="120" y="40" width="15" height="30"/>
+
+    <rect x="15" y="75" width="15" height="30"/>
+    <rect x="45" y="75" width="30" height="15"/>
+    <rect x="90" y="75" width="45" height="15"/>
+    <rect x="150" y="75" width="30" height="15"/>
+    <rect x="195" y="75" width="30" height="30"/>
+
+    <rect x="15" y="120" width="30" height="15"/>
+    <rect x="60" y="105" width="15" height="45"/>
+    <rect x="90" y="105" width="30" height="30"/>
+    <rect x="135" y="105" width="30" height="15"/>
+    <rect x="180" y="120" width="15" height="45"/>
+
+    <rect x="75" y="150" width="45" height="15"/>
+    <rect x="135" y="135" width="15" height="30"/>
+    <rect x="165" y="150" width="45" height="15"/>
+
+    <rect x="75" y="180" width="15" height="45"/>
+    <rect x="105" y="195" width="30" height="30"/>
+    <rect x="150" y="180" width="30" height="15"/>
+    <rect x="195" y="180" width="30" height="45"/>
+
+    <!-- Center Golden Emblem in QR -->
+    <circle cx="120" cy="120" r="24" fill="#ffd700" stroke="#b45309" stroke-width="2"/>
+    <text x="120" y="128" font-family="'Cairo',sans-serif" font-size="18" font-weight="900" fill="#0f172a" text-anchor="middle">★</text>
+  </g>
+
+  <!-- URL Info Box -->
+  <rect x="280" y="450" width="440" height="80" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="500" y="478" font-family="'Cairo','Tajawal',sans-serif" font-size="15" font-weight="800" fill="#1e293b" text-anchor="middle">رابط الشبكة المحلية المباشر لهواتف المتسابقين:</text>
+  <text x="500" y="512" font-family="'Courier New', monospace" font-size="17" font-weight="800" fill="#2563eb" text-anchor="middle">http://192.168.1.15:5000/player?room=8492</text>
+
+  <!-- Buttons Row -->
+  <rect x="495" y="555" width="225" height="52" rx="12" fill="#2563eb"/>
+  <text x="607" y="588" font-family="'Cairo','Tajawal',sans-serif" font-size="18" font-weight="800" fill="#fff" text-anchor="middle">📋 نسخ رابط الحصة</text>
+
+  <rect x="280" y="555" width="200" height="52" rx="12" fill="#64748b"/>
+  <text x="380" y="588" font-family="'Cairo','Tajawal',sans-serif" font-size="18" font-weight="800" fill="#fff" text-anchor="middle">إغلاق النافذة ✕</text>
+
+  <!-- Annotations / Callout -->
+  <circle cx="750" cy="280" r="18" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+  <text x="750" y="287" font-family="'Cairo',sans-serif" font-size="18" font-weight="900" fill="#fff" text-anchor="middle">①</text>
+  <text x="780" y="285" font-family="'Cairo','Tajawal',sans-serif" font-size="16" font-weight="800" fill="#ffd700">مسح الكاميرا للدخول التلقائي</text>
+
+  <circle cx="230" cy="490" r="18" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+  <text x="230" y="497" font-family="'Cairo',sans-serif" font-size="18" font-weight="900" fill="#fff" text-anchor="middle">②</text>
+  <text x="200" y="495" font-family="'Cairo','Tajawal',sans-serif" font-size="16" font-weight="800" fill="#ffd700" text-anchor="end">عنوان الـ IP المحلي بدون إنترنت</text>
+</svg>

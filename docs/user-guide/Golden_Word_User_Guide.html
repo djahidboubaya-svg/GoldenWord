@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Golden Word — دليل الاستعمال المصوّر التفاعلي للأستاذ (الكلمة الذهبية)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f172a;
+      --primary-light: #1e293b;
+      --gold: #d97706;
+      --gold-light: #f59e0b;
+      --gold-bright: #ffd700;
+      --emerald: #059669;
+      --emerald-light: #10b981;
+      --sky: #0284c7;
+      --sky-light: #38bdf8;
+      --bg: #0b1120;
+      --surface: #1e293b;
+      --surface-card: #0f172a;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --border-accent: rgba(255, 215, 0, 0.35);
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.8;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    /* Fixed Navigation Bar */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid var(--gold-light);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #fff;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0f172a;
+      padding: 3px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+    .nav-actions {
+      display: flex;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: none;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold-light));
+      color: #0f172a;
+    }
+    .btn-gold:hover {
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+      transform: translateY(-1px);
+    }
+    .btn-outline {
+      background: transparent;
+      color: #f8fafc;
+      border: 1px solid #475569;
+    }
+    .btn-outline:hover {
+      background: #1e293b;
+      border-color: #64748b;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px 80px 20px;
+    }
+
+    /* Hero Banner */
+    .hero-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border: 2px solid var(--border-accent);
+      border-radius: 24px;
+      padding: 40px 36px;
+      margin-bottom: 40px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--gold-bright);
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .hero-banner h1 {
+      font-size: 2.5rem;
+      color: #ffffff;
+      margin-bottom: 14px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+    .hero-banner p {
+      color: #cbd5e1;
+      font-size: 1.1rem;
+      max-width: 850px;
+      margin-bottom: 24px;
+    }
+    .principle-box {
+      background: rgba(2, 132, 199, 0.12);
+      border-right: 4px solid var(--sky-light);
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: #e0f2fe;
+    }
+
+    /* Quick Filter Phase Tabs */
+    .phase-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 35px;
+      justify-content: center;
+    }
+    .phase-pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .phase-pill:hover, .phase-pill.active {
+      background: var(--gold-light);
+      color: #0f172a;
+      border-color: var(--gold-bright);
+    }
+
+    /* Step Card Container */
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      margin-bottom: 45px;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 90px;
+      transition: border-color 0.3s;
+    }
+    .step-card:hover {
+      border-color: rgba(255, 215, 0, 0.45);
+    }
+
+    /* Step Header */
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid #334155;
+    }
+    .step-number-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .step-num-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 900;
+      font-family: 'Cairo', sans-serif;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+      flex-shrink: 0;
+    }
+    .step-header h2 {
+      font-size: 1.55rem;
+      color: #ffffff;
+    }
+    .step-phase-tag {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid #475569;
+    }
+
+    /* Four-Section Breakdown */
+    .section-block {
+      margin-bottom: 20px;
+    }
+    .section-label {
+      font-weight: 800;
+      font-size: 1.1rem;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .label-what { color: #38bdf8; }
+    .label-where { color: var(--gold-bright); }
+    .label-after { color: #4ade80; }
+    .label-teacher { color: #f472b6; }
+
+    .section-desc {
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+
+    /* Illustrated Screenshot Box */
+    .step-image-wrap {
+      margin: 20px 0;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #334155;
+      background: #020617;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+      position: relative;
+    }
+    .step-image-wrap:hover {
+      border-color: var(--gold-light);
+    }
+    .step-image-wrap img, .step-image-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .image-caption {
+      background: #0f172a;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #334155;
+      font-size: 0.88rem;
+      color: #94a3b8;
+    }
+    .touch-point-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+
+    /* Teacher Note Box */
+    .teacher-note {
+      background: rgba(244, 114, 182, 0.1);
+      border-right: 4px solid #f472b6;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 18px;
+      font-size: 0.95rem;
+      color: #fbcfe8;
+    }
+
+    /* Print Styles */
+    @media print {
+      @page {
+        size: A4;
+        margin: 12mm 10mm 12mm 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 11pt;
+      }
+      .top-nav, .phase-filters, .btn {
+        display: none !important;
+      }
+      .container {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .hero-banner {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 2px solid #000000 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .hero-banner h1, .hero-banner p {
+        color: #000000 !important;
+      }
+      .step-card {
+        background: #ffffff !important;
+        border: 1px solid #333333 !important;
+        box-shadow: none !important;
+        padding: 15px !important;
+        margin-bottom: 20mm !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .step-num-badge {
+        background: #000000 !important;
+        color: #ffffff !important;
+      }
+      .step-header h2 {
+        color: #000000 !important;
+      }
+      .section-desc {
+        background: #f8fafc !important;
+        color: #000000 !important;
+        border: 1px solid #cccccc !important;
+      }
+      .step-image-wrap {
+        border: 1px solid #000000 !important;
+        box-shadow: none !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .image-caption {
+        background: #f1f5f9 !important;
+        color: #000000 !important;
+        border-top: 1px solid #cccccc !important;
+      }
+      .teacher-note {
+        background: #fdf2f8 !important;
+        color: #831843 !important;
+        border-right: 4px solid #be185d !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Action Navigation -->
+  <header class="top-nav">
+    <div class="brand">
+      <span>Golden Word</span>
+      <span class="brand-badge">الكلمة الذهبية</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-outline" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆️ لأعلى الصفحة</button>
+      <button class="btn btn-gold" onclick="window.print()">🖨️ طباعة الدليل المصوّر / حفظ كـ PDF</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Hero Header -->
+    <section class="hero-banner">
+      <div class="hero-meta">
+        <span>🏆 الهوية الرسمية المعتمدة: Golden Word</span>
+        <span>•</span>
+        <span>النسخة المصورة باللمس المباشر</span>
+      </div>
+      <h1>دليل استعمال لعبة «Golden Word» (الكلمة الذهبية) للأستاذ</h1>
+      <p>
+        دليل عملي مصوّر خطوة بخطوة، يعتمد على لقطات حقيقية دقيقة لواجهات اللعبة، مع إشارة إصبع بشري واضح يضغط مباشرة على الزر المطلوب مع مؤثرات اللمس الضوئية وهالة إضاءة تميز الزر، ليتمكن الأستاذ من تنشيط الحصة الصفية بسلاسة واحترافية.
+      </p>
+      <div class="principle-box">
+        🎯 <strong>المبدأ التوضيحي المعتمد:</strong> في كل خطوة ستجد إجابة محددة ودقيقة عن: <em>ماذا أفعل؟</em>، <em>أين أضغط؟</em> عبر صورة الإصبع المباشر، <em>ماذا يحدث بعد ذلك؟</em>، و<em>ملاحظة المعلم</em> الديداكتيكية.
+      </div>
+    </section>
+
+    <!-- Phase Quick Links -->
+    <nav class="phase-filters">
+      <a href="#step-1" class="phase-pill">1. فتح وإنشاء لعبة</a>
+      <a href="#step-2" class="phase-pill">2. توليد الغرفة</a>
+      <a href="#step-3" class="phase-pill">3. ربط الـ QR</a>
+      <a href="#step-4" class="phase-pill">4. اختيار المقولة</a>
+      <a href="#step-5" class="phase-pill">5. إدخال الكلمة</a>
+      <a href="#step-6" class="phase-pill">6. بدء وتأكيد اللعبة</a>
+      <a href="#step-7" class="phase-pill">7. عجلة القادة</a>
+      <a href="#step-8" class="phase-pill">8. شاشة المسرح</a>
+      <a href="#step-9" class="phase-pill">9. دخول التلاميذ</a>
+      <a href="#step-10" class="phase-pill">10. تركيب الحروف</a>
+      <a href="#step-11" class="phase-pill">11. حاسبة السعر</a>
+      <a href="#step-12" class="phase-pill">12. إرسال الإجابة</a>
+      <a href="#step-13" class="phase-pill">13. صالة العرض</a>
+      <a href="#step-14" class="phase-pill">14. اعتماد النتيجة</a>
+      <a href="#step-15" class="phase-pill">15. التتويج والاحتفال</a>
+    </nav>
+
+    <!-- STEP 1 -->
+    <article id="step-1" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">1</div>
+          <h2>الوصول إلى بنك المقولات وإنشاء لعبة جديدة</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: إعداد اللعبة</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">شغّل السيرفر المحلي عبر <code>launch_game.bat</code> وافتح لوحة تحكم لعبة Golden Word على جهازك <code>http://localhost:5000/control-panel</code>.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_01.png" alt="الخطوة 1: الضغط على زر إنشاء لعبة جديدة">
+          <div class="image-caption">
+            <span>الشكل 1: الإصبع يضغط مباشرة على الزر الأخضر العلوي «🎮 بنك المقولات وإنشاء لعبة جديدة (/create-newgame)»</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">تفتح صفحة استمارة إعداد وتخصيص الجولة الجديدة وبنك المقولات في تبويب جديد.</div>
+      </div>
+
+      <div class="teacher-note">
+        💡 <strong>ملاحظة للمعلم:</strong> يمكنك أيضاً الدخول مباشرة إلى هذا المسار بكتابة <code>/create-newgame</code> في المتصفح.
+      </div>
+    </article>
+
+    <!-- STEP 2 -->
+    <article id="step-2" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">2</div>
+          <h2>توليد كود الغرفة الفوري للمسابقة</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: إدارة الغرفة النشطة</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">أنشئ رمزاً نشطاً فريداً يربط كافة هواتف التلاميذ وشاشة العرض بجلسة التنافس الحالية.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_02.png" alt="الخطوة 2: الضغط على زر توليد غرفة فورية">
+          <div class="image-caption">
+            <span>الشكل 2: الإصبع يضغط على الزر الزمردي «🎲 توليد غرفة فورية» داخل قسم إدارة الجلسة</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">يظهر رمز الغرفة المولد (مثل: <code>GOLD26</code>) داخل مربع النص باللون الذهبي ويتم تفعيله في قاعدة البيانات فوراً.</div>
+      </div>
+
+      <div class="teacher-note">
+        💡 <strong>ملاحظة للمعلم:</strong> احفظ هذا الرمز أو اتركه معروضاً أمام القسم ليدخله التلاميذ في هواتفهم.
+      </div>
+    </article>
+
+    <!-- STEP 3 -->
+    <article id="step-3" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">3</div>
+          <h2>عرض رمز الاستجابة السريعة (QR Code) للتلاميذ</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: ربط المتسابقين</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">أظهر رمز QR المكبر على الشاشة ليقوم قادة الأفواج بمسحه بكاميرا الهاتف للدخول السريع دون كتابة الروابط.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_03.png" alt="الخطوة 3: الضغط على بطاقة إنشاء رمز QR">
+          <div class="image-caption">
+            <span>الشكل 3: الإصبع يضغط على بطاقة «📱 إنشاء رمز QR (ربط اللاعبين باللعبة)»</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">تنبثق نافذة كبيرة في وسط الشاشة تحتوي على رمز الاستجابة السريعة والرابط المباشر للشبكة المحلية.</div>
+      </div>
+    </article>
+
+    <!-- STEP 4 -->
+    <article id="step-4" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">4</div>
+          <h2>اختيار مقولة الحصة من بنك المقولات الـ 30</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: إعداد الجولة</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">اختر حكمة تربوية مناسبة لموضوع حصتك من مكتبة المقولات الـ 30 المستوحاة من البيئة المدرسية الجزائرية.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_04.png" alt="الخطوة 4: اختيار مقولة الحصة">
+          <div class="image-caption">
+            <span>الشكل 4: الإصبع يضغط على القائمة المنسدلة ويختار مقولة «🇩🇿 العلم في الصغر كالنقش على الحجر»</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">يتم تحميل نص الحكمة وتفاصيلها وتظهر أزرار الكلمات المقترحة منها (مثل: <code>عِلْم</code>، <code>الصِّغَر</code>، <code>الحَجَر</code>).</div>
+      </div>
+
+      <div class="teacher-note">
+        💡 <strong>ملاحظة للمعلم:</strong> يمكنك تصفية المقولات باللغات الثلاث (عربية، فرنسية، إنجليزية) لخدمة حصص اللغات الأجنبية.
+      </div>
+    </article>
+
+    <!-- STEP 5 -->
+    <article id="step-5" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">5</div>
+          <h2>إدخال الكلمة المستهدفة وحساب سعرها الذهبي</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: إعداد الجولة</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">حدد الكلمة المراد حلها في الجولة وتحقق من سعرها الرياضي التلقائي.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_05.png" alt="الخطوة 5: إدخال الكلمة المستهدفة">
+          <div class="image-caption">
+            <span>الشكل 5: الإصبع يضغط على زر الكلمة المقترحة «عِلْم» لتحديد الكلمة الذهبية المستهدفة وحساب سعرها تلقائياً</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">تقوم الحاسبة الآلية بعرض تفكيك السعر الرياضي (136 نقطة) وعرض الحروف المبعثرة الناتجة للتأكد منها.</div>
+      </div>
+    </article>
+
+    <!-- STEP 6 -->
+    <article id="step-6" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">6</div>
+          <h2>بدء اللعبة وتأكيد الحفظ في قاعدة البيانات</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: تثبيت وتفعيل الجولة</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">احفظ إعدادات الجولة في قاعدة البيانات وافتح روابط البث المباشر للشاشات.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_06.png" alt="الخطوة 6: الضغط على زر بدء اللعبة الآن">
+          <div class="image-caption">
+            <span>الشكل 6: الإصبع يضغط على الزر الأزرق العريض «إنشاء الغرفة وتفعيل المقولة» لتثبيت إعدادات الجولة وحفظها</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">تُحفظ الغرفة والكلمة بنجاح وتظهر أزرار الروابط المباشرة لشاشة العرض وصفحة اللاعبين.</div>
+      </div>
+    </article>
+
+    <!-- STEP 7 -->
+    <article id="step-7" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">7</div>
+          <h2>تدوير عجلة قادة الفرق التفاعلية</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: تنظيم الأفواج</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">افتح صفحة <code>/team-leaders</code> لاختيار ممثل وقائد كل فوج بنزاهة وتشويق أمام التلاميذ.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_07.png" alt="الخطوة 7: تدوير عجلة القادة">
+          <div class="image-caption">
+            <span>الشكل 7: الإصبع يضغط على الزر الذهبي البارز «ابدأ الدوران 🎲» أسفل العجلة الملونة</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">تدور العجلة بأصوات تشويقية وتتوقف على رقم القائد المختار مع مؤثرات الاحتفال والكونفيتي.</div>
+      </div>
+    </article>
+
+    <!-- STEP 8 -->
+    <article id="step-8" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">8</div>
+          <h2>إطلاق شاشة العرض المسرحي الكبرى (Data Show)</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: العرض الصفي</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">اعرض شاشة المسابقة التلفزيونية للعبة Golden Word عبر المسلاط على الرابط <code>/display</code>.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_08.png" alt="الخطوة 8: فتح شاشة المسرح">
+          <div class="image-caption">
+            <span>الشكل 8: الإصبع يضغط على زر «📺 شاشة المسرح المباشر (العرض التلفزيوني للجمهور)»</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">تفتح واجهة الحلبة التلفزيونية وتظهر البطاقات الذهبية المشفرة والعداد التنازلي المباشر أمام القسم.</div>
+      </div>
+    </article>
+
+    <!-- STEP 9 -->
+    <article id="step-9" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">9</div>
+          <h2>دخول التلميذ لغرفة المسابقة عبر الهاتف</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: تجربة المتسابق</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">يقوم قادة الأفواج بإدخال كود الغرفة واسم الفوج في هواتفهم على صفحة <code>/player</code>.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_09.png" alt="الخطوة 9: دخول الغرفة عبر الهاتف">
+          <div class="image-caption">
+            <span>الشكل 9: الإصبع يضغط على الزر الذهبي «ابدأ اللعب» على شاشة هاتف التلميذ للانضمام للمسابقة</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">يدخل الفوج فوراً إلى واجهة التحدي وتظهر له حروف الجولة ومؤقت الثواني النشط.</div>
+      </div>
+    </article>
+
+    <!-- STEP 10 -->
+    <article id="step-10" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">10</div>
+          <h2>اختيار وتركيب حروف الكلمة الذهبية</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: تجربة المتسابق</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">يتشاور أعضاء الفوج ويضغطون على بطاقات الحروف المبعثرة بالترتيب لتكوين الكلمة المستهدفة.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_10.png" alt="الخطوة 10: الضغط على بطاقة الحرف">
+          <div class="image-caption">
+            <span>الشكل 10: الإصبع يضغط على بطاقة الحرف الأول «ع» (رتبته 18) لتجميعه في صندوق الإجابة</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">ينتقل الحرف لصندوق الإجابة مع صوت نقرة تأكيد وتظهر رتبته الأبجدية للمساعدة في الحساب.</div>
+      </div>
+    </article>
+
+    <!-- STEP 11 -->
+    <article id="step-11" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">11</div>
+          <h2>إدخال وتأكيد السعر الرياضي للكلمة</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: التفكير الحسابي</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">يحسب الفوج السعر: مجموع (الرتبة × الموضع)، ويدخلون الناتج عبر لوحة الأرقام المنبثقة.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_11.png" alt="الخطوة 11: تأكيد السعر">
+          <div class="image-caption">
+            <span>الشكل 11: الإصبع يضغط على الزر الأخضر «تم ✓» الأخضر في لوحة الأرقام لتثبيت السعر الرياضي (136)</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">يُثبت السعر المحسوب في خانة السعر باللون الأحمر بجانب الكلمة ليصبح جاهزاً للإرسال.</div>
+      </div>
+    </article>
+
+    <!-- STEP 12 -->
+    <article id="step-12" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">12</div>
+          <h2>إرسال الإجابة الذهبية النهائية</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: حسم المحاولة</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">أرسل حل الفوج النهائي (الكلمة + السعر) قبل انتهاء عداد الثواني التنازلي.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_12.png" alt="الخطوة 12: إرسال الإجابة الذهبية">
+          <div class="image-caption">
+            <span>الشكل 12: الإصبع يضغط على الزر الأخضر «إرسال» لتقديم إجابة الفوج النهائية للتحكيم</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">تصل الإجابة فوراً إلى شاشة الأستاذ وتظهر رسالة: «تم استلام إجابتك بنجاح! في انتظار التحكيم».</div>
+      </div>
+    </article>
+
+    <!-- STEP 13 -->
+    <article id="step-13" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">13</div>
+          <h2>فتح صالة العرض الكبرى ومعرض المتسابقين</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: التحكيم والتقييم</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">انتقل كمعلم أو محكّم إلى صالة العرض <code>/players-gallery</code> لمراجعة إجابات كافة الفرق فوراً.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_13.png" alt="الخطوة 13: فتح صالة العرض">
+          <div class="image-caption">
+            <span>الشكل 13: الإصبع يضغط على زر «👥 صالة التقييم والعرض» في قسم الغرفة بلوحة التحكم</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">تفتح شاشة المعرض الكبير لعرض بطاقات الأفواج والكلمات المرسلة والأسعار وفوارق التوقيت بالثانية.</div>
+      </div>
+    </article>
+
+    <!-- STEP 14 -->
+    <article id="step-14" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">14</div>
+          <h2>فحص وتأكيد صحة إجابة الفوج ومطابقة السعر</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: اعتماد النقاط</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">راجع مطابقة الكلمة والسعر المحسوب واعتمد رصيد الفوج المستحق.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_14.png" alt="الخطوة 14: اعتماد النتيجة">
+          <div class="image-caption">
+            <span>الشكل 14: الإصبع يضغط على زر «اعتماد النتيجة كاملة (136 نقطة) ✔» داخل بطاقة الفوج</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">تتحول بطاقة الفوج للون الأخضر البراق ويُسجل الرصيد في جدول الترتيب الرسمي للجولة.</div>
+      </div>
+
+      <div class="teacher-note">
+        💡 <strong>قاعدة التحكيم:</strong> تطابق الكلمة والسعر = 100% من النقاط | صحة أحدهما فقط = 50% تشجيعية.
+      </div>
+    </article>
+
+    <!-- STEP 15 -->
+    <article id="step-15" class="step-card">
+      <div class="step-header">
+        <div class="step-number-title">
+          <div class="step-num-badge">15</div>
+          <h2>تتويج الفوج الفائز وإعلان النتيجة النهائية</h2>
+        </div>
+        <span class="step-phase-tag">المرحلة: ختام وتتويج الأبطال</span>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-what">❓ ماذا أفعل؟</div>
+        <div class="section-desc">أطلق مراسم التتويج الاحتفالية لإعلان بطل الجولة وتعزيز التنافس الإيجابي بين التلاميذ.</div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-where">👆 أين أضغط؟</div>
+        <div class="step-image-wrap">
+          <img src="screenshots/step_15.png" alt="الخطوة 15: تتويج الأبطال">
+          <div class="image-caption">
+            <span>الشكل 15: الإصبع يضغط على الزر البنفسجي اللامع «تتويج الفائزين 👑» في شاشة التحكيم لإطلاق الاحتفال بالأبطال</span>
+            <span class="touch-point-indicator">🔘 نقطة اللمس المباشرة</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-label label-after">⚡ ماذا يحدث بعد ذلك؟</div>
+        <div class="section-desc">تنفجر ألعاب نارية وكونفيتي رقمية على الشاشة، ويظهر الكأس الذهبي باسم الفوج الفائز وسط تصفيق وتفاعل رائع في القسم!</div>
+      </div>
+    </article>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 40px 0 20px 0; color: #64748b; font-size: 0.9rem; border-top: 1px solid #334155;">
+      <p><strong>مشروع لعبة Golden Word (الكلمة الذهبية)</strong> — الدليل المصوّر التفاعلي للأستاذ والمعلم</p>
+      <p>مخصص للتنشيط الصفي التفاعلي والمسابقات المدرسية • الإصدار المعتمد 2026</p>
+    </footer>
+
+  </div>
+
+</body>
+</html>

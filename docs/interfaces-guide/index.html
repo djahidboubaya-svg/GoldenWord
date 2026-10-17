@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الدليل الشامل لواجهات وأزرار لعبة الكلمة الذهبية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #090d16;
+            --surface: #121a29;
+            --card: #1b263b;
+            --gold: #f59e0b;
+            --gold-light: #fbbf24;
+            --emerald: #10b981;
+            --sky: #0ea5e9;
+            --indigo: #6366f1;
+            --rose: #f43f5e;
+            --purple: #a855f7;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #2d3b52;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            padding-bottom: 70px;
+        }
+        .header {
+            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+            border-bottom: 2px solid rgba(245, 158, 11, 0.3);
+            padding: 50px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #10b981, #f59e0b, #0ea5e9, #a855f7);
+        }
+        .main-title {
+            font-family: 'Cairo', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 0%, #fbbf24 60%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+            text-shadow: 0 0 40px rgba(245, 158, 11, 0.3);
+        }
+        .subtitle {
+            font-size: 1.35rem;
+            color: #cbd5e1;
+            max-width: 850px;
+            margin: 0 auto 25px;
+            font-weight: 500;
+        }
+        .badges-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .badge-pill {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--gold-light);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .workflow-box {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 25px 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .workflow-title {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--gold-light);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .workflow-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .wf-step {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 15px;
+            text-align: center;
+            position: relative;
+        }
+        .wf-num {
+            width: 32px;
+            height: 32px;
+            background: var(--gold);
+            color: #0f172a;
+            border-radius: 50%;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-family: 'Cairo', sans-serif;
+        }
+        .wf-label {
+            font-weight: 800;
+            font-size: 1rem;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+        .wf-route {
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #38bdf8;
+        }
+        .interfaces-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 25px;
+        }
+        .interface-card {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 22px;
+            padding: 28px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .interface-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--gold);
+            box-shadow: 0 16px 35px rgba(245, 158, 11, 0.2);
+        }
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            flex-shrink: 0;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+        }
+        .icon-emerald { background: linear-gradient(135deg, #10b981, #059669); }
+        .icon-gold { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .icon-indigo { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+        .icon-sky { background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+        .icon-rose { background: linear-gradient(135deg, #f43f5e, #be123c); }
+        .icon-purple { background: linear-gradient(135deg, #a855f7, #7e22ce); }
+        .icon-teal { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+        .icon-dark { background: linear-gradient(135deg, #334155, #1e293b); }
+        .card-title-group h2 {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .card-user-role {
+            font-size: 0.88rem;
+            color: var(--gold-light);
+            font-weight: 700;
+        }
+        .card-desc {
+            color: var(--text-muted);
+            font-size: 0.98rem;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+        .card-meta {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-view-guide {
+            flex: 2;
+            background: linear-gradient(135deg, var(--gold), #d97706);
+            color: #0f172a;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 900;
+            padding: 11px 16px;
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+            transition: all 0.2s;
+        }
+        .btn-view-guide:hover {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            transform: scale(1.02);
+        }
+        .btn-open-live {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border);
+            color: #fff;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            padding: 11px 12px;
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .btn-open-live:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1 class="main-title">دليل واجهات وأزرار لعبة الكلمة الذهبية</h1>
+        <p class="subtitle">فهرس مرجعي بيداغوجي وتقني شامل ومفصل لكل واجهة من واجهات المنظومة الثمانية، مع محاكاة بصرية لمظهر كل زر، رمزه البرمجي، دوره التقني، وأثره في تنشيط الحصة الصفية والبرنامج التلفزيوني.</p>
+        <div class="badges-row">
+            <span class="badge-pill">🎮 لعبة الكلمة الذهبية (Golden Word)</span>
+            <span class="badge-pill">📚 8 واجهات متكاملة مخصصة</span>
+            <span class="badge-pill">👨‍🏫 مصمم للأساتذة والمنشطين ولجان التحكيم</span>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- مسار سير الحصة المتكامل -->
+        <div class="workflow-box">
+            <h2 class="workflow-title"><span>🧭</span> مسار تنشيط الحصة والمسابقة المتلفزة (6 خطوات متسلسلة)</h2>
+            <div class="workflow-steps">
+                <div class="wf-step">
+                    <div class="wf-num">1</div>
+                    <div class="wf-label">التحضير وبنك الأسئلة</div>
+                    <div class="wf-route">/create-newgame</div>
+                </div>
+                <div class="wf-step">
+                    <div class="wf-num">2</div>
+                    <div class="wf-label">تعيين قادة الأفواج</div>
+                    <div class="wf-route">/team-leaders</div>
+                </div>
+                <div class="wf-step">
+                    <div class="wf-num">3</div>
+                    <div class="wf-label">شاشة المسرح الكبرى</div>
+                    <div class="wf-route">/display</div>
+                </div>
+                <div class="wf-step">
+                    <div class="wf-num">4</div>
+                    <div class="wf-label">ربط هواتف التلاميذ</div>
+                    <div class="wf-route">/player + QR</div>
+                </div>
+                <div class="wf-step">
+                    <div class="wf-num">5</div>
+                    <div class="wf-label">ريموت المعلم المتنقل</div>
+                    <div class="wf-route">/remote</div>
+                </div>
+                <div class="wf-step">
+                    <div class="wf-num">6</div>
+                    <div class="wf-label">التحكيم والتتويج</div>
+                    <div class="wf-route">/players-gallery</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- شبكة بطاقات الواجهات الثمانية -->
+        <div class="interfaces-grid">
+
+            <!-- 1. لوحة التحكم -->
+            <div class="interface-card">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon icon-emerald">🎛️</div>
+                        <div class="card-title-group">
+                            <h2>1. لوحة التحكم الرئيسية</h2>
+                            <div class="card-user-role">المستخدم: المعلم / مقدم البرنامج</div>
+                        </div>
+                    </div>
+                    <p class="card-desc">المركز القيادي الشامل لربط كافة الشاشات، إنشاء رموز QR السريعة، مراقبة الغرفة النشطة، وإطلاق أدوات المنظومة كاملة.</p>
+                </div>
+                <div>
+                    <div class="card-meta">
+                        <span>المسار: <code>/control-panel</code></span>
+                        <span>الملف: <code>control_panel.html</code></span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="01_control_panel.html" class="btn-view-guide">شرح الأزرار (16 زر) 📖</a>
+                        <a href="/control-panel" target="_blank" class="btn-open-live">الواجهة ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. إنشاء اللعبة -->
+            <div class="interface-card">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon icon-gold">✍️</div>
+                        <div class="card-title-group">
+                            <h2>2. بنك المقولات وإنشاء لعبة</h2>
+                            <div class="card-user-role">المستخدم: المعلم / المشرف التربوي</div>
+                        </div>
+                    </div>
+                    <p class="card-desc">حجز وتخصيص أسئلة الجولات، فلترة المقولات حسب اللغات والمستويات، اختيار الكلمة الذهبية بنقرة زر، وتوليد غرف اللعب المشفرة.</p>
+                </div>
+                <div>
+                    <div class="card-meta">
+                        <span>المسار: <code>/create-newgame</code></span>
+                        <span>الملف: <code>create_game.html</code></span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="02_create_game.html" class="btn-view-guide">شرح الأزرار (20 زر) 📖</a>
+                        <a href="/create-newgame" target="_blank" class="btn-open-live">الواجهة ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. ريموت الأستاذ -->
+            <div class="interface-card">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon icon-indigo">📱</div>
+                        <div class="card-title-group">
+                            <h2>3. ريموت الأستاذ المتنقل</h2>
+                            <div class="card-user-role">المستخدم: المعلم بالهاتف أثناء التجول</div>
+                        </div>
+                    </div>
+                    <p class="card-desc">جهاز تحكم محمول بالهاتف الذكي لبدء وإيقاف مؤقت الجولة، كشف الكلمة، إطلاق التتويج، واعتماد إجابات الأفواج بنقرة واحدة (100%، 50%، رفض).</p>
+                </div>
+                <div>
+                    <div class="card-meta">
+                        <span>المسار: <code>/remote</code></span>
+                        <span>الملف: <code>remote.html</code></span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="03_remote.html" class="btn-view-guide">شرح الأزرار (12 زر) 📖</a>
+                        <a href="/remote" target="_blank" class="btn-open-live">الواجهة ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. شاشة المسرح -->
+            <div class="interface-card">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon icon-sky">📺</div>
+                        <div class="card-title-group">
+                            <h2>4. شاشة المسرح والعرض المباشر</h2>
+                            <div class="card-user-role">المستخدم: المسلاط الصفي / شاشة الاستوديو</div>
+                        </div>
+                    </div>
+                    <p class="card-desc">العرض التلفزيوني فائق الجمال للجمهور: المقولة الكبرى، بطاقات الحروف المشفرة، المؤقت مع نبض التشويق، وشريط الترتيب المباشر (TV Ticker).</p>
+                </div>
+                <div>
+                    <div class="card-meta">
+                        <span>المسار: <code>/display</code></span>
+                        <span>الملف: <code>display.html</code></span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="04_display.html" class="btn-view-guide">شرح الأزرار (10 أزرار) 📖</a>
+                        <a href="/display" target="_blank" class="btn-open-live">الواجهة ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. صفحة المتسابق -->
+            <div class="interface-card">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon icon-gold">🎮</div>
+                        <div class="card-title-group">
+                            <h2>5. واجهة المتسابق وهواتف التلاميذ</h2>
+                            <div class="card-user-role">المستخدم: التلاميذ / قادة الأفواج</div>
+                        </div>
+                    </div>
+                    <p class="card-desc">شاشة الهواتف الذكية للطلاب لكتابة الكلمة المقترحة، إدخال السعر عبر لوحة أرقام مخصصة، استعمال وسائل المساعدة (كشف حرف وتلميح الحساب)، وإرسال الإجابة.</p>
+                </div>
+                <div>
+                    <div class="card-meta">
+                        <span>المسار: <code>/player</code></span>
+                        <span>الملف: <code>player.html</code></span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="05_player.html" class="btn-view-guide">شرح الأزرار (15 زر) 📖</a>
+                        <a href="/player" target="_blank" class="btn-open-live">الواجهة ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. صالة التقييم -->
+            <div class="interface-card">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon icon-rose">⚖️</div>
+                        <div class="card-title-group">
+                            <h2>6. صالة التقييم ولجنة التحكيم</h2>
+                            <div class="card-user-role">المستخدم: لجنة التحكيم / المعلم المشرف</div>
+                        </div>
+                    </div>
+                    <p class="card-desc">صالة React التفاعلية لتقييم إجابات الطلاب فرداً فرداً، فحص العمليات الحسابية لكل حرف بدقة، حفظ النتائج في قاعدة البيانات، وإعلان بطل الجلسة.</p>
+                </div>
+                <div>
+                    <div class="card-meta">
+                        <span>المسار: <code>/players-gallery</code></span>
+                        <span>الملف: <code>players_gallery.html</code></span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="06_players_gallery.html" class="btn-view-guide">شرح الأزرار (14 زر) 📖</a>
+                        <a href="/players-gallery" target="_blank" class="btn-open-live">الواجهة ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. عجلة القادة -->
+            <div class="interface-card">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon icon-purple">🎡</div>
+                        <div class="card-title-group">
+                            <h2>7. عجلة اختيار قادة الأفواج</h2>
+                            <div class="card-user-role">المستخدم: المعلم / منشط الحصة الصفية</div>
+                        </div>
+                    </div>
+                    <p class="card-desc">العجلة الدوارة الملونة ذات الـ 12 قطاعاً لاختيار ممثلي الأفواج بالقرعة العشوائية الشفافة والنزيهة مع تأثيرات بصرية وصوتية وحفظ سجل المختارين.</p>
+                </div>
+                <div>
+                    <div class="card-meta">
+                        <span>المسار: <code>/team-leaders</code></span>
+                        <span>الملف: <code>team-leaders.html</code></span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="07_team_leaders.html" class="btn-view-guide">شرح الأزرار (5 أزرار) 📖</a>
+                        <a href="/team-leaders" target="_blank" class="btn-open-live">الواجهة ↗</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. إدارة البيانات -->
+            <div class="interface-card">
+                <div>
+                    <div class="card-top">
+                        <div class="card-icon icon-dark">🗄️</div>
+                        <div class="card-title-group">
+                            <h2>8. إدارة قاعدة البيانات والتحليلات</h2>
+                            <div class="card-user-role">المستخدم: المدير التقني / أستاذ المادة</div>
+                        </div>
+                    </div>
+                    <p class="card-desc">لوحة الإدارة الفنية الشاملة لبيانات SQLite: تحليلات التجارب الحقيقية، تصدير واستيراد المقولات، متابعة سجلات اللاعبين، وتصدير إحصائيات الأداء.</p>
+                </div>
+                <div>
+                    <div class="card-meta">
+                        <span>المسار: <code>/admin</code></span>
+                        <span>الملف: <code>admin.html</code></span>
+                    </div>
+                    <div class="card-actions">
+                        <a href="08_admin.html" class="btn-view-guide">شرح الأزرار (22 زر) 📖</a>
+                        <a href="/admin" target="_blank" class="btn-open-live">الواجهة ↗</a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

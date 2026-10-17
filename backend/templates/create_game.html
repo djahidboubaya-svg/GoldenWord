@@ -1,0 +1,2285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء لعبة جديدة</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --accent-color: #FF9800;
+            --danger-color: #f44336;
+            --light-bg: #f5f5f5;
+            --card-bg: white;
+            --text-color: #333;
+            --border-color: #ddd;
+            --input-bg: #fff;
+            --input-focus: #e3f2fd;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Tahoma', Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-color);
+            font-size: 16px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            border: 3px solid #4CAF50;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header p {
+            color: #555;
+            font-size: 1.4rem;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+            gap: 35px;
+            margin-bottom: 35px;
+        }
+
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+
+            .header h1 {
+                font-size: 2.3rem;
+            }
+
+            .header p {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .header p {
+                font-size: 1.1rem;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid var(--light-bg);
+        }
+
+        .card-icon {
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, var(--primary-color), #2E7D32);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 20px;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .card-icon i {
+            font-size: 30px;
+            color: white;
+        }
+
+        .card-title {
+            font-size: 2rem;
+            color: #2c3e50;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .form-group {
+            margin-bottom: 28px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 700;
+            color: #444;
+            font-size: 1.3rem;
+            letter-spacing: 0.5px;
+        }
+
+        label i {
+            margin-left: 10px;
+            color: var(--primary-color);
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 18px 20px;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            font-size: 1.25rem;
+            transition: all 0.3s ease;
+            background: var(--input-bg);
+            font-weight: 500;
+            color: #333;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        select {
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: left 20px center;
+            background-size: 24px;
+            padding-right: 60px;
+            cursor: pointer;
+            appearance: none;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(76, 175, 80, 0.2);
+            background-color: var(--input-focus);
+        }
+
+        textarea {
+            min-height: 140px;
+            resize: vertical;
+            line-height: 1.6;
+            font-size: 1.2rem;
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #999;
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        .btn {
+            padding: 18px 35px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), #2E7D32);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #45a049, #1B5E20);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary-color), #0D47A1);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #0b7dda, #0D365F);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(33, 150, 243, 0.4);
+        }
+
+        .btn-full {
+            width: 100%;
+            margin-top: 15px;
+            padding: 20px;
+            font-size: 1.4rem;
+        }
+
+        /* أزرار الفلترة السريعة للمقولات */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-filter {
+            background: #f1f5f9;
+            border: 2px solid #cbd5e1;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-filter:hover {
+            background: #e2e8f0;
+            border-color: #94a3b8;
+        }
+
+        .btn-filter.active {
+            background: linear-gradient(135deg, #2196F3, #1565C0);
+            border-color: #1976D2;
+            color: white;
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+        }
+
+        /* بطاقة المقولة المختارة الفورية */
+        .selected-quote-card {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 2px solid #3b82f6;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 15px;
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.12);
+            transition: all 0.3s ease;
+        }
+
+        .selected-quote-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1e293b;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 2px dashed #cbd5e1;
+        }
+
+        .selected-quote-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .selected-tag {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .tag-lang { background: #dbeafe; color: #1e40af; }
+        .tag-cat { background: #fef3c7; color: #92400e; }
+        .tag-level { background: #dcfce7; color: #166534; }
+        .tag-author { background: #f3e8ff; color: #6b21a8; }
+
+        .selected-quote-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action-sm {
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-action-display {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: white;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+        }
+
+        .btn-action-display:hover {
+            background: linear-gradient(135deg, #0369a1, #075985);
+            transform: translateY(-2px);
+        }
+
+        .btn-action-copy {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .btn-action-copy:hover {
+            background: #cbd5e1;
+        }
+
+        /* كلمات المقولة المقترحة */
+        .suggested-words-box {
+            margin-top: 15px;
+            padding: 12px;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .suggested-words-label {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .word-pills-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .word-pill {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .word-pill:hover {
+            background: #0284c7;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .game-preview {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            border-radius: 20px;
+            padding: 35px;
+            margin-top: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            border: 3px solid var(--primary-color);
+        }
+
+        .preview-title {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            padding-bottom: 15px;
+            border-bottom: 3px solid var(--light-bg);
+        }
+
+        .preview-title i {
+            margin-left: 15px;
+            color: var(--primary-color);
+        }
+
+        .preview-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .preview-item {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 15px;
+            border-right: 8px solid var(--primary-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .preview-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .preview-item h4 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-item p {
+            font-size: 1.4rem;
+            line-height: 1.7;
+            color: #333;
+            font-weight: 500;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            border: 2px solid #eee;
+        }
+
+        .letters-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid #eee;
+            min-height: 100px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .letter-box {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, var(--secondary-color), #1976D2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 900;
+            color: white;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            border: 3px solid white;
+        }
+
+        .letter-box:hover {
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border: 3px solid #c3e6cb;
+            display: none;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .success-message i {
+            font-size: 2rem;
+            margin-left: 10px;
+        }
+
+        .error-message {
+            background: linear-gradient(135deg, #f8d7da, #f5c6cb);
+            color: #721c24;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border: 3px solid #f5c6cb;
+            display: none;
+            font-size: 1.3rem;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .error-message i {
+            font-size: 2rem;
+            margin-left: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 25px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+
+        .spinner {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading p {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        .game-link {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 25px;
+            display: none;
+            border: 3px solid #90caf9;
+        }
+
+        .game-link h4 {
+            color: #1565C0;
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .game-link p {
+            font-size: 1.3rem;
+            margin: 12px 0;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .link-button {
+            background: linear-gradient(135deg, var(--secondary-color), #1565C0);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .link-button:hover {
+            background: linear-gradient(135deg, #0b7dda, #0D47A1);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 18px rgba(33, 150, 243, 0.4);
+            text-decoration: none;
+            color: white;
+        }
+
+        .copy-btn {
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: 15px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 10px rgba(108, 117, 125, 0.3);
+        }
+
+        .copy-btn:hover {
+            background: linear-gradient(135deg, #5a6268, #343a40);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+        }
+
+        .form-note {
+            background: #fff8e1;
+            border-right: 5px solid #ffb300;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 1.2rem;
+            color: #5d4037;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .form-note i {
+            color: #ff9800;
+            margin-left: 8px;
+        }
+
+        .form-group small {
+            font-size: 1.1rem;
+            color: #666;
+            display: block;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .input-hint {
+            display: block;
+            font-size: 1.1rem;
+            color: #666;
+            margin-top: 8px;
+            font-style: italic;
+            padding: 8px;
+            background: #f9f9f9;
+            border-radius: 6px;
+            border-right: 3px solid #ddd;
+        }
+
+        .required-star {
+            color: #f44336;
+            margin-right: 5px;
+            font-weight: bold;
+        }
+
+        .section-divider {
+            height: 3px;
+            background: linear-gradient(to right, transparent, var(--primary-color), transparent);
+            margin: 30px 0;
+            border: none;
+        }
+
+        /* تنسيقات الجداول */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            background: white;
+        }
+
+        .data-table th {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            font-weight: 700;
+            padding: 18px;
+            text-align: right;
+            border-bottom: 3px solid #388E3C;
+            font-size: 1.3rem;
+        }
+
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid #eee;
+            vertical-align: top;
+        }
+
+        .data-table tr:hover {
+            background-color: #f5f5f5 !important;
+        }
+
+        .data-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .status-active {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .status-inactive {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .room-code {
+            background: #e3f2fd;
+            color: #1565C0;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-weight: 800;
+            font-size: 1.3rem;
+            display: inline-block;
+            border: 2px solid #bbdefb;
+        }
+
+        .target-word {
+            background: #ffebee;
+            color: #c62828;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            display: inline-block;
+            border: 2px solid #ffcdd2;
+        }
+
+        /* تخصيص شريط التمرير للبيانات */
+        .data-container {
+            background: #1a1a1a;
+            border-radius: 0 0 10px 10px;
+            overflow: hidden;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .data-container::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .data-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .data-container::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 5px;
+        }
+
+        .data-container::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .data-header {
+            background: #2c3e50;
+            color: white;
+            padding: 18px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.2rem;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .quote-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-right: 5px solid #4CAF50;
+            transition: transform 0.3s ease;
+        }
+
+        .quote-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .quote-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2c3e50;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f5f5f5;
+        }
+
+        .quote-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .quote-info {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .badge-language {
+            background: #e3f2fd;
+            color: #1565C0;
+        }
+
+        .badge-category {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .badge-author {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        /* تصحيحات للتوافق */
+        .grid-auto-fit {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        }
+
+        .flex-center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .w-100 {
+            width: 100%;
+        }
+
+        .h-auto {
+            height: auto;
+        }
+
+        .overflow-auto {
+            overflow: auto;
+        }
+
+        .position-relative {
+            position: relative;
+        }
+
+        .d-none {
+            display: none;
+        }
+
+        .d-block {
+            display: block;
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .align-center {
+            align-items: center;
+        }
+
+        .gap-10 {
+            gap: 10px;
+        }
+
+        .gap-20 {
+            gap: 20px;
+        }
+
+        .p-20 {
+            padding: 20px;
+        }
+
+        .m-0 {
+            margin: 0;
+        }
+
+        .mt-20 {
+            margin-top: 20px;
+        }
+
+        .mb-20 {
+            margin-bottom: 20px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-gamepad"></i> إنشاء لعبة جديدة</h1>
+            <p>أنشئ مقولة جديدة أو ابدأ غرفة لعب متعددة اللاعبين - واجهة مخصصة للحجز والإدخال</p>
+        </div>
+
+        <hr class="section-divider">
+
+        <div class="main-content">
+            <!-- إنشاء مقولة جديدة -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-quote-right"></i>
+                    </div>
+                    <h2 class="card-title">إنشاء مقولة جديدة <span class="required-star">*</span></h2>
+                </div>
+
+                <div class="form-group">
+                    <label for="quoteText"><i class="fas fa-font"></i> نص المقولة التربوية <span class="required-star">*</span></label>
+                    <textarea id="quoteText" placeholder="أدخل نص المقولة هنا (مطلوب)..."
+                              style="font-size: 1.4rem; font-weight: 600;"></textarea>
+                    <div class="input-hint">
+                        <i class="fas fa-lightbulb"></i> مثال: "إذا سألك المعلم عن قيمة المجهول س، فتذكر أنك أنت المجهول الحقيقي إن لم تدرس جيداً!"
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="quoteLanguage"><i class="fas fa-globe"></i> اللغة <span class="required-star">*</span></label>
+                    <select id="quoteLanguage" style="font-size: 1.3rem; font-weight: 600;">
+                        <option value="ar">العربية 🇩🇿</option>
+                        <option value="fr">الفرنسية 🇫🇷</option>
+                        <option value="en">الإنجليزية 🇬🇧</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quoteCategory"><i class="fas fa-book-open"></i> المادة الدراسية / التصنيف <span class="required-star">*</span></label>
+                    <select id="quoteCategory" style="font-size: 1.3rem; font-weight: 600;">
+                        <option value="رياضيات ومنطق">📐 رياضيات ومنطق</option>
+                        <option value="علوم طبيعية">🔬 علوم طبيعية وفيزياء</option>
+                        <option value="لغة عربية وبلاغة">📖 لغة عربية وبلاغة</option>
+                        <option value="Langue française">🇫🇷 لغة فرنسية (Français)</option>
+                        <option value="English Language">🇬🇧 لغة إنجليزية (English)</option>
+                        <option value="تاريخ وجغرافيا">🌍 تاريخ وجغرافيا وطنية</option>
+                        <option value="تفكير نقدي وفضول">💡 تفكير نقدي وفضول علمي</option>
+                        <option value="منهجية وتفوق">🎯 منهجية وتفوق دراسي</option>
+                        <option value="عام">🌟 عام وحكم تربوية</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quoteEducationalLevel"><i class="fas fa-graduation-cap"></i> المستوى الدراسي المستهدف <span class="required-star">*</span></label>
+                    <select id="quoteEducationalLevel" style="font-size: 1.3rem; font-weight: 600;">
+                        <option value="التعليم الابتدائي والمتوسط">التعليم الابتدائي والمتوسط (مشترك)</option>
+                        <option value="التعليم الابتدائي (4AP - 5AP)">التعليم الابتدائي (السنة 4 و 5)</option>
+                        <option value="التعليم المتوسط (1AM - 4AM)">التعليم المتوسط (1AM إلى 4AM / BEM)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quoteAgeGroup"><i class="fas fa-users"></i> الفئة العمرية</label>
+                    <select id="quoteAgeGroup" style="font-size: 1.3rem; font-weight: 600;">
+                        <option value="kids">👶 أطفال وتلاميذ ابتدائي (10-12 سنة)</option>
+                        <option value="teens" selected>🧒 يافعين وتلاميذ متوسط (12-15 سنة)</option>
+                        <option value="adults">👨‍💼 للجميع</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quoteAuthor"><i class="fas fa-feather-alt"></i> المصدر / الإسناد (اختياري)</label>
+                    <input type="text" id="quoteAuthor" placeholder="مثال: حكمة مدرسية طريفة، نصيحة الأستاذ..."
+                           style="font-size: 1.3rem; font-weight: 600;">
+                </div>
+
+                <div class="form-note">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>ملاحظة:</strong> تُحفظ المقولة فوراً في قاعدة بيانات المسابقة (SQLite) وتظهر مباشرة في قائمة الاختيار.
+                </div>
+
+                <button class="btn btn-primary btn-full" id="btnCreateQuote" onclick="createQuote()">
+                    <i class="fas fa-plus-circle"></i> حفظ المقولة في قاعدة البيانات
+                </button>
+
+                <div id="quoteSuccess" class="success-message">
+                    <i class="fas fa-check-circle"></i> تم إنشاء المقولة بنجاح!
+                </div>
+
+                <div id="quoteError" class="error-message">
+                    <i class="fas fa-exclamation-circle"></i> حدث خطأ أثناء إنشاء المقولة
+                </div>
+
+                <div id="quoteLoading" class="loading">
+                    <div class="spinner"></div>
+                    <p>جاري فحص وحفظ المقولة في قاعدة البيانات...</p>
+                </div>
+            </div>
+
+            <!-- اختيار مقولة وعرضها / إنشاء غرفة جديدة -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">
+                        <i class="fas fa-door-open"></i>
+                    </div>
+                    <h2 class="card-title">اختيار مقولة وعرضها / إنشاء غرفة <span class="required-star">*</span></h2>
+                </div>
+
+                <!-- شريط فلترة المقولات السريع -->
+                <div class="filter-bar">
+                    <span style="font-weight: 800; color: #475569; margin-left: 5px;">اللغة:</span>
+                    <button type="button" class="btn-filter active" id="filterAll" onclick="filterQuotesByLang('all')">الكل</button>
+                    <button type="button" class="btn-filter" id="filterAr" onclick="filterQuotesByLang('ar')">🇩🇿 العربية</button>
+                    <button type="button" class="btn-filter" id="filterFr" onclick="filterQuotesByLang('fr')">🇫🇷 الفرنسية</button>
+                    <button type="button" class="btn-filter" id="filterEn" onclick="filterQuotesByLang('en')">🇬🇧 الإنجليزية</button>
+                    <button type="button" class="btn-filter" onclick="pickRandomQuote()" style="margin-right: auto; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border: none;" title="سحب مقولة عشوائية من قاعدة البيانات">
+                        <i class="fas fa-dice"></i> مقولة عشوائية 🎲
+                    </button>
+                </div>
+
+                <div class="form-group">
+                    <label for="roomQuote"><i class="fas fa-quote-left"></i> اختر مقولة من بنك المسابقة <span class="required-star">*</span></label>
+                    <select id="roomQuote" style="font-size: 1.3rem; font-weight: 600;" onchange="onQuoteSelectChange()">
+                        <option value="">-- جاري تحميل المقولات من قاعدة البيانات... --</option>
+                    </select>
+                    <small style="font-size: 1.15rem; font-weight: 600; color: #64748b; margin-top: 5px; display: block;">
+                        <i class="fas fa-database"></i> تظهر هنا المقولات المحفوظة فعلياً في قاعدة البيانات مع دعم الفلترة
+                    </small>
+                </div>
+
+                <!-- بطاقة المعاينة الفورية للمقولة المختارة -->
+                <div id="selectedQuoteCard" class="selected-quote-card" style="display: none;">
+                    <div class="selected-quote-meta">
+                        <span class="selected-tag tag-lang" id="selectedQuoteLangBadge">🇩🇿 عربية</span>
+                        <span class="selected-tag tag-cat" id="selectedQuoteCatBadge">رياضيات</span>
+                        <span class="selected-tag tag-level" id="selectedQuoteLevelBadge">التعليم المتوسط</span>
+                        <span class="selected-tag tag-author" id="selectedQuoteAuthorBadge">حكمة</span>
+                    </div>
+                    <div class="selected-quote-text" id="selectedQuoteTextDisplay">-</div>
+                    
+                    <div class="suggested-words-box">
+                        <span class="suggested-words-label"><i class="fas fa-mouse-pointer"></i> كلمات المقولة المقترحة للعبة (اضغط لتحديد الكلمة المستهدفة):</span>
+                        <div class="word-pills-row" id="suggestedWordsRow"></div>
+                    </div>
+
+                    <div class="selected-quote-actions" style="margin-top: 15px;">
+                        <button type="button" class="btn-action-sm btn-action-display" onclick="displaySelectedQuote()">
+                            <i class="fas fa-desktop"></i> عرض هذه المقولة مباشرة على شاشة المسرح (/display) 📺
+                        </button>
+                        <button type="button" class="btn-action-sm btn-action-copy" id="btnCopySelected" onclick="copySelectedQuote()">
+                            <i class="fas fa-copy"></i> نسخ نص المقولة
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 20px;">
+                    <label for="customQuote"><i class="fas fa-edit"></i> نص المقولة المعتمدة للجلسة <span class="required-star">*</span></label>
+                    <textarea id="customQuote" placeholder="سيتم تعبئة نص المقولة المختارة هنا تلقائياً، أو يمكنك كتابة مقولة مخصصة..."
+                              style="font-size: 1.4rem; font-weight: 600;"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="targetWord"><i class="fas fa-bullseye"></i> الكلمة الذهبية المستهدفة <span class="required-star">*</span></label>
+                    <input type="text" id="targetWord" placeholder="اختر كلمة من المقولة أعلاه أو اكتبها هنا..."
+                           style="font-size: 1.5rem; font-weight: 700; text-align: center; letter-spacing: 2px;">
+                    <div class="input-hint">
+                        <i class="fas fa-magic"></i> سيتم تشفير وخلط حروف هذه الكلمة تلقائياً في شاشات العرض وهواتف المتسابقين
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="roomName"><i class="fas fa-door-closed"></i> اسم غرفة المسابقة (اختياري)</label>
+                    <input type="text" id="roomName" placeholder="أدخل اسم مميز للغرفة..."
+                           style="font-size: 1.4rem; font-weight: 600;">
+                </div>
+
+                <div class="form-group">
+                    <label for="roomLanguage"><i class="fas fa-language"></i> لغة الغرفة والمسابقة <span class="required-star">*</span></label>
+                    <select id="roomLanguage" style="font-size: 1.3rem; font-weight: 600;">
+                        <option value="ar">العربية 🇩🇿</option>
+                        <option value="fr">الفرنسية 🇫🇷</option>
+                        <option value="en">الإنجليزية 🇬🇧</option>
+                    </select>
+                </div>
+
+                <div class="form-note">
+                    <i class="fas fa-database"></i>
+                    <strong>تأكيد:</strong> تُحفظ الغرفة مع مقولتها والكلمة المشفرة في قاعدة البيانات فوراً برمز فريد.
+                </div>
+
+                <button class="btn btn-secondary btn-full" id="btnCreateRoom" onclick="createRoom()">
+                    <i class="fas fa-play-circle"></i> إنشاء الغرفة وتفعيل المقولة
+                </button>
+
+                <div id="roomSuccess" class="success-message">
+                    <i class="fas fa-check-circle"></i> تم إنشاء الغرفة بنجاح!
+                </div>
+
+                <div id="roomError" class="error-message">
+                    <i class="fas fa-exclamation-circle"></i> حدث خطأ أثناء إنشاء الغرفة
+                </div>
+
+                <div id="roomLoading" class="loading">
+                    <div class="spinner"></div>
+                    <p>جاري إنشاء وحفظ الغرفة في قاعدة البيانات...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- معاينة اللعبة -->
+        <div class="game-preview" id="gamePreview" style="display: none;">
+            <h2 class="preview-title"><i class="fas fa-eye"></i> معاينة اللعبة - تأكيد الحجز</h2>
+            <div class="preview-content">
+                <div class="preview-item">
+                    <h4><i class="fas fa-quote-left"></i> المقولة المحفوظة</h4>
+                    <p id="previewQuote">-</p>
+                </div>
+
+                <div class="preview-item">
+                    <h4><i class="fas fa-bullseye"></i> الكلمة المستهدفة</h4>
+                    <p id="previewTarget" style="font-size: 1.8rem; font-weight: 800; color: #d32f2f;">-</p>
+                </div>
+
+                <div class="preview-item">
+                    <h4><i class="fas fa-random"></i> الحروف المخلوطة</h4>
+                    <div class="letters-container" id="previewLetters">
+                        <!-- سيتم إضافة الحروف هنا -->
+                    </div>
+                </div>
+
+                <div class="preview-item">
+                    <h4><i class="fas fa-info-circle"></i> معلومات الغرفة</h4>
+                    <p>اللغة: <strong style="font-size: 1.3rem;" id="previewLanguage">-</strong></p>
+                    <p>رمز الغرفة: <strong style="font-size: 1.5rem; color: #1976D2;" id="previewCode">-</strong></p>
+                    <p>حالة الحفظ: <strong style="color: #4CAF50;">✅ محفوظ في قاعدة البيانات</strong></p>
+                </div>
+            </div>
+
+            <!-- روابط اللعبة -->
+            <div class="game-link" id="gameLinks">
+                <h4><i class="fas fa-link"></i> روابط المشاركة - تأكيد الحجز</h4>
+                <p style="font-size: 1.4rem;">
+                    <strong>رابط العرض (للمشرف):</strong>
+                    <a href="#" id="displayLink" class="link-button" target="_blank">
+                        <i class="fas fa-desktop"></i> فتح صفحة العرض
+                    </a>
+                </p>
+                <p style="font-size: 1.4rem;">
+                    <strong>رابط المشاركة مع اللاعبين:</strong>
+                    <button class="copy-btn" onclick="copyToClipboard('playerLink')">
+                        <i class="fas fa-copy"></i> نسخ الرابط
+                    </button>
+                    <a href="#" id="playerLink" class="link-button" target="_blank">
+                        <i class="fas fa-user"></i> رابط اللاعب
+                    </a>
+                </p>
+                <p style="font-size: 1.3rem; background: #e8f5e8; padding: 12px; border-radius: 8px; margin-top: 20px;">
+                    <i class="fas fa-database"></i> <strong>معلومات الحفظ:</strong>
+                    تم حفظ الغرفة في قاعدة البيانات برمز <span id="savedCode" style="font-weight: 800;"></span>
+                    في <span id="savedTime" style="font-weight: 600;"></span>
+                </p>
+            </div>
+
+            <div class="controls">
+                <button class="btn btn-primary" onclick="startGame()" style="font-size: 1.4rem; padding: 20px 40px;">
+                    <i class="fas fa-play"></i> بدء اللعبة الآن
+                </button>
+                <button class="btn btn-secondary" onclick="resetGame()" style="font-size: 1.3rem; padding: 18px 35px;">
+                    <i class="fas fa-redo"></i> إنشاء لعبة جديدة
+                </button>
+                <button class="btn" style="background: linear-gradient(135deg, #FF9800, #F57C00); color: white; font-size: 1.3rem; padding: 18px 35px;" onclick="goToControlPanel()">
+                    <i class="fas fa-tachometer-alt"></i> لوحة التحكم الرئيسية
+                </button>
+            </div>
+        </div>
+
+        <!-- قسم فحص قاعدة البيانات -->
+        <div class="card" style="margin-top: 35px; background: linear-gradient(135deg, #f8f9fa, #e9ecef);">
+            <div class="card-header">
+                <div class="card-icon" style="background: linear-gradient(135deg, #9C27B0, #7B1FA2);">
+                    <i class="fas fa-database"></i>
+                </div>
+                <h2 class="card-title">فحص قاعدة البيانات <span class="required-star">*</span></h2>
+            </div>
+
+            <p style="font-size: 1.3rem; line-height: 1.7; margin-bottom: 25px; color: #555; font-weight: 500;">
+                <i class="fas fa-info-circle" style="color: #9C27B0;"></i>
+                يمكنك التحقق من جميع الغرف والمقولات المحفوظة في قاعدة البيانات:
+            </p>
+
+            <div class="grid-auto-fit gap-20 mb-20">
+                <button class="btn" style="background: linear-gradient(135deg, #673AB7, #512DA8); color: white; font-size: 1.3rem;" onclick="checkQuotes()">
+                    <i class="fas fa-quote-right"></i> عرض جميع المقولات المحفوظة
+                </button>
+
+                <button class="btn" style="background: linear-gradient(135deg, #E91E63, #C2185B); color: white; font-size: 1.3rem;" onclick="checkRooms()">
+                    <i class="fas fa-door-open"></i> عرض جميع الغرف المحفوظة
+                </button>
+
+                <button class="btn" style="background: linear-gradient(135deg, #4CAF50, #2E7D32); color: white; font-size: 1.3rem;" onclick="showQuoteCards()">
+                    <i class="fas fa-th-large"></i> عرض المقولات كبطاقات
+                </button>
+
+                <button class="btn" style="background: linear-gradient(135deg, #FF9800, #F57C00); color: white; font-size: 1.3rem;" onclick="showDatabaseStats()">
+                    <i class="fas fa-chart-bar"></i> إحصائيات قاعدة البيانات
+                </button>
+            </div>
+
+            <div id="databaseResults" class="d-none mt-20">
+                <div class="data-header">
+                    <span><i class="fas fa-table"></i> بيانات قاعدة البيانات</span>
+                    <button onclick="clearDatabaseView()" style="background: #f44336; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: 600;">
+                        <i class="fas fa-times"></i> إغلاق العرض
+                    </button>
+                </div>
+                <div id="dbData" class="data-container p-20"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ذاكرة تخزين المقولات وحالة الفلترة
+        let allQuotesCache = [];
+        let currentFilterLang = 'all';
+
+        // عند تحميل الصفحة، جلب المقولات وتهيئة الواجهة
+        document.addEventListener('DOMContentLoaded', function() {
+            loadExistingQuotes();
+
+            // إضافة تأثيرات للحقول عند التركيز
+            const inputs = document.querySelectorAll('input, textarea, select');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.style.boxShadow = '0 0 0 4px rgba(76, 175, 80, 0.3)';
+                });
+
+                input.addEventListener('blur', function() {
+                    this.style.boxShadow = 'inset 0 2px 5px rgba(0,0,0,0.05)';
+                });
+            });
+        });
+
+        // دالة لجلب المقولات من بنك المسابقة عبر المسار العام
+        async function loadExistingQuotes(preselectId = null) {
+            try {
+                const response = await fetch('/api/quotes');
+                if (!response.ok) throw new Error(`فشل الخادم في إعادة المقولات (${response.status})`);
+
+                const data = await response.json();
+                const quotes = Array.isArray(data) ? data : (data.quotes || []);
+                allQuotesCache = quotes;
+
+                renderQuotesDropdown(preselectId);
+                console.log(`✅ تم تحميل ${allQuotesCache.length} مقولة بنجاح من قاعدة البيانات`);
+            } catch (error) {
+                console.error('Error loading quotes:', error);
+                const select = document.getElementById('roomQuote');
+                select.innerHTML = '<option value="">❌ تعذر جلب المقولات من قاعدة البيانات</option>';
+                showError('quote', 'فشل في تحميل المقولات من قاعدة البيانات: ' + error.message);
+            }
+        }
+
+        // عرض وتصفية المقولات داخل القائمة المنسدلة
+        function renderQuotesDropdown(preselectId = null) {
+            const select = document.getElementById('roomQuote');
+            select.innerHTML = '';
+
+            const filtered = allQuotesCache.filter(q => {
+                if (currentFilterLang === 'all') return true;
+                return (q.language || 'ar') === currentFilterLang;
+            });
+
+            // خيار افتراضي
+            const defaultOpt = document.createElement('option');
+            defaultOpt.value = '';
+            defaultOpt.textContent = filtered.length > 0 
+                ? `-- اختر مقولة من بنك المسابقة (${filtered.length} متوفرة) --` 
+                : '-- لا توجد مقولات بهذه اللغة --';
+            select.appendChild(defaultOpt);
+
+            filtered.forEach(quote => {
+                const option = document.createElement('option');
+                option.value = quote.id;
+                const langFlag = quote.language === 'ar' ? '🇩🇿' : (quote.language === 'fr' ? '🇫🇷' : '🇬🇧');
+                const catText = quote.category ? `[${quote.category}] ` : '';
+                const qText = String(quote.text || quote.quote || '');
+                const preview = qText.length > 55 ? qText.substring(0, 52) + '...' : qText;
+                option.textContent = `${langFlag} ${catText}${preview}`;
+                option.title = qText;
+                select.appendChild(option);
+            });
+
+            // تحديد المقولة المختارة
+            let idToSelect = preselectId;
+            if (!idToSelect) {
+                idToSelect = localStorage.getItem('goldenOne_selected_quote_id');
+            }
+
+            if (idToSelect && filtered.some(q => String(q.id) === String(idToSelect))) {
+                select.value = String(idToSelect);
+                onQuoteSelectChange(false);
+            } else if (preselectId) {
+                // إذا لم تكن موجودة في الفلتر الحالي، نلغي الفلتر لإظهارها
+                currentFilterLang = 'all';
+                updateFilterButtonsUI();
+                renderQuotesDropdown(preselectId);
+            }
+        }
+
+        // تبديل فلترة اللغة
+        function filterQuotesByLang(lang) {
+            currentFilterLang = lang;
+            updateFilterButtonsUI();
+            renderQuotesDropdown();
+        }
+
+        function updateFilterButtonsUI() {
+            const filterIds = { 'all': 'filterAll', 'ar': 'filterAr', 'fr': 'filterFr', 'en': 'filterEn' };
+            Object.keys(filterIds).forEach(lang => {
+                const btn = document.getElementById(filterIds[lang]);
+                if (btn) {
+                    if (lang === currentFilterLang) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                }
+            });
+        }
+
+        // عند اختيار مقولة من القائمة المنسدلة
+        function onQuoteSelectChange(updateCustom = true) {
+            const select = document.getElementById('roomQuote');
+            const quoteId = select.value;
+            const card = document.getElementById('selectedQuoteCard');
+
+            if (!quoteId) {
+                card.style.display = 'none';
+                return;
+            }
+
+            const quote = allQuotesCache.find(q => String(q.id) === String(quoteId));
+            if (!quote) return;
+
+            const qText = String(quote.text || quote.quote || '');
+
+            // تحديث بطاقة المعاينة
+            card.style.display = 'block';
+            document.getElementById('selectedQuoteTextDisplay').textContent = qText;
+
+            // تحديث الشارات
+            const langBadge = document.getElementById('selectedQuoteLangBadge');
+            if (quote.language === 'ar') langBadge.textContent = '🇩🇿 عربية';
+            else if (quote.language === 'fr') langBadge.textContent = '🇫🇷 فرنسية';
+            else langBadge.textContent = '🇬🇧 إنجليزية';
+
+            const catBadge = document.getElementById('selectedQuoteCatBadge');
+            catBadge.textContent = quote.category || 'عام';
+
+            const levelBadge = document.getElementById('selectedQuoteLevelBadge');
+            levelBadge.textContent = quote.educational_level || 'التعليم المتوسط';
+
+            const authorBadge = document.getElementById('selectedQuoteAuthorBadge');
+            authorBadge.textContent = quote.author || 'حكمة مدرسية';
+
+            // تعبئة الحقول التلقائية
+            if (updateCustom) {
+                document.getElementById('customQuote').value = qText;
+                if (quote.language) {
+                    document.getElementById('roomLanguage').value = quote.language;
+                }
+            }
+
+            // توليد كلمات المقولة المقترحة للعبة
+            generateSuggestedWords(qText);
+
+            // حفظ الاختيار محلياً
+            localStorage.setItem('goldenOne_selected_quote_id', quote.id);
+        }
+
+        // توليد الكلمات المقترحة من نص المقولة
+        function generateSuggestedWords(text) {
+            const container = document.getElementById('suggestedWordsRow');
+            container.innerHTML = '';
+            if (!text || typeof text !== 'string') return;
+
+            // استخراج الكلمات وتنظيفها من علامات الترقيم
+            const cleanText = text.replace(/[.,\/#!$%\^&\*;:{}=\-_`~()؟،"«»!\?]/g, ' ');
+            const rawWords = cleanText.split(/\s+/).filter(w => w.trim().length >= 3);
+            
+            // إزالة التكرار
+            const uniqueWords = [];
+            const seen = new Set();
+            for (let w of rawWords) {
+                const norm = w.trim();
+                if (!seen.has(norm.toLowerCase()) && uniqueWords.length < 14) {
+                    seen.add(norm.toLowerCase());
+                    uniqueWords.push(norm);
+                }
+            }
+
+            if (uniqueWords.length === 0) {
+                container.innerHTML = '<span style="color:#64748b; font-size:1.1rem;">لا توجد كلمات مقترحة</span>';
+                return;
+            }
+
+            uniqueWords.forEach(word => {
+                const pill = document.createElement('button');
+                pill.type = 'button';
+                pill.className = 'word-pill';
+                pill.textContent = word;
+                pill.onclick = function() {
+                    document.querySelectorAll('.word-pill').forEach(p => p.classList.remove('active'));
+                    pill.classList.add('active');
+                    document.getElementById('targetWord').value = word;
+                };
+                container.appendChild(pill);
+            });
+        }
+
+        // اختيار مقولة عشوائية
+        function pickRandomQuote() {
+            let candidates = allQuotesCache;
+            if (currentFilterLang !== 'all') {
+                candidates = allQuotesCache.filter(q => (q.language || 'ar') === currentFilterLang);
+            }
+
+            if (candidates.length === 0) {
+                alert('لا توجد مقولات متوفرة للغة المحددة حالياً!');
+                return;
+            }
+
+            const randomIndex = Math.floor(Math.random() * candidates.length);
+            const picked = candidates[randomIndex];
+
+            const select = document.getElementById('roomQuote');
+            select.value = String(picked.id);
+            onQuoteSelectChange(true);
+
+            const card = document.getElementById('selectedQuoteCard');
+            card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // عرض المقولة مباشرة على صفحة العرض /display
+        function displaySelectedQuote() {
+            const quoteId = document.getElementById('roomQuote').value;
+            const customQuote = document.getElementById('customQuote').value.trim();
+            const targetWord = document.getElementById('targetWord').value.trim();
+            const lang = document.getElementById('roomLanguage').value || 'ar';
+
+            if (!quoteId && !customQuote) {
+                alert('❗ يرجى اختيار مقولة من القائمة أو إدخال مقولة أولاً');
+                document.getElementById('roomQuote').focus();
+                return;
+            }
+
+            let url = '/display?';
+            if (quoteId) {
+                url += `quote_id=${encodeURIComponent(quoteId)}&`;
+            } else {
+                url += `quote=${encodeURIComponent(customQuote)}&`;
+            }
+
+            if (targetWord) {
+                url += `target=${encodeURIComponent(targetWord)}&`;
+            }
+            url += `language=${encodeURIComponent(lang)}`;
+
+            window.open(url, '_blank');
+        }
+
+        // نسخ المقولة المختارة
+        function copySelectedQuote() {
+            const text = document.getElementById('selectedQuoteTextDisplay').textContent;
+            if (!text || text === '-') return;
+
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.getElementById('btnCopySelected');
+                const orig = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> تم النسخ!';
+                btn.style.borderColor = '#22c55e';
+                btn.style.color = '#22c55e';
+                setTimeout(() => {
+                    btn.innerHTML = orig;
+                    btn.style.borderColor = '';
+                    btn.style.color = '';
+                }, 2000);
+            }).catch(err => {
+                console.error('Failed to copy quote:', err);
+            });
+        }
+
+        // دالة إنشاء مقولة جديدة وحفظها في قاعدة البيانات
+        async function createQuote() {
+            const quoteText = document.getElementById('quoteText').value.trim();
+            const language = document.getElementById('quoteLanguage').value;
+            const category = document.getElementById('quoteCategory').value;
+            const educationalLevel = document.getElementById('quoteEducationalLevel').value;
+            const ageGroup = document.getElementById('quoteAgeGroup').value;
+            const author = document.getElementById('quoteAuthor').value.trim();
+            const btn = document.getElementById('btnCreateQuote');
+
+            if (!quoteText || quoteText.length < 3) {
+                alert('❗ يرجى إدخال نص المقولة (3 أحرف على الأقل)');
+                document.getElementById('quoteText').focus();
+                document.getElementById('quoteText').style.borderColor = '#f44336';
+                document.getElementById('quoteText').style.backgroundColor = '#ffebee';
+                return;
+            }
+
+            // منع النقر المتكرر
+            btn.disabled = true;
+            btn.style.opacity = '0.7';
+            showLoading('quote');
+
+            try {
+                const payload = {
+                    text: quoteText,
+                    language: language,
+                    category: category,
+                    subject: category,
+                    educational_level: educationalLevel,
+                    age_group: ageGroup,
+                    author: author || 'حكمة تربوية'
+                };
+
+                const response = await fetch('/api/quotes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok && (data.success || data.id)) {
+                    const quoteId = data.id || (data.quote ? data.quote.id : null);
+                    // تحديث قائمة المقولات واختيار المقولة الجديدة فوراً
+                    await loadExistingQuotes(quoteId);
+
+                    showSuccess('quote', `✅ تم حفظ المقولة بنجاح في قاعدة البيانات (ID: ${quoteId || ''})`);
+
+                    document.getElementById('quoteText').value = '';
+                    document.getElementById('quoteAuthor').value = '';
+                    document.getElementById('quoteText').style.borderColor = '';
+                    document.getElementById('quoteText').style.backgroundColor = '';
+
+                    // التمرير إلى بطاقة المعاينة
+                    const card = document.getElementById('selectedQuoteCard');
+                    if (card) {
+                        card.scrollIntoView({ behavior: 'smooth' });
+                    }
+                } else {
+                    throw new Error(data.error || 'فشل في حفظ المقولة');
+                }
+            } catch (error) {
+                console.error('Error creating quote:', error);
+                showError('quote', `❌ حدث خطأ: ${error.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+        }
+
+        // دالة إنشاء غرفة جديدة وحفظها في قاعدة البيانات
+        async function createRoom() {
+            let quoteText = '';
+            const quoteSelect = document.getElementById('roomQuote').value;
+            const customQuote = document.getElementById('customQuote').value.trim();
+            const btn = document.getElementById('btnCreateRoom');
+
+            if (!quoteSelect && !customQuote) {
+                alert('❗ يرجى اختيار مقولة موجودة أو إدخال مقولة مخصصة');
+                document.getElementById('customQuote').focus();
+                document.getElementById('customQuote').style.borderColor = '#f44336';
+                document.getElementById('customQuote').style.backgroundColor = '#ffebee';
+                return;
+            }
+
+            const targetWord = document.getElementById('targetWord').value.trim();
+            if (!targetWord) {
+                alert('❗ يرجى إدخال الكلمة المستهدفة');
+                document.getElementById('targetWord').focus();
+                document.getElementById('targetWord').style.borderColor = '#f44336';
+                document.getElementById('targetWord').style.backgroundColor = '#ffebee';
+                return;
+            }
+
+            const roomName = document.getElementById('roomName').value.trim();
+            const language = document.getElementById('roomLanguage').value;
+
+            if (quoteSelect) {
+                const q = allQuotesCache.find(x => String(x.id) === String(quoteSelect));
+                quoteText = q ? q.text : customQuote;
+            } else {
+                quoteText = customQuote;
+            }
+
+            btn.disabled = true;
+            btn.style.opacity = '0.7';
+            showLoading('room');
+
+            try {
+                const response = await fetch('/api/multiplayer/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        language: language,
+                        target_word: targetWord,
+                        quote: quoteText,
+                        room_name: roomName || `غرفة ${new Date().toLocaleTimeString('ar-SA')}`
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'فشل في إنشاء الغرفة');
+                }
+
+                const roomData = await response.json();
+
+                console.log('✅ تم حفظ الغرفة في قاعدة البيانات:', {
+                    room_code: roomData.room_code,
+                    target_word: targetWord,
+                    scrambled_letters: roomData.scrambled_letters,
+                    saved_at: new Date().toLocaleString('ar-SA')
+                });
+
+                showGamePreview(roomData, quoteText, targetWord);
+                showSuccess('room', `✅ تم إنشاء الغرفة ${roomData.room_code} وحفظها في قاعدة البيانات`);
+
+                document.getElementById('customQuote').style.borderColor = '';
+                document.getElementById('customQuote').style.backgroundColor = '';
+                document.getElementById('targetWord').style.borderColor = '';
+                document.getElementById('targetWord').style.backgroundColor = '';
+
+            } catch (error) {
+                console.error('Error creating room:', error);
+                showError('room', `❌ حدث خطأ: ${error.message}`);
+            } finally {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            }
+        }
+
+        // دالة لعرض معاينة اللعبة
+        function showGamePreview(roomData, quote, targetWord) {
+            const preview = document.getElementById('gamePreview');
+            const gameLinks = document.getElementById('gameLinks');
+
+            document.getElementById('previewQuote').textContent = quote;
+            document.getElementById('previewTarget').textContent = targetWord;
+            document.getElementById('previewLanguage').textContent =
+                roomData.language === 'ar' ? 'العربية 🇸🇦' :
+                roomData.language === 'fr' ? 'الفرنسية 🇫🇷' : 'الإنجليزية 🇬🇧';
+
+            document.getElementById('previewCode').textContent = roomData.room_code;
+            document.getElementById('savedCode').textContent = roomData.room_code;
+            document.getElementById('savedTime').textContent = new Date().toLocaleString('ar-SA');
+
+            const lettersContainer = document.getElementById('previewLetters');
+            lettersContainer.innerHTML = '';
+
+            if (roomData.scrambled_letters) {
+                for (let letter of roomData.scrambled_letters) {
+                    const letterBox = document.createElement('div');
+                    letterBox.className = 'letter-box';
+                    letterBox.textContent = letter;
+                    letterBox.title = `الحرف: ${letter}`;
+                    lettersContainer.appendChild(letterBox);
+                }
+            }
+
+            const displayLink = document.getElementById('displayLink');
+            const playerLink = document.getElementById('playerLink');
+
+            displayLink.href = `/display?room=${roomData.room_code}&scrambled=${encodeURIComponent(roomData.scrambled_letters)}&quote=${encodeURIComponent(quote)}&language=${roomData.language}&target=${encodeURIComponent(targetWord)}`;
+            playerLink.href = `/player?room=${roomData.room_code}`;
+
+            preview.style.display = 'block';
+            gameLinks.style.display = 'block';
+
+            preview.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // دالة بدء اللعبة
+        function startGame() {
+            const roomCode = document.getElementById('previewCode').textContent;
+            if (roomCode && roomCode !== '-') {
+                const displayLink = document.getElementById('displayLink').href;
+                window.open(displayLink, '_blank');
+
+                alert(`🎮 تم بدء اللعبة في الغرفة ${roomCode}!\n\n✅ الغرفة محفوظة في قاعدة البيانات\n🔗 افتح صفحة العرض للتحكم في اللعبة`);
+            }
+        }
+
+        // دالة إعادة تعيين اللعبة
+        function resetGame() {
+            document.getElementById('gamePreview').style.display = 'none';
+            document.getElementById('roomQuote').value = '';
+            document.getElementById('customQuote').value = '';
+            document.getElementById('targetWord').value = '';
+            document.getElementById('roomName').value = '';
+            hideMessages('room');
+            document.getElementById('roomQuote').focus();
+        }
+
+        // دالة الذهاب إلى لوحة التحكم
+        function goToControlPanel() {
+            window.location.href = '/control-panel';
+        }
+
+        // دالة نسخ الرابط
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            const link = element.href;
+
+            navigator.clipboard.writeText(link).then(() => {
+                const copyBtn = event.target;
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> تم النسخ!';
+                copyBtn.style.background = 'linear-gradient(135deg, #4CAF50, #2E7D32)';
+
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                    copyBtn.style.background = 'linear-gradient(135deg, #6c757d, #495057)';
+                }, 2000);
+
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                alert('❌ فشل في نسخ الرابط');
+            });
+        }
+
+        // ========== دوال عرض قاعدة البيانات ==========
+
+        async function checkQuotes() {
+            try {
+                showDatabaseLoading();
+                const response = await fetch('/api/quotes');
+                if (!response.ok) throw new Error('فشل في جلب المقولات');
+
+                const quotes = await response.json();
+                const dbResults = document.getElementById('databaseResults');
+                const dbData = document.getElementById('dbData');
+
+                const tableHTML = createQuotesTable(quotes);
+                dbData.innerHTML = tableHTML;
+                dbResults.className = dbResults.className.replace('d-none', 'd-block');
+
+                dbResults.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                alert('❌ خطأ في جلب المقولات: ' + error.message);
+            }
+        }
+
+        async function checkRooms() {
+            try {
+                showDatabaseLoading();
+                const response = await fetch('/api/rooms');
+                if (!response.ok) throw new Error('فشل في جلب الغرف');
+
+                const rooms = await response.json();
+                const dbResults = document.getElementById('databaseResults');
+                const dbData = document.getElementById('dbData');
+
+                const tableHTML = createRoomsTable(rooms);
+                dbData.innerHTML = tableHTML;
+                dbResults.className = dbResults.className.replace('d-none', 'd-block');
+
+                dbResults.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                alert('❌ خطأ في جلب الغرف: ' + error.message);
+            }
+        }
+
+        async function showQuoteCards() {
+            try {
+                showDatabaseLoading();
+                const response = await fetch('/api/quotes');
+                if (!response.ok) throw new Error('فشل في جلب المقولات');
+
+                const quotes = await response.json();
+                const dbResults = document.getElementById('databaseResults');
+                const dbData = document.getElementById('dbData');
+
+                const cardsHTML = createQuotesCards(quotes);
+                dbData.innerHTML = cardsHTML;
+                dbResults.className = dbResults.className.replace('d-none', 'd-block');
+
+                dbResults.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                alert('❌ خطأ في جلب المقولات: ' + error.message);
+            }
+        }
+
+        async function showDatabaseStats() {
+            try {
+                showDatabaseLoading();
+                const [quotesResponse, roomsResponse] = await Promise.all([
+                    fetch('/api/quotes'),
+                    fetch('/api/rooms')
+                ]);
+
+                if (!quotesResponse.ok || !roomsResponse.ok) {
+                    throw new Error('فشل في جلب البيانات');
+                }
+
+                const quotes = await quotesResponse.json();
+                const rooms = await roomsResponse.json();
+
+                const dbResults = document.getElementById('databaseResults');
+                const dbData = document.getElementById('dbData');
+
+                const statsHTML = createStatsSummary(quotes, rooms);
+                dbData.innerHTML = statsHTML;
+                dbResults.className = dbResults.className.replace('d-none', 'd-block');
+
+                dbResults.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                alert('❌ خطأ في جلب الإحصائيات: ' + error.message);
+            }
+        }
+
+        function createQuotesTable(quotes) {
+            if (!quotes || quotes.length === 0) {
+                return '<div class="text-center p-20" style="color: #666; font-size: 1.3rem; background: white;">لا توجد مقولات محفوظة بعد</div>';
+            }
+
+            let html = `
+                <div class="overflow-auto">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>نص المقولة</th>
+                                <th>اللغة</th>
+                                <th>الفئة</th>
+                                <th>المؤلف</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            quotes.forEach((quote, index) => {
+                const langFlag = quote.language === 'ar' ? '🇩🇿 عربي' :
+                                quote.language === 'fr' ? '🇫🇷 فرنسي' : '🇬🇧 إنجليزي';
+
+                const ageGroupText = quote.age_group === 'kids' ? 'أطفال 👶' :
+                                    quote.age_group === 'teens' ? 'مراهقين 🧒' : 'بالغين 👨‍💼';
+
+                const status = quote.is_active ?
+                    '<span class="status-active">✅ مفعل</span>' :
+                    '<span class="status-inactive">❌ غير مفعل</span>';
+
+                html += `
+                    <tr>
+                        <td class="text-center" style="font-weight: bold; color: #555;">${quote.id}</td>
+                        <td class="text-right">
+                            <div style="font-weight: 600; color: #2c3e50; margin-bottom: 5px; font-size: 1.2rem;">${quote.text}</div>
+                            <div style="font-size: 0.95rem; color: #666; background: #f5f5f5; padding: 5px; border-radius: 4px;">
+                                ID: ${quote.id} | ${quote.created_at ? 'تم الإنشاء: ' + new Date(quote.created_at).toLocaleDateString('ar-SA') : 'بدون تاريخ'}
+                            </div>
+                        </td>
+                        <td class="text-center" style="font-weight: 600; font-size: 1.1rem;">${langFlag}</td>
+                        <td class="text-center">
+                            <span style="background: ${getCategoryColor(quote.age_group)}; color: white; padding: 8px 15px; border-radius: 20px; font-weight: 600; font-size: 1.1rem;">
+                                ${quote.category || ageGroupText}
+                            </span>
+                        </td>
+                        <td class="text-center" style="font-weight: 500; color: #555; font-size: 1.1rem;">${quote.author || 'مجهول'}</td>
+                        <td class="text-center" style="font-size: 1.1rem;">${status}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                    <div class="text-center p-20" style="background: linear-gradient(135deg, #f8f9fa, #e9ecef); border-radius: 10px; margin-top: 20px;">
+                        <i class="fas fa-info-circle" style="color: #2196F3; font-size: 1.5rem;"></i>
+                        <span style="font-weight: 700; color: #555; font-size: 1.3rem; margin-right: 10px;">إجمالي المقولات: ${quotes.length}</span>
+                    </div>
+                </div>
+            `;
+
+            return html;
+        }
+
+        function createRoomsTable(rooms) {
+            if (!rooms || rooms.length === 0) {
+                return '<div class="text-center p-20" style="color: #666; font-size: 1.3rem; background: white;">لا توجد غرف محفوظة بعد</div>';
+            }
+
+            let html = `
+                <div class="overflow-auto">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>رمز الغرفة</th>
+                                <th>اسم الغرفة</th>
+                                <th>المقولة</th>
+                                <th>اللغة</th>
+                                <th>الكلمة المستهدفة</th>
+                                <th>وقت الإنشاء</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            rooms.forEach((room, index) => {
+                const langFlag = room.language === 'ar' ? '🇩🇿 عربي' :
+                                room.language === 'fr' ? '🇫🇷 فرنسي' : '🇬🇧 إنجليزي';
+
+                const quotePreview = room.quote && room.quote.length > 50 ?
+                    room.quote.substring(0, 50) + '...' : (room.quote || 'بدون مقولة');
+
+                const createdDate = room.created_at ?
+                    new Date(room.created_at).toLocaleString('ar-SA') : 'غير محدد';
+
+                html += `
+                    <tr>
+                        <td class="text-center" style="font-weight: bold; color: #555; font-size: 1.2rem;">${index + 1}</td>
+                        <td class="text-center">
+                            <span class="room-code">${room.room_code || 'بدون رمز'}</span>
+                        </td>
+                        <td class="text-right" style="font-weight: 600; color: #2c3e50; font-size: 1.2rem;">
+                            ${room.room_name || 'بدون اسم'}
+                        </td>
+                        <td class="text-right">
+                            <div style="font-weight: 500; color: #555; margin-bottom: 5px; font-size: 1.2rem;">${quotePreview}</div>
+                            <button onclick="showFullQuote(${index})" style="background: none; border: none; color: #2196F3; cursor: pointer; font-size: 1rem; font-weight: 600;">
+                                <i class="fas fa-expand"></i> عرض كامل
+                            </button>
+                            <div id="fullQuote${index}" style="display: none; margin-top: 10px; padding: 15px; background: #f5f5f5; border-radius: 8px; border-right: 4px solid #2196F3; font-size: 1.2rem;">
+                                ${room.quote || 'بدون مقولة'}
+                            </div>
+                        </td>
+                        <td class="text-center" style="font-weight: 600; font-size: 1.2rem;">${langFlag}</td>
+                        <td class="text-center">
+                            <span class="target-word">${room.target_word || 'غير محدد'}</span>
+                        </td>
+                        <td class="text-center" style="font-weight: 500; color: #555; font-size: 1.1rem;">
+                            ${createdDate}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                    <div class="text-center p-20" style="background: linear-gradient(135deg, #f8f9fa, #e9ecef); border-radius: 10px; margin-top: 20px;">
+                        <i class="fas fa-info-circle" style="color: #2196F3; font-size: 1.5rem;"></i>
+                        <span style="font-weight: 700; color: #555; font-size: 1.3rem; margin-right: 20px;">إجمالي الغرف: ${rooms.length}</span>
+                    </div>
+                </div>
+            `;
+
+            return html;
+        }
+
+        function createQuotesCards(quotes) {
+            if (!quotes || quotes.length === 0) {
+                return '<div class="text-center p-20" style="color: #666; font-size: 1.3rem; background: white;">لا توجد مقولات محفوظة بعد</div>';
+            }
+
+            let html = `
+                <div style="background: white; padding: 30px;">
+                    <div class="text-center mb-20">
+                        <h3 style="color: #2c3e50; font-size: 1.8rem; font-weight: 700; margin-bottom: 10px;">
+                            <i class="fas fa-quote-right"></i> جميع المقولات المحفوظة
+                        </h3>
+                        <p style="color: #666; font-size: 1.2rem;">إجمالي المقولات: ${quotes.length}</p>
+                    </div>
+                    <div class="grid-auto-fit gap-20">
+            `;
+
+            quotes.forEach(quote => {
+                const langFlag = quote.language === 'ar' ? '🇩🇿 عربي' :
+                                quote.language === 'fr' ? '🇫🇷 فرنسي' : '🇬🇧 إنجليزي';
+
+                const ageGroupText = quote.age_group === 'kids' ? 'أطفال 👶' :
+                                    quote.age_group === 'teens' ? 'مراهقين 🧒' : 'بالغين 👨‍💼';
+
+                const status = quote.is_active ?
+                    '<span style="color: #4CAF50; font-weight: bold;">✅ مفعل</span>' :
+                    '<span style="color: #f44336; font-weight: bold;">❌ غير مفعل</span>';
+
+                html += `
+                    <div class="quote-card">
+                        <div class="quote-text">
+                            "${quote.text}"
+                        </div>
+                        <div class="quote-meta">
+                            <div class="quote-info">
+                                <span class="badge badge-language">${langFlag}</span>
+                                <span class="badge badge-category">${quote.category || ageGroupText}</span>
+                                <span class="badge badge-author">${quote.author || 'مجهول'}</span>
+                            </div>
+                            <div class="text-left">
+                                <div style="font-weight: 700; color: #555; margin-bottom: 5px;">ID: ${quote.id}</div>
+                                <div style="font-size: 0.95rem; color: #999;">${status}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += `
+                    </div>
+                </div>
+            `;
+
+            return html;
+        }
+
+        function createStatsSummary(quotes, rooms) {
+            const stats = {
+                totalQuotes: quotes.length,
+                arabicQuotes: quotes.filter(q => q.language === 'ar').length,
+                frenchQuotes: quotes.filter(q => q.language === 'fr').length,
+                englishQuotes: quotes.filter(q => q.language === 'en').length,
+                kidsQuotes: quotes.filter(q => q.age_group === 'kids').length,
+                teensQuotes: quotes.filter(q => q.age_group === 'teens').length,
+                adultsQuotes: quotes.filter(q => q.age_group === 'adults').length,
+                activeQuotes: quotes.filter(q => q.is_active).length,
+                totalRooms: rooms.length,
+                activeRooms: rooms.length,
+                arabicRooms: rooms.filter(r => r.language === 'ar').length,
+                frenchRooms: rooms.filter(r => r.language === 'fr').length,
+                englishRooms: rooms.filter(r => r.language === 'en').length
+            };
+
+            const percentage = (part, total) => total > 0 ? Math.round((part / total) * 100) : 0;
+
+            return `
+                <div style="background: white; padding: 30px;">
+                    <div class="text-center mb-20">
+                        <h3 style="color: #2c3e50; font-size: 2rem; font-weight: 800; margin-bottom: 15px;">
+                            <i class="fas fa-chart-bar"></i> إحصائيات قاعدة البيانات
+                        </h3>
+                        <p style="color: #666; font-size: 1.3rem; font-weight: 500;">
+                            آخر تحديث: ${new Date().toLocaleString('ar-SA')}
+                        </p>
+                    </div>
+
+                    <div class="stats-summary">
+                        <div class="stat-card" style="border: 3px solid #4CAF50;">
+                            <div class="stat-value" style="color: #4CAF50;">${stats.totalQuotes}</div>
+                            <div class="stat-label">إجمالي المقولات</div>
+                        </div>
+
+                        <div class="stat-card" style="border: 3px solid #2196F3;">
+                            <div class="stat-value" style="color: #2196F3;">${stats.arabicQuotes}</div>
+                            <div class="stat-label">مقولات عربية (${percentage(stats.arabicQuotes, stats.totalQuotes)}%)</div>
+                        </div>
+
+                        <div class="stat-card" style="border: 3px solid #FF9800;">
+                            <div class="stat-value" style="color: #FF9800;">${stats.frenchQuotes}</div>
+                            <div class="stat-label">مقولات فرنسية (${percentage(stats.frenchQuotes, stats.totalQuotes)}%)</div>
+                        </div>
+
+                        <div class="stat-card" style="border: 3px solid #9C27B0;">
+                            <div class="stat-value" style="color: #9C27B0;">${stats.activeQuotes}</div>
+                            <div class="stat-label">مقولات مفعلة (${percentage(stats.activeQuotes, stats.totalQuotes)}%)</div>
+                        </div>
+
+                        <div class="stat-card" style="border: 3px solid #00BCD4;">
+                            <div class="stat-value" style="color: #00BCD4;">${stats.totalRooms}</div>
+                            <div class="stat-label">إجمالي الغرف</div>
+                        </div>
+
+                        <div class="stat-card" style="border: 3px solid #8BC34A;">
+                            <div class="stat-value" style="color: #8BC34A;">${stats.arabicRooms}</div>
+                            <div class="stat-label">غرف عربية (${percentage(stats.arabicRooms, stats.totalRooms)}%)</div>
+                        </div>
+
+                        <div class="stat-card" style="border: 3px solid #E91E63;">
+                            <div class="stat-value" style="color: #E91E63;">${stats.frenchRooms}</div>
+                            <div class="stat-label">غرف فرنسية (${percentage(stats.frenchRooms, stats.totalRooms)}%)</div>
+                        </div>
+
+                        <div class="stat-card" style="border: 3px solid #607D8B;">
+                            <div class="stat-value" style="color: #607D8B;">${stats.activeRooms}</div>
+                            <div class="stat-label">غرف نشطة (${percentage(stats.activeRooms, stats.totalRooms)}%)</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getCategoryColor(category) {
+            const colors = {
+                'kids': '#FF9800',
+                'teens': '#2196F3',
+                'adults': '#4CAF50',
+                'blague': '#9C27B0'
+            };
+            return colors[category] || '#757575';
+        }
+
+        function showFullQuote(index) {
+            const fullQuoteDiv = document.getElementById(`fullQuote${index}`);
+            if (fullQuoteDiv.style.display === 'none') {
+                fullQuoteDiv.style.display = 'block';
+            } else {
+                fullQuoteDiv.style.display = 'none';
+            }
+        }
+
+        function showDatabaseLoading() {
+            const dbData = document.getElementById('dbData');
+            dbData.innerHTML = `
+                <div class="text-center p-20" style="background: white;">
+                    <div class="spinner" style="margin: 0 auto 25px;"></div>
+                    <div style="font-size: 1.5rem; color: #2196F3; font-weight: 700; margin-bottom: 15px;">
+                        <i class="fas fa-database"></i> جاري تحميل البيانات من قاعدة البيانات...
+                    </div>
+                    <div style="font-size: 1.2rem; color: #666;">
+                        الرجاء الانتظار قليلاً
+                    </div>
+                </div>
+            `;
+        }
+
+        function clearDatabaseView() {
+            document.getElementById('databaseResults').className = 'd-none mt-20';
+            document.getElementById('dbData').innerHTML = '';
+        }
+
+        function showLoading(type) {
+            document.getElementById(`${type}Loading`).style.display = 'block';
+            document.getElementById(`${type}Success`).style.display = 'none';
+            document.getElementById(`${type}Error`).style.display = 'none';
+        }
+
+        function showSuccess(type, message) {
+            document.getElementById(`${type}Loading`).style.display = 'none';
+            const successEl = document.getElementById(`${type}Success`);
+            successEl.innerHTML = message;
+            successEl.style.display = 'block';
+
+            setTimeout(() => {
+                successEl.style.display = 'none';
+            }, 5000);
+        }
+
+        function showError(type, message) {
+            document.getElementById(`${type}Loading`).style.display = 'none';
+            const errorEl = document.getElementById(`${type}Error`);
+            errorEl.innerHTML = message;
+            errorEl.style.display = 'block';
+
+            setTimeout(() => {
+                errorEl.style.display = 'none';
+            }, 5000);
+        }
+
+        function hideMessages(type) {
+            document.getElementById(`${type}Loading`).style.display = 'none';
+            document.getElementById(`${type}Success`).style.display = 'none';
+            document.getElementById(`${type}Error`).style.display = 'none';
+        }
+
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('click', function() {
+                this.style.transform = 'scale(0.98)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>

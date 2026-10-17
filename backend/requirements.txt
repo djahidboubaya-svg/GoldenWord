@@ -1,0 +1,36 @@
+# Core Flask Ecosystem
+Flask==3.1.1
+Werkzeug==3.1.3
+Jinja2==3.1.6
+itsdangerous==2.2.0
+click==8.2.1
+
+# Database
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.42
+greenlet==3.2.4  # مطلوب لـ SQLAlchemy مع async
+
+# WebSockets & Real-time
+Flask-SocketIO==5.5.1a
+python-socketio==5.13.0
+python-engineio==4.12.2
+simple-websocket==1.1.0
+
+# Security & CORS
+flask-cors==6.0.1
+blinker==1.9.0  # للإشارات في Flask
+
+# Development & Build Tools
+pyinstaller==6.15.0
+pyinstaller-hooks-contrib==2025.8
+pefile==2023.2.7  # مطلوب لـ PyInstaller
+altgraph==0.17.4  # مطلوب لـ PyInstaller
+
+# Windows Specific (يمكن إزالته إذا لم تستخدم Windows)
+pywin32-ctypes==0.2.3
+
+# Utilities
+colorama==0.4.6  # لتلوين output console
+bidict==0.23.1  # لتحسين أداء SocketIO
+h11==0.16.0  # خادم تطوير
+wsproto==1.2.0  # بروتوكول WebSocket

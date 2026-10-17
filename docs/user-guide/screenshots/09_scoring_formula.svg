@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 520" width="100%" height="100%" style="background:#0b1120; font-family:'Tajawal', 'Cairo', 'Segoe UI', sans-serif;" direction="rtl">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06b6d4" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <!-- Background decorative elements -->
+  <rect width="950" height="520" fill="#0b1120" />
+  <circle cx="100" cy="80" r="150" fill="#f59e0b" opacity="0.04" />
+  <circle cx="850" cy="440" r="180" fill="#06b6d4" opacity="0.04" />
+
+  <!-- Title Banner -->
+  <g transform="translate(50, 25)">
+    <rect width="850" height="65" rx="14" fill="#1e293b" stroke="#334155" stroke-width="1.5" filter="url(#shadow)" />
+    <circle cx="810" cy="32" r="18" fill="url(#goldGrad)" />
+    <text x="810" y="38" fill="#fff" font-size="20" font-weight="900" text-anchor="middle">∑</text>
+    <text x="780" y="39" fill="#f8fafc" font-size="20" font-weight="bold">الآلية الرياضية لحساب سعر «الكلمة الذهبية»</text>
+    <rect x="30" y="18" width="220" height="30" rx="8" fill="#334155" />
+    <text x="140" y="38" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">الرياضيات في خدمة اللغة والتركيز</text>
+  </g>
+
+  <!-- General Formula Bar -->
+  <g transform="translate(50, 105)">
+    <rect width="850" height="55" rx="12" fill="#0f172a" stroke="#d97706" stroke-width="2" stroke-dasharray="6,4" />
+    <text x="820" y="34" fill="#fbbf24" font-size="16" font-weight="bold">القاعدة العامة:</text>
+    <text x="560" y="35" fill="#f1f5f9" font-size="16" font-weight="bold">سعر الكلمة = مجموع [ ترتيب الحرف الأبجدي × موقع الحرف في الكلمة ]</text>
+    <rect x="25" y="12" width="180" height="32" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1" />
+    <text x="115" y="33" fill="#94a3b8" font-size="14" font-weight="600" text-anchor="middle" direction="ltr">Price = ∑ ( Rank × Position )</text>
+  </g>
+
+  <!-- Concrete Example: كلمة "عِلْم" -->
+  <!-- Header for Example -->
+  <text x="900" y="195" fill="#e2e8f0" font-size="16" font-weight="bold">مثال تطبيقي: تحليل وحساب كلمة « عِـلْـم »</text>
+
+  <!-- Letter 1: ع (Rank 18, Position 1) -->
+  <g transform="translate(640, 215)" filter="url(#shadow)">
+    <rect width="260" height="185" rx="14" fill="url(#cardGrad)" stroke="#38bdf8" stroke-width="1.8" />
+    
+    <!-- Letter Badge -->
+    <rect x="180" y="16" width="65" height="60" rx="10" fill="#0284c7" />
+    <text x="212" y="58" fill="#ffffff" font-size="34" font-weight="900" text-anchor="middle">ع</text>
+    
+    <!-- Rank & Position info -->
+    <text x="165" y="38" fill="#f8fafc" font-size="16" font-weight="bold">الحرف الأول</text>
+    <text x="165" y="62" fill="#94a3b8" font-size="13">الموضع ( i = 1 )</text>
+
+    <!-- Calculation Line -->
+    <line x1="20" y1="90" x2="240" y2="90" stroke="#334155" stroke-width="1" />
+    <text x="235" y="115" fill="#94a3b8" font-size="13">الترتيب الأبجدي:</text>
+    <text x="45" y="115" fill="#38bdf8" font-size="15" font-weight="bold">18</text>
+
+    <text x="235" y="142" fill="#94a3b8" font-size="13">الضرب في الموضع:</text>
+    <text x="45" y="142" fill="#e2e8f0" font-size="14" font-weight="bold" direction="ltr">18 × 1</text>
+
+    <!-- Partial Total -->
+    <rect x="15" y="152" width="230" height="26" rx="6" fill="#0369a1" opacity="0.3" />
+    <text x="130" y="170" fill="#38bdf8" font-size="14" font-weight="900" text-anchor="middle">القيمة الجزئية = 18</text>
+  </g>
+
+  <!-- Letter 2: ل (Rank 23, Position 2) -->
+  <g transform="translate(345, 215)" filter="url(#shadow)">
+    <rect width="260" height="185" rx="14" fill="url(#cardGrad)" stroke="#a855f7" stroke-width="1.8" />
+    
+    <!-- Letter Badge -->
+    <rect x="180" y="16" width="65" height="60" rx="10" fill="#7e22ce" />
+    <text x="212" y="58" fill="#ffffff" font-size="34" font-weight="900" text-anchor="middle">ل</text>
+    
+    <!-- Rank & Position info -->
+    <text x="165" y="38" fill="#f8fafc" font-size="16" font-weight="bold">الحرف الثاني</text>
+    <text x="165" y="62" fill="#94a3b8" font-size="13">الموضع ( i = 2 )</text>
+
+    <!-- Calculation Line -->
+    <line x1="20" y1="90" x2="240" y2="90" stroke="#334155" stroke-width="1" />
+    <text x="235" y="115" fill="#94a3b8" font-size="13">الترتيب الأبجدي:</text>
+    <text x="45" y="115" fill="#c084fc" font-size="15" font-weight="bold">23</text>
+
+    <text x="235" y="142" fill="#94a3b8" font-size="13">الضرب في الموضع:</text>
+    <text x="45" y="142" fill="#e2e8f0" font-size="14" font-weight="bold" direction="ltr">23 × 2</text>
+
+    <!-- Partial Total -->
+    <rect x="15" y="152" width="230" height="26" rx="6" fill="#6b21a8" opacity="0.3" />
+    <text x="130" y="170" fill="#c084fc" font-size="14" font-weight="900" text-anchor="middle">القيمة الجزئية = 46</text>
+  </g>
+
+  <!-- Letter 3: م (Rank 24, Position 3) -->
+  <g transform="translate(50, 215)" filter="url(#shadow)">
+    <rect width="260" height="185" rx="14" fill="url(#cardGrad)" stroke="#10b981" stroke-width="1.8" />
+    
+    <!-- Letter Badge -->
+    <rect x="180" y="16" width="65" height="60" rx="10" fill="#047857" />
+    <text x="212" y="58" fill="#ffffff" font-size="34" font-weight="900" text-anchor="middle">م</text>
+    
+    <!-- Rank & Position info -->
+    <text x="165" y="38" fill="#f8fafc" font-size="16" font-weight="bold">الحرف الثالث</text>
+    <text x="165" y="62" fill="#94a3b8" font-size="13">الموضع ( i = 3 )</text>
+
+    <!-- Calculation Line -->
+    <line x1="20" y1="90" x2="240" y2="90" stroke="#334155" stroke-width="1" />
+    <text x="235" y="115" fill="#94a3b8" font-size="13">الترتيب الأبجدي:</text>
+    <text x="45" y="115" fill="#34d399" font-size="15" font-weight="bold">24</text>
+
+    <text x="235" y="142" fill="#94a3b8" font-size="13">الضرب في الموضع:</text>
+    <text x="45" y="142" fill="#e2e8f0" font-size="14" font-weight="bold" direction="ltr">24 × 3</text>
+
+    <!-- Partial Total -->
+    <rect x="15" y="152" width="230" height="26" rx="6" fill="#065f46" opacity="0.3" />
+    <text x="130" y="170" fill="#34d399" font-size="14" font-weight="900" text-anchor="middle">القيمة الجزئية = 72</text>
+  </g>
+
+  <!-- Grand Total Result Box -->
+  <g transform="translate(50, 420)">
+    <rect width="850" height="80" rx="14" fill="#1e293b" stroke="#f59e0b" stroke-width="2" filter="url(#shadow)" />
+    
+    <!-- Math operation -->
+    <text x="820" y="47" fill="#fbbf24" font-size="18" font-weight="bold">السعر النهائي للكلمة:</text>
+    <text x="610" y="48" fill="#f8fafc" font-size="17" font-weight="bold" direction="ltr">18 + 46 + 72 = </text>
+    
+    <!-- Result Pill -->
+    <rect x="350" y="20" width="130" height="42" rx="10" fill="url(#goldGrad)" />
+    <text x="415" y="48" fill="#0f172a" font-size="22" font-weight="900" text-anchor="middle">136 نقطة</text>
+
+    <!-- Scoring Rules Note -->
+    <rect x="25" y="16" width="300" height="48" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="310" y="35" fill="#38bdf8" font-size="12" font-weight="bold">قانون التحكيم:</text>
+    <text x="310" y="52" fill="#94a3b8" font-size="11">صحيحة + سعر صحيح = 136 | أحدهما صحيح فقط = 68 نقطة</text>
+  </g>
+</svg>

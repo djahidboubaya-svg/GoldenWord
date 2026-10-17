@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكلمة الذهبية — شاشة المسرح والعرض المباشر</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&family=Cairo:wght@600;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/static/audio_effects.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        :root {
+            --gold: #FFD700;
+            --gold-glow: rgba(255, 215, 0, 0.6);
+            --blue-glow: rgba(37, 99, 235, 0.5);
+            --bg-gradient: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+        }
+
+        body {
+            font-family: 'Tajawal', 'Cairo', sans-serif;
+            background: var(--bg-gradient);
+            color: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            padding: 25px 40px;
+            position: relative;
+        }
+
+        /* شريط الأدوات العلوي للشاشة الكبيرة */
+        .stage-topbar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .stage-badges {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 215, 0, 0.4);
+            padding: 10px 22px;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .room-badge {
+            border-color: #22c55e;
+            color: #86efac;
+        }
+
+        .network-badge {
+            font-size: 1rem;
+            padding: 8px 16px;
+        }
+
+        .online-dot {
+            width: 12px;
+            height: 12px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 10px #22c55e;
+        }
+
+        .top-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .top-btn {
+            background: rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+        }
+
+        .top-btn:hover {
+            background: rgba(255, 215, 0, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* شعار اللعبة البراق للمسرح */
+        .stage-brand {
+            margin: 5px 0;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .show-title {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fff 0%, #ffd700 50%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 35px var(--gold-glow);
+            letter-spacing: 1px;
+            line-height: 1.1;
+        }
+
+        .show-slogan {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            margin-top: 5px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* نافذة المقولة والحروف */
+        .main-stage-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .quote-box {
+            background: rgba(15, 23, 42, 0.7);
+            border: 3px solid rgba(255, 215, 0, 0.5);
+            padding: 30px 60px;
+            border-radius: 28px;
+            box-shadow: 0 15px 45px rgba(0, 0, 0, 0.6), inset 0 0 30px rgba(255, 215, 0, 0.15);
+            margin-bottom: 35px;
+            max-width: 90%;
+            backdrop-filter: blur(15px);
+            animation: scaleIn 0.6s ease-out;
+        }
+
+        .quote-text {
+            font-size: 3.2rem;
+            font-weight: 800;
+            line-height: 1.5;
+            color: #ffffff;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
+        }
+
+        /* بطاقات الحروف المشفرة */
+        .letters-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        .stage-letter-card {
+            width: 125px;
+            height: 145px;
+            background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+            border: 4px solid var(--gold);
+            border-radius: 20px;
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            animation: popIn 0.5s ease-out;
+            transition: all 0.3s ease;
+        }
+
+        .stage-letter-card:hover {
+            transform: translateY(-8px) scale(1.06);
+            box-shadow: 0 20px 40px rgba(255, 215, 0, 0.6);
+        }
+
+        .stage-letter-card img {
+            max-width: 75%;
+            max-height: 75%;
+            object-fit: contain;
+            filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .stage-letter-order {
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            background: linear-gradient(135deg, #ef4444, #b91c1c);
+            color: #fff;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 900;
+            font-size: 1.2rem;
+            border: 3px solid #ffffff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* موقت المسرح التلفزيوني الكبير */
+        .stage-timer-box {
+            position: absolute;
+            bottom: 25px;
+            left: 40px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 3px solid #3b82f6;
+            padding: 12px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .timer-icon {
+            font-size: 2.5rem;
+        }
+
+        .stage-timer-val {
+            font-size: 3.2rem;
+            font-weight: 900;
+            color: #60a5fa;
+            letter-spacing: 2px;
+            font-family: 'Cairo', monospace;
+        }
+
+        .timer-warning {
+            border-color: #ef4444;
+            animation: pulseWarning 1s infinite alternate;
+        }
+
+        .timer-warning .stage-timer-val {
+            color: #ef4444;
+        }
+
+        /* نافذة كشف الكلمة الذهبية */
+        .revealed-word-banner {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+            border: 5px solid var(--gold);
+            padding: 40px 70px;
+            border-radius: 35px;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9), 0 0 70px var(--gold-glow);
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            animation: revealPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .revealed-title {
+            font-size: 2.2rem;
+            color: #facc15;
+            font-weight: 800;
+        }
+
+        .revealed-word {
+            font-size: 5.5rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 0 30px #ffffff, 0 0 60px var(--gold);
+        }
+
+        .revealed-price {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #4ade80;
+            background: rgba(34, 197, 94, 0.15);
+            border: 2px solid #22c55e;
+            padding: 10px 30px;
+            border-radius: 20px;
+        }
+
+        /* نافذة تتويج الفائزين الكبرى */
+        .winner-celebration-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(2, 6, 23, 0.95);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .crown-icon {
+            font-size: 6rem;
+            animation: floatCrown 2s ease-in-out infinite;
+        }
+
+        .celebration-title {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffd700, #ffedd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 40px var(--gold-glow);
+        }
+
+        .podium-winner-card {
+            background: rgba(255, 255, 255, 0.08);
+            border: 4px solid var(--gold);
+            padding: 30px 60px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(255, 215, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .podium-winner-name {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #ffffff;
+        }
+
+        .podium-winner-score {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #4ade80;
+        }
+
+        /* انيميشن */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            70% { transform: scale(1.08); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulseWarning {
+            0% { box-shadow: 0 0 10px rgba(239, 68, 68, 0.3); }
+            100% { box-shadow: 0 0 35px rgba(239, 68, 68, 0.8); }
+        }
+
+        @keyframes floatCrown {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(4deg); }
+        }
+
+        @keyframes revealPop {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        /* شريط الترتيب التلفزيوني المباشر (TV Lower-Thirds Ticker) */
+        .stage-ticker-bar {
+            width: 100%;
+            max-width: 1100px;
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(14px);
+            border: 2px solid rgba(255, 215, 0, 0.45);
+            border-radius: 50px;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 215, 0, 0.25);
+            z-index: 100;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .ticker-badge {
+            background: linear-gradient(135deg, #ffd700, #d97706);
+            color: #0f172a;
+            font-weight: 900;
+            padding: 6px 18px;
+            border-radius: 30px;
+            font-size: 1.05rem;
+            white-space: nowrap;
+            box-shadow: 0 2px 10px rgba(217, 119, 6, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ticker-content {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            overflow-x: auto;
+            white-space: nowrap;
+            scrollbar-width: none;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #f8fafc;
+            flex: 1;
+        }
+
+        .ticker-team-pill {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 4px 16px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            animation: fadeInDown 0.4s ease;
+        }
+
+        .ticker-team-score {
+            color: #ffd700;
+            font-size: 1.25rem;
+            font-weight: 900;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- الشريط العلوي للمسرح -->
+    <div class="stage-topbar">
+        <div class="stage-badges">
+            <div class="badge room-badge">
+                <span>🔑 الغرفة:</span>
+                <span id="roomCodeDisplay">--</span>
+            </div>
+            <div class="badge network-badge">
+                <span class="online-dot" id="connDot"></span>
+                <span id="connText">جاري الاتصال...</span>
+            </div>
+        </div>
+
+        <div class="top-controls">
+            <button class="top-btn" id="quoteBankBtn" title="بنك المقولات والتبديل المباشر على المسرح" onclick="toggleQuotePickerModal()">📜</button>
+            <button class="top-btn" id="muteBtn" title="كتم/تشغيل الصوت">🔔</button>
+            <button class="top-btn" id="fsBtn" title="ملء الشاشة">⤢</button>
+        </div>
+    </div>
+
+    <!-- شعار المسابقة التلفزيونية -->
+    <div class="stage-brand">
+        <h1 class="show-title">الكلمة الذهبية</h1>
+        <p class="show-slogan">لكل حرف سعر ولكل كلمة ثمن</p>
+    </div>
+
+    <!-- شريط التنبيهات العاجلة المرسل من ريموت الأستاذ -->
+    <div id="stageAlertTicker" style="display: none; position: fixed; top: 25px; left: 50%; transform: translateX(-50%); z-index: 5000; background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%); color: #ffffff; padding: 14px 45px; border-radius: 50px; font-size: 2rem; font-weight: 900; box-shadow: 0 15px 45px rgba(239, 68, 68, 0.7); border: 4px solid #ffffff; align-items: center; gap: 15px; animation: fadeInDown 0.4s ease-out;">
+        <span style="font-size: 2.4rem;">📢</span>
+        <span id="stageAlertText">تنبيه عاجل من الأستاذ!</span>
+    </div>
+
+    <!-- المحتوى الرئيسي للمسرح (المقولة والحروف) -->
+    <div class="main-stage-content">
+        <div class="quote-box" id="quoteBox">
+            <p class="quote-text" id="quoteText">{{ quote or "في انتظار بدء الجولة..." }}</p>
+        </div>
+
+        <div class="letters-row" id="lettersContainer">
+            {% if scrambled_letters %}
+                {% for i in range(scrambled_letters|length) %}
+                    <div class="stage-letter-card">
+                        <img src="{{ letter_images[i] }}" alt="{{ scrambled_letters[i] }}" onerror="this.style.display='none'">
+                        {% if letter_order and letter_order.get(scrambled_letters[i]) %}
+                            <div class="stage-letter-order">{{ letter_order[scrambled_letters[i]] }}</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <!-- عنصر حجب وتشفير الحروف بانتظار إشارة الأستاذ -->
+        <div id="lettersHiddenPlaceholder" style="display: none; padding: 30px 60px; background: rgba(15, 23, 42, 0.88); border: 3px dashed var(--gold); border-radius: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); align-items: center; justify-content: center; gap: 20px; animation: scaleIn 0.5s ease;">
+            <span style="font-size: 3.5rem;">🔒</span>
+            <div>
+                <div style="font-size: 2.3rem; font-weight: 900; color: var(--gold);">الحروف مشفرة ومحجوبة حالياً</div>
+                <div style="font-size: 1.4rem; color: #cbd5e1; margin-top: 5px;">استمعوا جيداً لتوجيهات الأستاذ في القسم قبل كشف الحروف!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- موقت الشاشة الكبيرة -->
+    <div class="stage-timer-box" id="timerBox">
+        <span class="timer-icon">⏳</span>
+        <span class="stage-timer-val" id="stageTimer">03:00</span>
+    </div>
+
+    <!-- شريط الترتيب التلفزيوني المباشر (TV Live Ticker) -->
+    <div class="stage-ticker-bar" id="stageTickerBar">
+        <div class="ticker-badge">🏆 الترتيب التلفزيوني المباشر</div>
+        <div class="ticker-content" id="tickerContent">
+            <span class="ticker-team-pill">في انتظار إجابات الأفواج المباشرة... ⚡</span>
+        </div>
+    </div>
+
+    <!-- بانر كشف الكلمة المستهدفة -->
+    <div class="revealed-word-banner" id="revealBanner">
+        <div class="revealed-title">✨ الكلمة الذهبية المستهدفة هي ✨</div>
+        <div class="revealed-word" id="revealedWordText">---</div>
+        <div class="revealed-price" id="revealedPriceText">السعر: ---</div>
+        <button onclick="closeRevealBanner()" style="background: rgba(255,255,255,0.15); border: 1px solid white; color: white; padding: 10px 25px; border-radius: 12px; cursor: pointer; font-size: 1.2rem; font-weight: bold;">إغلاق ✕</button>
+    </div>
+
+    <!-- شاشة احتفال الفائز الكبرى -->
+    <div class="winner-celebration-overlay" id="winnerOverlay">
+        <div class="crown-icon">👑</div>
+        <div class="celebration-title">بطل مسابقة الكلمة الذهبية</div>
+        <div class="podium-winner-card">
+            <div class="podium-winner-name" id="winnerNameText">---</div>
+            <div class="podium-winner-score" id="winnerScoreText">النقاط: ---</div>
+        </div>
+        <button onclick="closeWinnerOverlay()" style="background: var(--gold); color: #000; border: none; padding: 14px 40px; border-radius: 15px; font-size: 1.5rem; font-weight: 900; cursor: pointer; margin-top: 15px;">متابعة المسابقة ↩</button>
+    </div>
+
+    <!-- نافذة اختيار مقولة مباشرة على المسرح -->
+    <div id="quotePickerModal" style="display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.88); backdrop-filter: blur(8px); z-index: 3000; align-items: center; justify-content: center; padding: 20px;">
+        <div style="background: linear-gradient(145deg, #1e1b4b, #0f172a); border: 2px solid var(--gold); border-radius: 24px; width: 100%; max-width: 900px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.8), 0 0 40px var(--gold-glow);">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px 30px; border-bottom: 1px solid rgba(255, 215, 0, 0.3);">
+                <h3 style="margin: 0; font-size: 1.8rem; font-weight: 800; color: var(--gold); display: flex; align-items: center; gap: 10px;">
+                    <span>📜</span> بنك المقولات والتبديل المباشر على المسرح
+                </h3>
+                <button onclick="toggleQuotePickerModal()" style="background: none; border: none; color: #cbd5e1; font-size: 2rem; cursor: pointer;">✕</button>
+            </div>
+            
+            <div style="padding: 15px 30px; background: rgba(0,0,0,0.25); display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <input type="text" id="quoteModalSearch" placeholder="🔍 ابحث في نص المقولة أو الفئة أو المادة..." oninput="filterModalQuotes()" style="flex: 1; min-width: 220px; padding: 10px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: white; font-family: inherit; font-size: 1.15rem; outline: none;">
+                <select id="quoteModalLangFilter" onchange="filterModalQuotes()" style="padding: 10px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.2); background: #1e293b; color: white; font-family: inherit; font-size: 1.15rem; outline: none; cursor: pointer;">
+                    <option value="all">كل اللغات</option>
+                    <option value="ar">🇩🇿 العربية</option>
+                    <option value="fr">🇫🇷 الفرنسية</option>
+                    <option value="en">🇬🇧 الإنجليزية</option>
+                </select>
+                <button onclick="pickRandomQuoteOnStage()" style="padding: 10px 22px; border-radius: 12px; border: none; background: linear-gradient(135deg, #f59e0b, #d97706); color: white; font-weight: 800; font-family: inherit; font-size: 1.15rem; cursor: pointer; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);">
+                    🎲 عشوائي
+                </button>
+            </div>
+
+            <div id="quoteModalList" style="flex: 1; overflow-y: auto; padding: 20px 30px; display: flex; flex-direction: column; gap: 12px;">
+                <div style="text-align: center; color: #94a3b8; padding: 40px;">جاري تحميل المقولات...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- أوضاع وشاشات العرض الخاصة بتحكم ريموت الأستاذ بالمسلاط             -->
+    <!-- ================================================================= -->
+
+    <!-- 1. شاشة عرض باركود الدخول على المسلاط بكامل الوضوح -->
+    <div id="stageQrOverlay" class="winner-celebration-overlay" style="display: none; background: rgba(9, 13, 22, 0.97); z-index: 2500;">
+        <div style="background: linear-gradient(145deg, #1e1b4b, #0f172a); border: 4px solid var(--gold); border-radius: 35px; padding: 35px 55px; box-shadow: 0 0 80px rgba(255, 215, 0, 0.4); display: flex; flex-direction: column; align-items: center; gap: 18px; max-width: 780px;">
+            <h2 style="font-size: 3.2rem; font-weight: 900; color: var(--gold); margin: 0;">🎮 كود كيار خاص باللاعبين للدخول والمنافسة!</h2>
+            <p style="font-size: 1.6rem; color: #e2e8f0; margin: 0;">امسحوا الرمز بكاميرا الهاتف أو الجهاز اللوحي للانضمام إلى الغرفة والمشاركة المباشرة</p>
+            <div style="background: #ffffff; padding: 22px; border-radius: 25px; box-shadow: 0 10px 40px rgba(0,0,0,0.5);">
+                <div id="stageQrCanvas"></div>
+            </div>
+            <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap; justify-content: center; width: 100%;">
+                <div style="background: rgba(255,255,255,0.08); border: 2px solid var(--gold); border-radius: 18px; padding: 12px 28px; text-align: center;">
+                    <span style="font-size: 1.1rem; color: #cbd5e1; display: block;">كود الغرفة المباشر:</span>
+                    <span id="stageQrRoomCode" style="font-size: 2.8rem; font-weight: 900; color: var(--gold); letter-spacing: 4px;">----</span>
+                </div>
+                <div style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); border-radius: 18px; padding: 12px 28px; text-align: center;">
+                    <span style="font-size: 1.1rem; color: #cbd5e1; display: block;">رابط شبكة القسم:</span>
+                    <span id="stageQrUrlText" style="font-size: 1.35rem; font-family: monospace; color: #38bdf8; direction: ltr; display: inline-block;">http://...</span>
+                </div>
+            </div>
+            <button onclick="closeStageQrOverlay()" style="background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 10px 28px; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 1.1rem;">إغلاق والعودة للتحدي ↩</button>
+        </div>
+    </div>
+
+    <!-- 2. وضع تعتيم الشاشة للتركيز مع شرح الأستاذ (Focus / Blackout) -->
+    <div id="stageBlackoutOverlay" class="winner-celebration-overlay" style="display: none; background: #060913; z-index: 4000;">
+        <div style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 25px; max-width: 850px; padding: 25px;">
+            <div style="font-size: 7.5rem; animation: pulse 2s infinite;">👨‍🏫</div>
+            <h2 style="font-size: 4.2rem; font-weight: 900; color: #ffd700; text-shadow: 0 0 35px rgba(255,215,0,0.5); margin: 0;">انتبهوا للأستاذ</h2>
+            <p style="font-size: 2.3rem; color: #cbd5e1; line-height: 1.5; margin: 0;">لحظة تركيز وشرح واستماع لتوجيهات الأستاذ في القسم...</p>
+            <div style="width: 150px; height: 4px; background: linear-gradient(90deg, transparent, #ffd700, transparent); margin-top: 10px;"></div>
+        </div>
+    </div>
+
+    <!-- 3. وضع لوحة الصدارة وترتيب الأفواج على المسلاط -->
+    <div id="stageLeaderboardOverlay" class="winner-celebration-overlay" style="display: none; background: rgba(9, 13, 22, 0.97); z-index: 2500;">
+        <div style="background: linear-gradient(145deg, #1e1b4b, #0f172a); border: 4px solid var(--gold); border-radius: 35px; padding: 35px 50px; box-shadow: 0 0 80px rgba(255, 215, 0, 0.4); width: 90%; max-width: 950px; display: flex; flex-direction: column; gap: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(255,215,0,0.3); padding-bottom: 15px;">
+                <h2 style="font-size: 3rem; font-weight: 900; color: var(--gold); margin: 0; display: flex; align-items: center; gap: 15px;">
+                    <span>🏆</span> لوحة صدارة الأفواج والمتسابقين
+                </h2>
+                <button onclick="closeStageLeaderboardOverlay()" style="background: rgba(255,255,255,0.15); border: none; color: #fff; padding: 8px 18px; border-radius: 12px; cursor: pointer; font-size: 1.1rem; font-weight: 800;">إغلاق ✕</button>
+            </div>
+            <div id="stageLeaderboardList" style="display: flex; flex-direction: column; gap: 12px; max-height: 55vh; overflow-y: auto;">
+                <div style="text-align: center; color: #94a3b8; font-size: 1.5rem; padding: 30px;">في انتظار تسجيل نتائج الأفواج...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. وضع تسليط الضوء على المقولة والحكمة الكاملة -->
+    <div id="stageQuoteSpotlightOverlay" class="winner-celebration-overlay" style="display: none; background: rgba(9, 13, 22, 0.97); z-index: 2500;">
+        <div style="background: linear-gradient(145deg, #1e1b4b, #0f172a); border: 4px solid var(--gold); border-radius: 35px; padding: 45px 65px; box-shadow: 0 0 80px rgba(255, 215, 0, 0.4); max-width: 1100px; text-align: center;">
+            <span style="background: rgba(255,215,0,0.2); color: #ffd700; border: 1px solid rgba(255,215,0,0.5); padding: 8px 25px; border-radius: 50px; font-size: 1.4rem; font-weight: 800; display: inline-block; margin-bottom: 25px;">🌟 حكمة المسابقة الذهبية</span>
+            <p id="stageSpotlightQuoteText" style="font-size: 3.5rem; font-weight: 900; color: #ffffff; line-height: 1.5; margin: 0 0 25px 0; text-shadow: 0 4px 20px rgba(0,0,0,0.8);"></p>
+            <div style="font-size: 1.8rem; color: #cbd5e1; border-top: 1px dashed rgba(255,255,255,0.2); padding-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+                <span>المصدر: <strong id="stageSpotlightQuoteAuthor" style="color: #ffd700;">حكمة مدرسية</strong></span>
+                <button onclick="closeStageQuoteSpotlight()" style="background: rgba(255,255,255,0.15); border: 1px solid white; color: white; padding: 8px 22px; border-radius: 12px; cursor: pointer; font-size: 1.1rem; font-weight: bold;">رجوع للشاشة الرئيسية ↩</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. نافذة عرض الواجهات المتعددة للمسلاط (Embedded Multi-Interface Viewport) -->
+    <div id="stageIframeContainer" style="display: none; position: fixed; inset: 0; z-index: 3500; background: #0b0f19; flex-direction: column;">
+        <div style="height: 56px; background: linear-gradient(90deg, #0f172a, #1e1b4b); border-bottom: 2px solid var(--gold); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); z-index: 10;">
+            <div style="display: flex; align-items: center; gap: 14px;">
+                <span id="stageIframeIcon" style="font-size: 1.8rem;">👑</span>
+                <span id="stageIframeTitle" style="font-size: 1.3rem; font-weight: 900; color: var(--gold); letter-spacing: 0.5px;">عجلة اختيار قادة الفرق</span>
+                <span style="background: rgba(255, 215, 0, 0.15); border: 1px solid var(--gold); color: #ffd700; padding: 3px 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 800;">بث مباشر للمسلاط عبر ريموت الأستاذ</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <button onclick="returnToGameStage()" style="background: linear-gradient(135deg, #ef4444, #b91c1c); border: 1px solid #f87171; color: white; padding: 7px 20px; border-radius: 10px; font-weight: 900; font-size: 1rem; cursor: pointer; display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 12px rgba(239,68,68,0.4); font-family: inherit;">
+                    <span>↩</span>
+                    <span>العودة لشاشة التحدي الرئيسية</span>
+                </button>
+            </div>
+        </div>
+        <iframe id="stageActiveIframe" src="about:blank" style="flex: 1; width: 100%; border: none; background: #0b0f19;"></iframe>
+    </div>
+
+
+    <script>
+        // إعدادات الغرفة من الرابط مع التخزين المحلي
+        const urlParams = new URLSearchParams(window.location.search);
+        let roomCode = (urlParams.get('room') || '{{ request.args.get("room", "") }}').toUpperCase();
+
+        document.getElementById('roomCodeDisplay').textContent = roomCode || 'عام';
+
+        // الصوت والملء الكامل
+        const muteBtn = document.getElementById('muteBtn');
+        function updateMuteBtn() {
+            muteBtn.textContent = window.gameSound.isMuted() ? '🔇' : '🔔';
+        }
+        muteBtn.addEventListener('click', () => {
+            window.gameSound.setMuted(!window.gameSound.isMuted());
+            updateMuteBtn();
+        });
+        updateMuteBtn();
+
+        document.getElementById('fsBtn').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        // مزامنة بيانات الغرفة من السيرفر
+        async function syncRoomData(targetCode) {
+            if (!targetCode || targetCode === 'عام' || targetCode === 'GLOBAL') return;
+            try {
+                const res = await fetch(`/api/rooms/${targetCode}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    roomCode = targetCode;
+                    document.getElementById('roomCodeDisplay').textContent = roomCode;
+                    localStorage.setItem('goldenOneLastRoom', roomCode);
+                    if (data.quote) {
+                        document.getElementById('quoteText').textContent = data.quote;
+                    }
+                    if (data.scrambled_letters) {
+                        renderStageLetters(data.scrambled_letters, data.letter_images || [], data.letter_order || {});
+                    }
+                    if (data.target_word) {
+                        document.getElementById('revealedWordText').textContent = data.target_word;
+                    }
+                }
+            } catch (err) {
+                console.warn('تعذر تحميل بيانات الغرفة:', err);
+            }
+        }
+
+        // استكشاف الغرفة النشطة تلقائياً إذا فُتحت الصفحة بدون بارامتر
+        async function autoDiscoverActiveRoom() {
+            if (roomCode && roomCode !== 'عام') return;
+            const lastSaved = localStorage.getItem('goldenOneLastRoom');
+            if (lastSaved) {
+                await syncRoomData(lastSaved);
+                if (roomCode && roomCode !== 'عام') {
+                    socket.emit('join_game_room', { room_code: roomCode, role: 'display' });
+                    return;
+                }
+            }
+            try {
+                const res = await fetch('/api/rooms');
+                if (res.ok) {
+                    const rooms = await res.json();
+                    if (rooms && rooms.length > 0) {
+                        await syncRoomData(rooms[0].room_code);
+                        if (roomCode && roomCode !== 'عام') {
+                            socket.emit('join_game_room', { room_code: roomCode, role: 'display' });
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn('autoDiscoverActiveRoom error:', e);
+            }
+        }
+
+        // تشغيل مؤقت محلي مع إمكانية المزامنة اللحظية
+        let timerSeconds = 180;
+        let timerInterval = null;
+        let isTimerRunning = false;
+        const liveLeaderboard = {};
+
+        function updateLiveTicker() {
+            const tickerElem = document.getElementById('tickerContent');
+            if (!tickerElem) return;
+            const entries = Object.entries(liveLeaderboard);
+            if (entries.length === 0) return;
+
+            // الترتيب التنازلي حسب النقاط
+            entries.sort((a, b) => b[1] - a[1]);
+
+            tickerElem.innerHTML = entries.map(([name, score], idx) => {
+                const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : '🎖️'));
+                return `<div class="ticker-team-pill"><span>${medal} ${name}:</span><span class="ticker-team-score">${score} نقطة</span></div>`;
+            }).join('');
+        }
+
+        function updateTimerDisplay(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            const timerElem = document.getElementById('stageTimer');
+            timerElem.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+            const box = document.getElementById('timerBox');
+            if (sec <= 15 && sec > 0) {
+                box.classList.add('timer-warning');
+                // نبضات التوتر التلفزيوني في آخر 15 ثانية
+                if (window.gameSound && window.gameSound.playHeartbeat) {
+                    window.gameSound.playHeartbeat();
+                }
+            } else if (sec <= 30 && sec > 0) {
+                box.classList.add('timer-warning');
+                if (sec % 2 === 0 && window.gameSound) window.gameSound.playTimerWarning();
+            } else {
+                box.classList.remove('timer-warning');
+            }
+        }
+
+        function startTimer(duration) {
+            clearInterval(timerInterval);
+            timerSeconds = duration || 180;
+            isTimerRunning = true;
+            updateTimerDisplay(timerSeconds);
+
+            timerInterval = setInterval(() => {
+                if (timerSeconds > 0) {
+                    timerSeconds--;
+                    updateTimerDisplay(timerSeconds);
+                } else {
+                    clearInterval(timerInterval);
+                    isTimerRunning = false;
+                    document.getElementById('stageTimer').textContent = "انتهى الوقت!";
+                    if (window.gameSound && window.gameSound.playBuzzer) {
+                        window.gameSound.playBuzzer();
+                    } else if (window.gameSound) {
+                        window.gameSound.playTimerWarning();
+                    }
+                }
+            }, 1000);
+        }
+
+        startTimer(180);
+
+        // الاتصال اللحظي بـ SocketIO
+        const socket = io();
+        const connDot = document.getElementById('connDot');
+        const connText = document.getElementById('connText');
+
+        socket.on('connect', () => {
+            connDot.style.background = '#22c55e';
+            connText.textContent = 'متصل بالبث المباشر';
+
+            // دائماً ننضم لقناة المسلاط العامة لضمان استقبال كل أوامر ريموت الأستاذ فوراً
+            socket.emit('join_game_room', {
+                room_code: roomCode || 'GLOBAL',
+                role: 'display'
+            });
+
+            // استكشاف الغرفة وتفاصيلها تلقائياً
+            autoDiscoverActiveRoom();
+        });
+
+        socket.on('disconnect', () => {
+            connDot.style.background = '#ef4444';
+            connText.textContent = 'جاري إعادة الاتصال...';
+        });
+
+        // 1. استقبال حدث بدء جولة جديدة
+        socket.on('round_started', (data) => {
+            console.log("🎮 استلام جولة جديدة:", data);
+            window.gameSound.playRoundStart();
+
+            if (data.quote) {
+                document.getElementById('quoteText').textContent = data.quote;
+            }
+
+            if (data.scrambled_letters) {
+                renderStageLetters(data.scrambled_letters, data.letter_images || [], data.letter_order || {});
+            }
+
+            if (data.duration) {
+                startTimer(data.duration);
+            }
+        });
+
+        // 2. التحكم بالموقت من المقدم
+        socket.on('timer_updated', (data) => {
+            if (data.action === 'pause') {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+            } else if (data.action === 'resume') {
+                if (!isTimerRunning) startTimer(timerSeconds);
+            } else if (data.action === 'reset') {
+                startTimer(data.seconds_left || 180);
+            }
+        });
+
+        // 3. كشف الكلمة المستهدفة بطريقة درامية
+        socket.on('target_word_revealed', (data) => {
+            document.getElementById('revealedWordText').textContent = data.target_word || '';
+            document.getElementById('revealedPriceText').textContent = `السعر الإجمالي: ${data.calculated_price || 0} نقطة`;
+            document.getElementById('revealBanner').style.display = 'flex';
+
+            if (window.gameSound && window.gameSound.playDramaticReveal) {
+                window.gameSound.playDramaticReveal();
+            } else if (window.gameSound) {
+                window.gameSound.playCorrect();
+            }
+            confetti({ particleCount: 140, spread: 85, origin: { y: 0.5 } });
+        });
+
+        // 3.ب تحديث تقييم إجابة فوج وتحديث شريط الترتيب التلفزيوني الحي
+        socket.on('answer_evaluated', (data) => {
+            if (data && data.player_name) {
+                liveLeaderboard[data.player_name] = (liveLeaderboard[data.player_name] || 0) + (data.final_score || 0);
+                updateLiveTicker();
+                if (data.final_score > 0 && window.gameSound) {
+                    window.gameSound.playCorrect();
+                }
+            }
+        });
+
+        // 4. إعلان الفائزين الكبرى
+        socket.on('winners_announced', (data) => {
+            const winners = data.winners || [];
+            if (winners.length > 0) {
+                const topWinner = winners[0];
+                document.getElementById('winnerNameText').textContent = topWinner.player_name || 'الفائز الأول';
+                document.getElementById('winnerScoreText').textContent = `النتيجة النهائية: ${topWinner.final_score || 0} نقطة`;
+                document.getElementById('winnerOverlay').style.display = 'flex';
+
+                window.gameSound.playWinnerFanfare();
+
+                // عاصفة كونفيتي احتفالية
+                const end = Date.now() + 3500;
+                const frame = () => {
+                    confetti({ particleCount: 15, spread: 90, origin: { x: Math.random(), y: 0.6 } });
+                    if (Date.now() < end) requestAnimationFrame(frame);
+                };
+                frame();
+            }
+        });
+
+        function closeRevealBanner() {
+            document.getElementById('revealBanner').style.display = 'none';
+        }
+
+        function closeWinnerOverlay() {
+            document.getElementById('winnerOverlay').style.display = 'none';
+        }
+
+        // =====================================================================
+        // 5. استقبال أوامر التحكم المباشرة من ريموت الأستاذ في شاشة المسلاط
+        // =====================================================================
+        socket.on('display_control_command', (data) => {
+            console.log("📺 أمر تحكم مباشر من ريموت الأستاذ للمسلاط:", data);
+            const cmd = data.command;
+            const payload = data.payload || {};
+
+            // إذا أرسل الريموت كود غرفة ونحن في الوضع العام، نعتمد كود الغرفة فوراً
+            if (data.room_code && (!roomCode || roomCode === 'عام' || roomCode !== data.room_code)) {
+                syncRoomData(data.room_code);
+            }
+
+            switch (cmd) {
+                case 'set_mode':
+                    setStageDisplayMode(payload.mode);
+                    break;
+                case 'redirect':
+                    if (payload.url) {
+                        window.location.href = payload.url;
+                    }
+                    break;
+                case 'toggle_letters':
+                    toggleStageLettersVisibility(payload.visible);
+                    break;
+                case 'reveal_word':
+                    triggerStageWordReveal();
+                    break;
+                case 'hide_reveal':
+                    closeRevealBanner();
+                    break;
+                case 'announce_winners':
+                    triggerStageWinnerCelebration();
+                    break;
+                case 'dismiss_overlays':
+                    returnToGameStage();
+                    break;
+                case 'confetti':
+                    fireStageConfettiCannon();
+                    break;
+                case 'set_timer_duration':
+                    if (payload.duration) {
+                        startTimer(parseInt(payload.duration, 10));
+                    }
+                    break;
+                case 'trigger_sound':
+                    if (payload.sound && window.gameSound) {
+                        playStageSoundEffect(payload.sound);
+                    }
+                    break;
+                case 'marquee_alert':
+                    showStageMarqueeAlert(payload.text || 'تنبيه من الأستاذ');
+                    break;
+                case 'spin_wheel':
+                case 'stop_wheel':
+                case 'toggle_wheel':
+                case 'gallery_refresh':
+                case 'gallery_reveal_word':
+                case 'gallery_determine_winner':
+                case 'gallery_clear_evaluations':
+                case 'gallery_select_player':
+                case 'gallery_reveal_step':
+                case 'gallery_reveal_letter':
+                case 'gallery_reveal_all_letters':
+                case 'gallery_accept_word':
+                case 'gallery_reject_word':
+                case 'gallery_calculate_result':
+                case 'gallery_save_and_return':
+                case 'gallery_save_score':
+                case 'gallery_close_modal':
+                case 'gallery_request_sync':
+                    const iframe = document.getElementById('stageActiveIframe');
+                    if (iframe && iframe.contentWindow) {
+                        iframe.contentWindow.postMessage({ type: 'stage_command', command: cmd, payload: payload }, '*');
+                    }
+                    break;
+                case 'random_quote':
+                case 'next_quote':
+                    pickRandomQuoteOnStage();
+                    break;
+                case 'toggle_fullscreen':
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen().catch(()=>{});
+                    } else {
+                        document.exitFullscreen().catch(()=>{});
+                    }
+                    break;
+                case 'toggle_mute':
+                    window.gameSound.setMuted(!window.gameSound.isMuted());
+                    updateMuteBtn();
+                    break;
+                case 'toggle_music':
+                    if (window.gameSound) {
+                        const isPlaying = window.gameSound.toggleAmbientMusic();
+                        showStageMarqueeAlert(isPlaying ? '🎵 تم تشغيل الموسيقى الهادئة للتفكير...' : '⏸️ تم إيقاف الموسيقى');
+                    }
+                    break;
+                case 'start_music':
+                    if (window.gameSound) window.gameSound.startAmbientMusic();
+                    break;
+                case 'stop_music':
+                    if (window.gameSound) window.gameSound.stopAmbientMusic();
+                    break;
+            }
+        });
+
+        // دوال التحكم بأوضاع العرض على المسلاط
+        let stageQrCodeInstance = null;
+        let isStageLettersHidden = false;
+
+        function openStageInterfaceView(url, title, icon) {
+            dismissAllStageOverlays(true);
+            const container = document.getElementById('stageIframeContainer');
+            const iframe = document.getElementById('stageActiveIframe');
+            const titleEl = document.getElementById('stageIframeTitle');
+            const iconEl = document.getElementById('stageIframeIcon');
+
+            if (titleEl) titleEl.textContent = title || 'واجهة المسابقة';
+            if (iconEl) iconEl.textContent = icon || '📺';
+
+            if (iframe && iframe.src !== url) {
+                iframe.src = url;
+            }
+            if (container) container.style.display = 'flex';
+        }
+
+        function returnToGameStage() {
+            const container = document.getElementById('stageIframeContainer');
+            if (container) container.style.display = 'none';
+            const iframe = document.getElementById('stageActiveIframe');
+            if (iframe) iframe.src = 'about:blank';
+            dismissAllStageOverlays(false);
+            if (window.gameSound) window.gameSound.playRoundStart();
+        }
+
+        function setStageDisplayMode(mode) {
+            dismissAllStageOverlays(false);
+
+            if (mode === 'game') {
+                returnToGameStage();
+            } else if (mode === 'leaders') {
+                const targetUrl = '/team-leaders' + (roomCode && roomCode !== 'عام' ? '?room=' + encodeURIComponent(roomCode) : '');
+                openStageInterfaceView(targetUrl, 'عجلة اختيار رؤساء وقادة الأفواج', '👑');
+                if (window.gameSound) window.gameSound.playRoundStart();
+            } else if (mode === 'gallery') {
+                const targetUrl = '/players-gallery' + (roomCode && roomCode !== 'عام' ? '?room=' + encodeURIComponent(roomCode) : '');
+                openStageInterfaceView(targetUrl, 'صالة عرض المتسابقين وإجابات الأفواج المباشرة', '👥');
+                if (window.gameSound) window.gameSound.playRoundStart();
+            } else if (mode === 'home') {
+                const targetUrl = '/' + (roomCode && roomCode !== 'عام' ? '?room=' + encodeURIComponent(roomCode) : '');
+                openStageInterfaceView(targetUrl, 'شاشة البداية واللوحة الشاملة للمسابقة', '🏠');
+                if (window.gameSound) window.gameSound.playRoundStart();
+            } else if (mode === 'qr') {
+                document.getElementById('stageQrOverlay').style.display = 'flex';
+                renderStageQrCode();
+                if (window.gameSound) window.gameSound.playRoundStart();
+            } else if (mode === 'blackout') {
+                document.getElementById('stageBlackoutOverlay').style.display = 'flex';
+                if (window.gameSound) window.gameSound.playTimerTick();
+            } else if (mode === 'leaderboard') {
+                document.getElementById('stageLeaderboardOverlay').style.display = 'flex';
+                renderStageLeaderboard();
+                if (window.gameSound) window.gameSound.playCorrect();
+            } else if (mode === 'quote') {
+                const quoteText = document.getElementById('quoteText').textContent;
+                document.getElementById('stageSpotlightQuoteText').textContent = quoteText;
+                document.getElementById('stageQuoteSpotlightOverlay').style.display = 'flex';
+                if (window.gameSound) window.gameSound.playDramaticReveal();
+            }
+        }
+
+        function dismissAllStageOverlays(keepIframe = false) {
+            closeRevealBanner();
+            closeWinnerOverlay();
+            closeStageQrOverlay();
+            closeStageBlackoutOverlay();
+            closeStageLeaderboardOverlay();
+            closeStageQuoteSpotlight();
+            const picker = document.getElementById('quotePickerModal');
+            if (picker) picker.style.display = 'none';
+
+            if (!keepIframe) {
+                const container = document.getElementById('stageIframeContainer');
+                if (container) container.style.display = 'none';
+                const iframe = document.getElementById('stageActiveIframe');
+                if (iframe) iframe.src = 'about:blank';
+            }
+        }
+
+        function closeStageQrOverlay() {
+            document.getElementById('stageQrOverlay').style.display = 'none';
+        }
+
+        function closeStageBlackoutOverlay() {
+            document.getElementById('stageBlackoutOverlay').style.display = 'none';
+        }
+
+        function closeStageLeaderboardOverlay() {
+            document.getElementById('stageLeaderboardOverlay').style.display = 'none';
+        }
+
+        function closeStageQuoteSpotlight() {
+            document.getElementById('stageQuoteSpotlightOverlay').style.display = 'none';
+        }
+
+        function toggleStageLettersVisibility(forceVisible) {
+            if (typeof forceVisible === 'boolean') {
+                isStageLettersHidden = !forceVisible;
+            } else {
+                isStageLettersHidden = !isStageLettersHidden;
+            }
+
+            const lettersBox = document.getElementById('lettersContainer');
+            const placeholder = document.getElementById('lettersHiddenPlaceholder');
+
+            if (isStageLettersHidden) {
+                lettersBox.style.display = 'none';
+                placeholder.style.display = 'flex';
+                if (window.gameSound) window.gameSound.playTimerTick();
+            } else {
+                lettersBox.style.display = 'flex';
+                placeholder.style.display = 'none';
+                if (window.gameSound) window.gameSound.playDramaticReveal();
+                confetti({ particleCount: 50, spread: 60, origin: { y: 0.7 } });
+            }
+        }
+
+        async function triggerStageWordReveal() {
+            let targetWord = document.getElementById('revealedWordText').textContent.trim();
+            if (!targetWord || targetWord === '---') {
+                try {
+                    const res = await fetch(`/api/rooms/${roomCode}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const room = data.room || data;
+                        document.getElementById('revealedWordText').textContent = room.target_word || 'الكلمة الذهبية';
+                        document.getElementById('revealedPriceText').textContent = `السعر الإجمالي: ${room.calculated_price || 0} نقطة`;
+                    }
+                } catch (e) {
+                    console.error(e);
+                }
+            }
+            document.getElementById('revealBanner').style.display = 'flex';
+            if (window.gameSound) window.gameSound.playDramaticReveal();
+            confetti({ particleCount: 140, spread: 85, origin: { y: 0.5 } });
+        }
+
+        function triggerStageWinnerCelebration() {
+            const entries = Object.entries(liveLeaderboard);
+            let topName = 'فريق الأبطال';
+            let topScore = 100;
+            if (entries.length > 0) {
+                entries.sort((a, b) => b[1] - a[1]);
+                topName = entries[0][0];
+                topScore = entries[0][1];
+            }
+            document.getElementById('winnerNameText').textContent = topName;
+            document.getElementById('winnerScoreText').textContent = `النتيجة النهائية: ${topScore} نقطة`;
+            document.getElementById('winnerOverlay').style.display = 'flex';
+            if (window.gameSound) window.gameSound.playWinnerFanfare();
+            fireStageConfettiCannon();
+        }
+
+        function fireStageConfettiCannon() {
+            confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+            if (window.gameSound) window.gameSound.playCorrect();
+        }
+
+        function playStageSoundEffect(soundName) {
+            if (!window.gameSound) return;
+            switch (soundName) {
+                case 'roundStart':
+                    window.gameSound.playRoundStart();
+                    break;
+                case 'correct':
+                    window.gameSound.playCorrect();
+                    break;
+                case 'incorrect':
+                case 'buzzer':
+                    if (window.gameSound.playBuzzer) window.gameSound.playBuzzer();
+                    else window.gameSound.playIncorrect();
+                    break;
+                case 'heartbeat':
+                    if (window.gameSound.playHeartbeat) window.gameSound.playHeartbeat();
+                    else window.gameSound.playTimerTick();
+                    break;
+                case 'fanfare':
+                    window.gameSound.playWinnerFanfare();
+                    break;
+                case 'reveal':
+                    if (window.gameSound.playDramaticReveal) window.gameSound.playDramaticReveal();
+                    else window.gameSound.playCorrect();
+                    break;
+                default:
+                    window.gameSound.playClick();
+                    break;
+            }
+        }
+
+        let alertTickerTimeout = null;
+        function showStageMarqueeAlert(text) {
+            const ticker = document.getElementById('stageAlertTicker');
+            const alertText = document.getElementById('stageAlertText');
+            alertText.textContent = text;
+            ticker.style.display = 'flex';
+
+            if (window.gameSound) window.gameSound.playTimerWarning();
+
+            clearTimeout(alertTickerTimeout);
+            alertTickerTimeout = setTimeout(() => {
+                ticker.style.display = 'none';
+            }, 6000);
+        }
+
+        async function renderStageQrCode() {
+            const container = document.getElementById('stageQrCanvas');
+            container.innerHTML = '';
+
+            let playerUrl = `${window.location.origin}/player?room=${encodeURIComponent(roomCode)}`;
+            try {
+                const res = await fetch('/api/my-ip');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.ip) {
+                        const port = data.port || 5000;
+                        const portPart = (port == 80 || port == 443) ? '' : `:${port}`;
+                        playerUrl = `http://${data.ip}${portPart}/player?room=${encodeURIComponent(roomCode)}`;
+                    }
+                }
+            } catch (e) {
+                console.warn(e);
+            }
+
+            document.getElementById('stageQrRoomCode').textContent = roomCode || '----';
+            document.getElementById('stageQrUrlText').textContent = playerUrl;
+
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    stageQrCodeInstance = new QRCode(container, {
+                        text: playerUrl,
+                        width: 300,
+                        height: 300,
+                        colorDark: "#0f172a",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } else {
+                    container.innerHTML = `<p style="color: black; font-size: 1.5rem; word-break: break-all;">${playerUrl}</p>`;
+                }
+            } catch (err) {
+                console.error(err);
+                container.innerHTML = `<p style="color: black; font-size: 1.5rem;">${playerUrl}</p>`;
+            }
+        }
+
+        function renderStageLeaderboard() {
+            const listContainer = document.getElementById('stageLeaderboardList');
+            const entries = Object.entries(liveLeaderboard);
+            if (entries.length === 0) {
+                listContainer.innerHTML = '<div style="text-align: center; color: #94a3b8; font-size: 1.5rem; padding: 30px;">في انتظار تسجيل نتائج الأفواج...</div>';
+                return;
+            }
+
+            entries.sort((a, b) => b[1] - a[1]);
+            listContainer.innerHTML = entries.map(([name, score], idx) => {
+                const medal = idx === 0 ? '🥇 المركز الأول' : (idx === 1 ? '🥈 المركز الثاني' : (idx === 2 ? '🥉 المركز الثالث' : `🎖️ المركز ${idx + 1}`));
+                const isTop = idx === 0;
+                return `
+                    <div style="background: ${isTop ? 'rgba(255, 215, 0, 0.2)' : 'rgba(255, 255, 255, 0.08)'}; border: 2px solid ${isTop ? 'var(--gold)' : 'rgba(255, 255, 255, 0.15)'}; border-radius: 20px; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 15px;">
+                            <span style="font-size: 2rem;">${idx === 0 ? '👑' : (idx === 1 ? '🥈' : '🎖️')}</span>
+                            <div>
+                                <div style="font-size: 2rem; font-weight: 900; color: #fff;">${name}</div>
+                                <div style="font-size: 1.1rem; color: ${isTop ? '#ffd700' : '#cbd5e1'}; font-weight: 700;">${medal}</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 2.5rem; font-weight: 900; color: #4ade80;">
+                            ${score} <span style="font-size: 1.3rem; color: #cbd5e1;">نقطة</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+
+        function renderStageLetters(lettersStr, imagesList, letterOrderMap) {
+            const container = document.getElementById('lettersContainer');
+            container.innerHTML = '';
+            if (!lettersStr) return;
+
+            const letters = typeof lettersStr === 'string' ? lettersStr.split('') : lettersStr;
+            letters.forEach((char, idx) => {
+                const card = document.createElement('div');
+                card.className = 'stage-letter-card';
+
+                const img = document.createElement('img');
+                img.src = (imagesList && imagesList[idx]) ? imagesList[idx] : `/static/letters/lettre_ar_${char}.png`;
+                img.alt = char;
+                img.onerror = () => { 
+                    img.style.display = 'none';
+                    // إظهار الحرف كنص واضح وكبير في حال عدم وجود الصورة
+                    if (!card.querySelector('.stage-letter-fallback')) {
+                        const fallback = document.createElement('span');
+                        fallback.className = 'stage-letter-fallback';
+                        fallback.textContent = char;
+                        fallback.style.fontSize = '3.8rem';
+                        fallback.style.fontWeight = '900';
+                        fallback.style.color = '#1e1b4b';
+                        card.appendChild(fallback);
+                    }
+                };
+                card.appendChild(img);
+
+                const order = (letterOrderMap && letterOrderMap[char]) ? letterOrderMap[char] : (idx + 1);
+                if (order) {
+                    const orderBadge = document.createElement('div');
+                    orderBadge.className = 'stage-letter-order';
+                    orderBadge.textContent = order;
+                    card.appendChild(orderBadge);
+                }
+
+                container.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // تهيئة محتوى شاشة العرض والمسرح
+        // ==========================================
+        async function initDisplayContent() {
+            const quoteId = urlParams.get('quote_id');
+            const quoteParam = urlParams.get('quote');
+            const targetParam = urlParams.get('target');
+            const scrambledParam = urlParams.get('scrambled');
+
+            // 1. إذا كان نص المقولة مرر مباشرة في الرابط
+            if (quoteParam) {
+                document.getElementById('quoteText').textContent = decodeURIComponent(quoteParam);
+            }
+
+            // 2. إذا كانت الحروف ممررة
+            if (scrambledParam) {
+                renderStageLetters(decodeURIComponent(scrambledParam), [], {});
+            } else if (targetParam) {
+                const decodedTarget = decodeURIComponent(targetParam);
+                const scrambled = decodedTarget.split('').sort(() => 0.5 - Math.random()).join('');
+                renderStageLetters(scrambled, [], {});
+            }
+
+            // 3. إذا كان معرف المقولة ممرر ولم يعرض نص
+            if (quoteId) {
+                try {
+                    const res = await fetch(`/api/quotes/${quoteId}`);
+                    if (res.ok) {
+                        const qData = await res.json();
+                        if (qData.text) {
+                            document.getElementById('quoteText').textContent = qData.text;
+                        }
+                    }
+                } catch (e) {
+                    console.error("Error fetching quote details:", e);
+                }
+            } else if (roomCode && roomCode !== 'عام') {
+                // جلب بيانات الغرفة من قاعدة البيانات
+                try {
+                    const res = await fetch(`/api/rooms/${roomCode}`);
+                    if (res.ok) {
+                        const rData = await res.json();
+                        const room = rData.room || rData;
+                        const currText = document.getElementById('quoteText').textContent;
+                        if (room.quote && (!currText || currText.includes('في انتظار'))) {
+                            document.getElementById('quoteText').textContent = room.quote;
+                        }
+                        if (room.scrambled_letters && !scrambledParam && !targetParam) {
+                            renderStageLetters(room.scrambled_letters, [], room.letter_order || {});
+                        }
+                    }
+                } catch (e) {
+                    console.error("Error fetching room details:", e);
+                }
+            }
+        }
+        initDisplayContent();
+
+        // ==========================================
+        // بنك المقولات والتبديل المباشر على المسرح
+        // ==========================================
+        let stageQuotesList = [];
+
+        async function toggleQuotePickerModal() {
+            const modal = document.getElementById('quotePickerModal');
+            if (modal.style.display === 'flex') {
+                modal.style.display = 'none';
+            } else {
+                modal.style.display = 'flex';
+                if (stageQuotesList.length === 0) {
+                    await loadStageQuotes();
+                }
+            }
+        }
+
+        async function loadStageQuotes() {
+            const container = document.getElementById('quoteModalList');
+            container.innerHTML = '<div style="text-align: center; color: #94a3b8; padding: 40px;"><div style="font-size: 2.2rem; margin-bottom: 10px;">⏳</div>جاري جلب المقولات من بنك المسابقة...</div>';
+            try {
+                const res = await fetch('/api/quotes');
+                if (res.ok) {
+                    stageQuotesList = await res.json();
+                    renderModalQuotes(stageQuotesList);
+                } else {
+                    container.innerHTML = '<div style="text-align:center; color:#ef4444; padding:20px;">تعذر جلب المقولات من قاعدة البيانات</div>';
+                }
+            } catch (err) {
+                container.innerHTML = `<div style="text-align:center; color:#ef4444; padding:20px;">خطأ: ${err.message}</div>`;
+            }
+        }
+
+        function renderModalQuotes(quotes) {
+            const container = document.getElementById('quoteModalList');
+            container.innerHTML = '';
+            if (!quotes || quotes.length === 0) {
+                container.innerHTML = '<div style="text-align:center; color:#94a3b8; padding:30px;">لا توجد مقولات مطابقة</div>';
+                return;
+            }
+
+            quotes.forEach(q => {
+                const item = document.createElement('div');
+                item.style.cssText = 'background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); padding: 16px 20px; border-radius: 16px; cursor: pointer; transition: all 0.2s; text-align: right; display: flex; flex-direction: column; gap: 8px;';
+                item.onmouseenter = () => { item.style.background = 'rgba(255, 215, 0, 0.15)'; item.style.borderColor = 'rgba(255, 215, 0, 0.5)'; };
+                item.onmouseleave = () => { item.style.background = 'rgba(255,255,255,0.06)'; item.style.borderColor = 'rgba(255,255,255,0.12)'; };
+                
+                const langFlag = q.language === 'ar' ? '🇩🇿' : (q.language === 'fr' ? '🇫🇷' : '🇬🇧');
+                const qText = String(q.text || q.quote || '');
+                item.innerHTML = `
+                    <div style="font-size: 1.35rem; font-weight: 700; color: #ffffff; line-height: 1.4;">${qText}</div>
+                    <div style="display: flex; gap: 10px; font-size: 0.95rem; color: #cbd5e1; align-items: center; flex-wrap: wrap;">
+                        <span style="background: rgba(255,215,0,0.2); color: #ffd700; padding: 3px 10px; border-radius: 8px; font-weight: 700;">${langFlag} ${q.category || 'عام'}</span>
+                        <span>✍️ ${q.author || 'حكمة مدرسية'}</span>
+                        <span style="margin-right: auto; color: #4ade80; font-weight: 800;">اضغط لاعتمادها على المسرح 🎯</span>
+                    </div>
+                `;
+                item.onclick = () => selectQuoteOnStage(q);
+                container.appendChild(item);
+            });
+        }
+
+        function filterModalQuotes() {
+            const query = (document.getElementById('quoteModalSearch').value || '').trim().toLowerCase();
+            const lang = document.getElementById('quoteModalLangFilter').value;
+
+            const filtered = stageQuotesList.filter(q => {
+                const qText = String(q.text || q.quote || '').toLowerCase();
+                const matchesLang = (lang === 'all' || q.language === lang);
+                const matchesText = !query || qText.includes(query) || (q.category && q.category.toLowerCase().includes(query));
+                return matchesLang && matchesText;
+            });
+            renderModalQuotes(filtered);
+        }
+
+        function selectQuoteOnStage(quote) {
+            document.getElementById('quoteText').textContent = quote.text || quote.quote || '';
+            const modal = document.getElementById('quotePickerModal');
+            if (modal) modal.style.display = 'none';
+
+            if (quote.target_word) {
+                document.getElementById('revealedWordText').textContent = quote.target_word;
+            }
+
+            if (window.gameSound && window.gameSound.playRoundStart) {
+                window.gameSound.playRoundStart();
+            }
+
+            const newUrl = new URL(window.location.href);
+            newUrl.searchParams.set('quote_id', quote.id);
+            window.history.replaceState({}, '', newUrl.toString());
+        }
+
+        async function pickRandomQuoteOnStage() {
+            if (!stageQuotesList || stageQuotesList.length === 0) {
+                await loadStageQuotes();
+            }
+            const langFilter = document.getElementById('quoteModalLangFilter');
+            const lang = langFilter ? langFilter.value : 'all';
+            let candidates = stageQuotesList;
+            if (lang !== 'all') {
+                candidates = stageQuotesList.filter(q => q.language === lang);
+            }
+            if (candidates.length === 0 && stageQuotesList.length > 0) candidates = stageQuotesList;
+            if (candidates.length === 0) return;
+            const picked = candidates[Math.floor(Math.random() * candidates.length)];
+            selectQuoteOnStage(picked);
+        }
+
+        // تفعيل الوضع الأولي إذا تم تمريره في رابط الصفحة
+        const initialMode = urlParams.get('mode');
+        if (initialMode) {
+            setTimeout(() => setStageDisplayMode(initialMode), 400);
+        }
+    </script>
+</body>
+</html>

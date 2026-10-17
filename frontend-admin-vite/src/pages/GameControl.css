@@ -1,0 +1,560 @@
+/* GameControl.css */
+
+/* الأساسيات */
+:root {
+  --primary: #4f46e5;
+  --primary-light: #6366f1;
+  --primary-dark: #4338ca;
+  --secondary: #10b981;
+  --secondary-light: #34d399;
+  --secondary-dark: #059669;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --transition: all 0.2s ease-in-out;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Arial', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  line-height: 1.6;
+  color: var(--gray-800);
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  min-height: 100vh;
+}
+
+/* هيكل الصفحة */
+.game-control-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem;
+  font-family: 'Arial', sans-serif;
+}
+
+.main-title {
+  text-align: center;
+  color: var(--primary-dark);
+  margin-bottom: 2rem;
+  font-size: 2.5rem;
+  font-weight: 700;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-family: 'Arial', sans-serif;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  font-family: 'Arial', sans-serif;
+}
+
+/* أنماط الأزرار الأفقية */
+.horizontal-buttons {
+  display: flex;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 0.5rem;
+  overflow-x: auto;
+  white-space: nowrap;
+  font-family: 'Arial', sans-serif;
+}
+
+.horizontal-buttons .action-btn {
+  flex: 1;
+  min-width: 180px;
+  white-space: nowrap;
+  border-radius: 12px;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  transition: var(--transition);
+  font-family: 'Arial', sans-serif;
+}
+
+.random-btn {
+  background: linear-gradient(135deg, #f59e0b, #f97316);
+  border: none;
+}
+
+.random-btn:hover {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.pick-btn {
+  background: linear-gradient(135deg, #10b981, #059669);
+  border: none;
+}
+
+.pick-btn:hover {
+  background: linear-gradient(135deg, #059669, #047857);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.add-btn {
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  border: none;
+}
+
+.add-btn:hover {
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* أنماط شريط التمرير العمودي */
+.multiplayer-scroll-section {
+  max-height: 500px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  margin-top: 1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(10px);
+  font-family: 'Arial', sans-serif;
+}
+
+/* تخصيص شريط التمرير */
+.multiplayer-scroll-section::-webkit-scrollbar {
+  width: 8px;
+}
+
+.multiplayer-scroll-section::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.multiplayer-scroll-section::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  border-radius: 10px;
+}
+
+.multiplayer-scroll-section::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+}
+
+/* Multiplayer Controls Styles */
+.multiplayer-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 2.5rem;
+  border-radius: 20px;
+  box-shadow: var(--shadow-xl);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-family: 'Arial', sans-serif;
+}
+
+.control-section {
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--gray-200);
+  transition: var(--transition);
+  font-family: 'Arial', sans-serif;
+}
+
+.control-section:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.section-title {
+  color: var(--gray-800);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 3px solid var(--primary-light);
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-family: 'Arial', sans-serif;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem 1.5rem;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  width: 100%;
+  margin-top: 1rem;
+  font-size: 1rem;
+  box-shadow: var(--shadow-md);
+  font-family: 'Arial', sans-serif;
+}
+
+.action-btn:hover {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.action-btn:disabled {
+  background: var(--gray-400);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.action-btn.loading {
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  opacity: 0.8;
+}
+
+.evaluate-btn {
+  background: linear-gradient(135deg, #2ecc71, #27ae60);
+}
+
+.evaluate-btn:hover {
+  background: linear-gradient(135deg, #27ae60, #219653);
+}
+
+.evaluate-player-btn {
+  background: linear-gradient(135deg, #9b59b6, #8e44ad);
+}
+
+.evaluate-player-btn:hover {
+  background: linear-gradient(135deg, #8e44ad, #7d3c98);
+}
+
+.btn-icon {
+  margin-right: 0.75rem;
+  font-size: 1.2em;
+}
+
+.spinner {
+  display: inline-block;
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 1s ease-in-out infinite;
+  margin-right: 0.75rem;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Room Info Styles */
+.room-info {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #f1f8fe, #e3f2fd);
+  border-radius: 12px;
+  border-left: 6px solid var(--primary);
+  box-shadow: var(--shadow-sm);
+  font-family: 'Arial', sans-serif;
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(52, 152, 219, 0.1);
+  font-family: 'Arial', sans-serif;
+}
+
+.info-label {
+  font-weight: 600;
+  color: var(--gray-700);
+  font-family: 'Arial', sans-serif;
+}
+
+.info-value {
+  color: var(--gray-900);
+  font-weight: 700;
+  font-family: 'Arial', sans-serif;
+}
+
+.share-message {
+  margin-top: 1rem;
+  color: var(--gray-600);
+  font-size: 0.9rem;
+  text-align: center;
+  font-style: italic;
+  font-family: 'Arial', sans-serif;
+}
+
+/* Select Group Styles */
+.select-group {
+  margin-bottom: 1.5rem;
+  font-family: 'Arial', sans-serif;
+}
+
+.select-label {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+  color: var(--gray-700);
+  font-family: 'Arial', sans-serif;
+  font-size: 1rem;
+}
+
+.form-select {
+  width: 100%;
+  padding: 1rem;
+  border: 2px solid var(--gray-300);
+  border-radius: 12px;
+  font-size: 1rem;
+  transition: var(--transition);
+  background: white;
+  font-family: 'Arial', sans-serif;
+  font-weight: 500;
+}
+
+.form-select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+  background: var(--gray-50);
+}
+
+/* Player Details Styles */
+.player-details {
+  grid-column: 1 / -1;
+  background: white;
+  padding: 2rem;
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+  margin-top: 1rem;
+  border: 1px solid var(--gray-200);
+  font-family: 'Arial', sans-serif;
+}
+
+.details-title {
+  color: var(--gray-800);
+  margin-bottom: 1.5rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+  font-family: 'Arial', sans-serif;
+  text-align: center;
+  padding-bottom: 0.75rem;
+  border-bottom: 3px solid var(--secondary);
+}
+
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  font-family: 'Arial', sans-serif;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: var(--gray-50);
+  border-radius: 12px;
+  border-left: 4px solid var(--primary);
+  transition: var(--transition);
+  font-family: 'Arial', sans-serif;
+}
+
+.detail-item:hover {
+  background: var(--gray-100);
+  transform: translateX(4px);
+}
+
+.detail-label {
+  font-weight: 600;
+  color: var(--gray-600);
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+  font-family: 'Arial', sans-serif;
+}
+
+.detail-value {
+  font-weight: 700;
+  color: var(--gray-900);
+  font-size: 1.1rem;
+  font-family: 'Arial', sans-serif;
+}
+
+.word-value {
+  color: #27ae60;
+  font-weight: 800;
+  font-family: 'Arial', sans-serif;
+}
+
+.price-value {
+  color: #e67e22;
+  font-weight: 800;
+  font-family: 'Arial', sans-serif;
+}
+
+/* أنماط النصوص والمقاطع */
+.quote-text {
+  font-family: 'Arial', sans-serif;
+  font-style: italic;
+  line-height: 1.8;
+  color: var(--gray-700);
+  padding: 1.5rem;
+  border-left: 4px solid var(--primary);
+  background: var(--gray-50);
+  border-radius: 0 12px 12px 0;
+  margin: 1rem 0;
+  font-size: 1.1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.text-content {
+  font-family: 'Arial', sans-serif;
+  color: var(--gray-700);
+  line-height: 1.7;
+  font-size: 1rem;
+}
+
+.description-text {
+  font-family: 'Arial', sans-serif;
+  color: var(--gray-600);
+  line-height: 1.6;
+  font-size: 0.95rem;
+  margin-bottom: 1rem;
+}
+
+.label-text {
+  font-family: 'Arial', sans-serif;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 0.5rem;
+  display: block;
+}
+
+.value-text {
+  font-family: 'Arial', sans-serif;
+  font-weight: 500;
+  color: var(--gray-900);
+  font-size: 1rem;
+}
+
+/* تحسينات للشاشات الصغيرة */
+@media (max-width: 768px) {
+  .game-control-container {
+    padding: 1rem;
+  }
+
+  .main-title {
+    font-size: 2rem;
+  }
+
+  .horizontal-buttons {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .horizontal-buttons .action-btn {
+    width: 100%;
+    min-width: auto;
+  }
+
+  .multiplayer-scroll-section {
+    max-height: 400px;
+  }
+
+  .multiplayer-controls {
+    grid-template-columns: 1fr;
+    padding: 1.5rem;
+    gap: 1.5rem;
+  }
+
+  .control-section {
+    padding: 1.5rem;
+  }
+
+  .details-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .player-details {
+    padding: 1.5rem;
+  }
+
+  .quote-text {
+    padding: 1rem;
+    font-size: 1rem;
+  }
+}
+
+.custom-hover:hover {
+  background-color: #f8f9fa;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transform: translateY(-2px);
+}
+
+/* فئات مساعدة للخطوط */
+.arial-font {
+  font-family: 'Arial', sans-serif;
+}
+
+.clear-text {
+  font-family: 'Arial', 'Segoe UI', sans-serif;
+  font-weight: 500;
+  color: var(--gray-800);
+  line-height: 1.6;
+}
+
+.enhanced-card {
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  font-family: 'Arial', sans-serif;
+}
+
+.enhanced-card:hover {
+  box-shadow: var(--shadow-xl);
+  transform: translateY(-4px);
+}
+
+/* تطبيق Arial على جميع العناصر النصية */
+body,
+div,
+span,
+p,
+h1, h2, h3, h4, h5, h6,
+button,
+input,
+select,
+textarea,
+label {
+  font-family: 'Arial', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}

@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend:/app
+      - ./backend/static:/app/static
+    environment:
+      - FLASK_ENV=development
+    command: python app.py
+
+  admin:
+    build: ./frontend-admin
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend-admin:/app
+    environment:
+      - NODE_ENV=development
+    command: npm start
+
+  player:
+    build: ./frontend-player
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./frontend-player:/app
+    environment:
+      - NODE_ENV=development
+    command: npm start
+
+  evaluation:
+    build: ./frontend-evaluation
+    ports:
+      - "3002:3000"
+    volumes:
+      - ./frontend-evaluation:/app
+    environment:
+      - NODE_ENV=development
+    command: npm start

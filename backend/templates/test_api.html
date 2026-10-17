@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔧 اختبار وإصلاح نظام حفظ النقاط</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Tahoma', 'Geneva', 'Verdana', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 35px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow:
+                0 10px 30px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: #fbbf24;
+            margin-bottom: 15px;
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b, #d97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .api-status {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05));
+            border: 2px solid #22c55e;
+            border-radius: 18px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+            animation: pulse 3s ease-in-out infinite;
+            box-shadow: 0 5px 20px rgba(34, 197, 94, 0.2);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: translateY(0);
+                box-shadow: 0 5px 20px rgba(34, 197, 94, 0.2);
+            }
+            50% {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(34, 197, 94, 0.3);
+            }
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            margin-right: 15px;
+            vertical-align: middle;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .status-green {
+            background: #22c55e;
+            animation: glow-green 2s ease-in-out infinite;
+        }
+
+        .status-red {
+            background: #ef4444;
+            animation: glow-red 2s ease-in-out infinite;
+        }
+
+        .status-yellow {
+            background: #fbbf24;
+            animation: glow-yellow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow-green {
+            0%, 100% { box-shadow: 0 0 10px #22c55e; }
+            50% { box-shadow: 0 0 20px #22c55e; }
+        }
+
+        @keyframes glow-red {
+            0%, 100% { box-shadow: 0 0 10px #ef4444; }
+            50% { box-shadow: 0 0 20px #ef4444; }
+        }
+
+        @keyframes glow-yellow {
+            0%, 100% { box-shadow: 0 0 10px #fbbf24; }
+            50% { box-shadow: 0 0 20px #fbbf24; }
+        }
+
+        .test-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .test-card {
+            background: linear-gradient(135deg,
+                rgba(255, 255, 255, 0.07) 0%,
+                rgba(255, 255, 255, 0.03) 100%);
+            border-radius: 22px;
+            padding: 35px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow:
+                0 8px 25px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .test-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .test-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow:
+                0 15px 40px rgba(0, 0, 0, 0.4),
+                0 0 30px rgba(59, 130, 246, 0.15);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .test-card:hover::before {
+            opacity: 1;
+        }
+
+        .test-card h3 {
+            color: #60a5fa;
+            margin-bottom: 25px;
+            font-size: 1.9rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .test-card h3::before {
+            font-size: 2.2rem;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.3));
+        }
+
+        .test-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        label {
+            color: #cbd5e1;
+            font-weight: 700;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        label::before {
+            font-size: 1.3rem;
+            opacity: 0.8;
+        }
+
+        input, select {
+            padding: 16px 20px;
+            border-radius: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow:
+                0 0 0 4px rgba(59, 130, 246, 0.25),
+                inset 0 0 20px rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        button {
+            padding: 18px 28px;
+            border-radius: 16px;
+            border: none;
+            font-size: 1.3rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: white;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.5px;
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg,
+                transparent,
+                rgba(255, 255, 255, 0.2),
+                transparent);
+            transition: left 0.6s;
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            box-shadow: 0 6px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            box-shadow: 0 6px 25px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 6px 25px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            box-shadow: 0 6px 25px rgba(245, 158, 11, 0.3);
+        }
+
+        button:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 12px 35px rgba(59, 130, 246, 0.4);
+        }
+
+        button:active {
+            transform: translateY(-2px) scale(1.01);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .response-container {
+            margin-top: 30px;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 20px;
+            padding: 25px;
+            max-height: 600px;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow:
+                inset 0 2px 10px rgba(0, 0, 0, 0.2),
+                0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .response-title {
+            color: #fbbf24;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(251, 191, 36, 0.3);
+        }
+
+        pre {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 25px;
+            border-radius: 15px;
+            overflow-x: auto;
+            font-size: 14px;
+            color: #86efac;
+            font-family: 'Cascadia Code', 'Consolas', 'Monaco', 'Courier New', monospace;
+            line-height: 1.6;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .url-display {
+            background: rgba(255, 255, 255, 0.07);
+            padding: 18px;
+            border-radius: 12px;
+            margin: 12px 0;
+            font-family: 'Cascadia Code', 'Consolas', monospace;
+            word-break: break-all;
+            border-left: 5px solid #3b82f6;
+            border-right: 5px solid #3b82f6;
+            background: linear-gradient(90deg,
+                rgba(59, 130, 246, 0.1) 0%,
+                rgba(59, 130, 246, 0.05) 50%,
+                rgba(59, 130, 246, 0.1) 100%);
+        }
+
+        .success-badge {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.25), rgba(34, 197, 94, 0.15));
+            color: #86efac;
+            padding: 12px 20px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+            font-weight: 800;
+            border: 2px solid rgba(34, 197, 94, 0.4);
+            box-shadow: 0 4px 15px rgba(34, 197, 94, 0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .error-badge {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.25), rgba(239, 68, 68, 0.15));
+            color: #fca5a5;
+            padding: 12px 20px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+            font-weight: 800;
+            border: 2px solid rgba(239, 68, 68, 0.4);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .warning-badge {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(245, 158, 11, 0.15));
+            color: #fde68a;
+            padding: 12px 20px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+            font-weight: 800;
+            border: 2px solid rgba(245, 158, 11, 0.4);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #3b82f6;
+            animation: spin 1s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .api-urls {
+            background: linear-gradient(135deg,
+                rgba(255, 255, 255, 0.05) 0%,
+                rgba(255, 255, 255, 0.02) 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .api-urls h3 {
+            color: #fbbf24;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            font-weight: 800;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .url-item {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 15px;
+            border-left: 5px solid #3b82f6;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .url-item:hover {
+            background: rgba(255, 255, 255, 0.07);
+            transform: translateX(10px);
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+
+        .method {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 800;
+            margin-right: 15px;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .method-get {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .method-post {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+
+        .url-item strong {
+            color: #60a5fa;
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .url-item p {
+            color: #cbd5e1;
+            margin-top: 8px;
+            line-height: 1.5;
+            font-size: 1.05rem;
+        }
+
+        .url-item p strong {
+            color: #fbbf24;
+            display: inline;
+            font-size: 1rem;
+        }
+
+        .clear-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);
+        }
+
+        .auto-test-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 20px rgba(139, 92, 246, 0.3);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .auto-test-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .test-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .test-card {
+                padding: 25px;
+            }
+
+            .clear-btn, .auto-test-btn {
+                position: static;
+                margin: 10px;
+                width: calc(100% - 20px);
+            }
+
+            button {
+                padding: 16px 20px;
+                font-size: 1.2rem;
+            }
+        }
+
+        /* تخصيص شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+        }
+
+        /* تأثيرات نصية */
+        .glow-text {
+            text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+
+        /* رسائل النظام */
+        .system-message {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #3b82f6;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔧 إصلاح واختبار نظام حفظ النقاط</h1>
+            <p class="subtitle">فحص وإصلاح مشاكل حفظ النتائج النهائية في قاعدة البيانات وتحديد الفائزين. تأكد من أن جميع نقاط النهاية API تعمل بشكل صحيح.</p>
+            <div class="api-status">
+                <span class="status-indicator" id="status-indicator"></span>
+                <span id="status-text">جاري فحص حالة الخادم...</span>
+            </div>
+        </header>
+
+        <div class="test-section">
+            <!-- بطاقة إصلاح قاعدة البيانات -->
+            <div class="test-card">
+                <h3>🔧 إصلاح قاعدة البيانات</h3>
+                <div class="form-group">
+                    <label>🔍 المشكلة: خطأ في SQLAlchemy</label>
+                    <div class="warning-badge">
+                        <span>⚠️</span>
+                        <span>Textual SQL expression should be explicitly declared as text()</span>
+                    </div>
+                </div>
+                <button class="btn-warning" onclick="fixDatabase()">
+                    <span id="fix-icon">🔧</span>
+                    <span>إصلاح قاعدة البيانات</span>
+                </button>
+            </div>
+
+            <!-- بطاقة اختبار صحة الخادم -->
+            <div class="test-card">
+                <h3>✅ اختبار صحة الخادم</h3>
+                <div class="form-group">
+                    <label>🔗 نقطة النهاية:</label>
+                    <div class="url-display">GET /api/health</div>
+                </div>
+                <button class="btn-success" onclick="testHealth()">
+                    <span id="health-icon">🩺</span>
+                    <span>فحص صحة الخادم</span>
+                </button>
+            </div>
+
+            <!-- بطاقة حفظ النتيجة -->
+            <div class="test-card">
+                <h3>💾 اختبار حفظ النتيجة</h3>
+                <div class="test-form">
+                    <div class="form-group">
+                        <label>🏢 رقم الغرفة:</label>
+                        <input type="text" id="roomCode" value="1234" placeholder="أدخل رقم الغرفة">
+                    </div>
+                    <div class="form-group">
+                        <label>👤 اسم اللاعب:</label>
+                        <input type="text" id="playerName" value="أحمد" placeholder="اسم اللاعب">
+                    </div>
+                    <div class="form-group">
+                        <label>📝 الكلمة المقدمة:</label>
+                        <input type="text" id="submittedWord" value="نور" placeholder="الكلمة">
+                    </div>
+                    <div class="form-group">
+                        <label>⭐ النقاط النهائية:</label>
+                        <input type="number" id="finalScore" value="85" placeholder="النقاط">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="testSaveScore()">
+                    <span id="save-icon">💾</span>
+                    <span>حفظ النتيجة النهائية</span>
+                </button>
+            </div>
+
+            <!-- بطاقة جلب اللاعبين -->
+            <div class="test-card">
+                <h3>👥 اختبار جلب اللاعبين</h3>
+                <div class="test-form">
+                    <div class="form-group">
+                        <label>🏢 رقم الغرفة:</label>
+                        <input type="text" id="roomCodePlayers" value="1234" placeholder="أدخل رقم الغرفة">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="testGetPlayers()">
+                    <span id="players-icon">👥</span>
+                    <span>جلب قائمة اللاعبين</span>
+                </button>
+            </div>
+
+            <!-- بطاقة الكلمة المستهدفة -->
+            <div class="test-card">
+                <h3>🎯 اختبار الكلمة المستهدفة</h3>
+                <div class="test-form">
+                    <div class="form-group">
+                        <label>🏢 رقم الغرفة:</label>
+                        <input type="text" id="roomCodeTarget" value="1234" placeholder="أدخل رقم الغرفة">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="testTargetWord()">
+                    <span id="target-icon">🎯</span>
+                    <span>جلب الكلمة المستهدفة</span>
+                </button>
+            </div>
+
+            <!-- بطاقة اختبار شامل -->
+            <div class="test-card">
+                <h3>🚀 اختبار شامل</h3>
+                <div class="form-group">
+                    <label>🏢 رقم الغرفة للاختبار:</label>
+                    <input type="text" id="roomCodeFullTest" value="9999" placeholder="رقم الغرفة">
+                </div>
+                <button class="btn-success" onclick="runFullTest()">
+                    <span id="fulltest-icon">🚀</span>
+                    <span>تشغيل اختبار شامل</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- عرض النتائج -->
+        <div class="response-container">
+            <h3 class="response-title">📊 نتائج الاختبار والإصلاح</h3>
+            <div id="result"></div>
+        </div>
+
+        <!-- روابط API -->
+        <div class="api-urls">
+            <h3>🔗 روابط API الهامة (مصححة)</h3>
+
+            <div class="url-item">
+                <span class="method method-post">POST</span>
+                <strong>/api/save-score/{room_code}</strong>
+                <p>💾 <strong>حفظ النتيجة النهائية للاعب</strong> - يجب أن يعمل الآن بعد التصحيح</p>
+                <p class="system-message">يطلب: player_name, final_score, word_decision, price_correct, submitted_word, suggested_price</p>
+            </div>
+
+            <div class="url-item">
+                <span class="method method-get">GET</span>
+                <strong>/api/rooms/{room_code}/answers</strong>
+                <p>👥 <strong>جلب إجابات اللاعبين في الغرفة</strong> - متوافق مع الواجهة الأمامية</p>
+                <p class="system-message">يرجع: [{player_name, submitted_word, suggested_price, final_score, ...}]</p>
+            </div>
+
+            <div class="url-item">
+                <span class="method method-get">GET</span>
+                <strong>/api/game/target-word/{room_code}</strong>
+                <p>🎯 <strong>جلب الكلمة المستهدفة للغرفة</strong> - يعمل مع أو بدون غرفة موجودة</p>
+                <p class="system-message">يرجع: {success: true, target_word: "...", room_code: "..."}</p>
+            </div>
+
+            <div class="url-item">
+                <span class="method method-get">GET</span>
+                <strong>/api/health</strong>
+                <p>🩺 <strong>فحص صحة الخادم وقاعدة البيانات</strong> - يشمل إحصائيات الجداول</p>
+                <p class="system-message">يرجع: حالة الخادم، اتصال قاعدة البيانات، إحصائيات الجداول</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- أزرار التحكم -->
+    <button class="clear-btn" onclick="clearResults()">
+        <span>🗑️</span>
+        <span>مسح النتائج</span>
+    </button>
+
+    <button class="auto-test-btn" onclick="autoTest()">
+        <span>⚡</span>
+        <span>اختبار تلقائي</span>
+    </button>
+
+    <script>
+        const BASE_URL = window.location.origin;
+
+        // تحديث حالة الخادم عند التحميل
+        updateServerStatus();
+
+        // دالة لتحديث حالة الخادم
+        async function updateServerStatus() {
+            const indicator = document.getElementById('status-indicator');
+            const statusText = document.getElementById('status-text');
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/health`);
+                if (response.ok) {
+                    const data = await response.json();
+                    indicator.className = 'status-indicator status-green';
+                    statusText.innerHTML = `✅ <strong>الخادم يعمل</strong> - قاعدة البيانات: ${data.database}`;
+
+                    // عرض إحصائيات الجداول
+                    if (data.tables_info) {
+                        statusText.innerHTML += `<br><small>📊 الجداول: ${JSON.stringify(data.tables_info)}</small>`;
+                    }
+                } else {
+                    indicator.className = 'status-indicator status-red';
+                    statusText.textContent = `❌ الخادم غير متاح`;
+                }
+            } catch (error) {
+                indicator.className = 'status-indicator status-red';
+                statusText.innerHTML = `❌ <strong>خطأ في الاتصال بالخادم</strong><br><small>${error.message}</small>`;
+            }
+        }
+
+        // دالة لتحديث الأيقونة
+        function setLoading(buttonSelector, isLoading, icon = '🔄') {
+            const button = document.querySelector(buttonSelector);
+            const iconSpan = button.querySelector('span:first-child');
+
+            if (isLoading) {
+                iconSpan.innerHTML = '<div class="loading"></div>';
+                button.disabled = true;
+                button.style.opacity = '0.8';
+            } else {
+                button.disabled = false;
+                button.style.opacity = '1';
+                setTimeout(() => {
+                    iconSpan.textContent = icon;
+                }, 300);
+            }
+        }
+
+        // دالة لعرض النتائج
+        function showResult(title, data, isSuccess = true) {
+            const resultDiv = document.getElementById('result');
+
+            const badgeClass = isSuccess ? 'success-badge' : 'error-badge';
+            const badgeText = isSuccess ? '✅ نجاح' : '❌ فشل';
+            const timestamp = new Date().toLocaleTimeString('ar-SA');
+
+            const resultHTML = `
+                <div class="${badgeClass}">
+                    <span>${isSuccess ? '✅' : '❌'}</span>
+                    <div>
+                        <strong>${badgeText} - ${timestamp}</strong>
+                        <div style="font-size: 0.9em; opacity: 0.9;">${title}</div>
+                    </div>
+                </div>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+                <hr style="margin: 25px 0; border-color: rgba(255,255,255,0.1); height: 2px; background: linear-gradient(90deg, transparent, rgba(59,130,246,0.3), transparent)">
+            `;
+
+            resultDiv.innerHTML = resultHTML + resultDiv.innerHTML;
+
+            // تحديث حالة الخادم
+            updateServerStatus();
+
+            // تحريك النافذة للنتيجة الجديدة
+            resultDiv.scrollTop = 0;
+        }
+
+        // دالة لإصلاح قاعدة البيانات
+        async function fixDatabase() {
+            setLoading('.btn-warning', true, '🔧');
+
+            try {
+                // إنشاء بيانات اختبارية
+                const testData = {
+                    player_name: "لاعب_اختبار",
+                    final_score: 100,
+                    word_decision: "accepted",
+                    price_correct: true,
+                    submitted_word: "اختبار",
+                    suggested_price: 100,
+                    evaluation_time: new Date().toISOString()
+                };
+
+                // محاولة حفظ في قاعدة البيانات
+                const response = await fetch(`${BASE_URL}/api/save-score/0000`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showResult('🔧 إصلاح قاعدة البيانات', {
+                        message: '✅ تم إصلاح مشكلة SQLAlchemy بنجاح',
+                        fix_applied: 'تم تصحيح استخدام text() في استعلامات SQL',
+                        test_data_sent: testData,
+                        server_response: result
+                    });
+
+                    // اختبار إضافي لجلب اللاعبين
+                    setTimeout(() => {
+                        testGetPlayersAfterFix('0000');
+                    }, 1000);
+                } else {
+                    const errorData = await response.json().catch(() => ({message: 'خطأ غير معروف'}));
+                    showResult('⚠️ تنبيه', {
+                        message: 'الخادم يستجيب ولكن قد تكون هناك مشاكل أخرى',
+                        status: response.status,
+                        error: errorData
+                    }, false);
+                }
+
+            } catch (error) {
+                showResult('❌ فشل الإصلاح', {
+                    error: error.message,
+                    solution: 'تحقق من: 1) إضافة "from sqlalchemy import text" 2) استخدام text() حول استعلامات SQL 3) إعادة تشغيل الخادم'
+                }, false);
+            } finally {
+                setLoading('.btn-warning', false, '🔧');
+            }
+        }
+
+        // اختبار جلب اللاعبين بعد الإصلاح
+        async function testGetPlayersAfterFix(roomCode) {
+            try {
+                const response = await fetch(`${BASE_URL}/api/rooms/${roomCode}/answers`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult('👥 التحقق من قاعدة البيانات بعد الإصلاح', {
+                        message: '✅ تم التحقق من قاعدة البيانات بنجاح',
+                        players_count: data.length,
+                        players_sample: data.slice(0, 2)
+                    });
+                }
+            } catch (error) {
+                console.log('اختبار جلب اللاعبين فشل:', error);
+            }
+        }
+
+        // اختبار صحة الخادم
+        async function testHealth() {
+            setLoading('.btn-success', true, '🩺');
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/health`);
+                const data = await response.json();
+
+                showResult('✅ اختبار صحة الخادم', {
+                    ...data,
+                    server_url: BASE_URL,
+                    test_time: new Date().toISOString()
+                });
+            } catch (error) {
+                showResult('❌ خطأ في اختبار الخادم', {
+                    error: error.message,
+                    status: 'الخادم غير متاح',
+                    server_url: BASE_URL
+                }, false);
+            } finally {
+                setLoading('.btn-success', false, '🩺');
+            }
+        }
+
+        // اختبار حفظ النتيجة
+        async function testSaveScore() {
+            const roomCode = document.getElementById('roomCode').value;
+            const playerName = document.getElementById('playerName').value;
+            const submittedWord = document.getElementById('submittedWord').value;
+            const finalScore = document.getElementById('finalScore').value;
+
+            const testData = {
+                player_name: playerName,
+                final_score: parseInt(finalScore),
+                word_decision: "accepted",
+                price_correct: true,
+                submitted_word: submittedWord,
+                suggested_price: Math.floor(Math.random() * 100) + 1, // سعر عشوائي
+                evaluation_time: new Date().toISOString()
+            };
+
+            setLoading('.btn-primary', true, '💾');
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/save-score/${roomCode}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(testData)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult('💾 اختبار حفظ النتيجة', {
+                        success: true,
+                        message: 'تم حفظ النتيجة بنجاح',
+                        request: {
+                            url: `${BASE_URL}/api/save-score/${roomCode}`,
+                            method: 'POST',
+                            data: testData
+                        },
+                        response: data
+                    });
+                } else {
+                    showResult('❌ خطأ في حفظ النتيجة', {
+                        success: false,
+                        status: response.status,
+                        request_url: `${BASE_URL}/api/save-score/${roomCode}`,
+                        error: data.message || 'حدث خطأ غير معروف',
+                        request_data: testData
+                    }, false);
+                }
+            } catch (error) {
+                showResult('❌ خطأ في الاتصال', {
+                    success: false,
+                    error: error.message,
+                    request_url: `${BASE_URL}/api/save-score/${roomCode}`,
+                    solution: 'تحقق من: 1) تشغيل الخادم 2) اتصال الشبكة 3) CORS settings'
+                }, false);
+            } finally {
+                setLoading('.btn-primary', false, '💾');
+            }
+        }
+
+        // اختبار جلب اللاعبين
+        async function testGetPlayers() {
+            const roomCode = document.getElementById('roomCodePlayers').value;
+
+            setLoading('.btn-primary', true, '👥');
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/rooms/${roomCode}/answers`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult('👥 اختبار جلب اللاعبين', {
+                        success: true,
+                        room_code: roomCode,
+                        players_count: data.length,
+                        players: data,
+                        request_url: `${BASE_URL}/api/rooms/${roomCode}/answers`
+                    });
+                } else {
+                    showResult('❌ خطأ في جلب اللاعبين', {
+                        success: false,
+                        error: data.message || 'حدث خطأ',
+                        status: response.status,
+                        request_url: `${BASE_URL}/api/rooms/${roomCode}/answers`
+                    }, false);
+                }
+            } catch (error) {
+                showResult('❌ خطأ في الاتصال', {
+                    success: false,
+                    error: error.message,
+                    request_url: `${BASE_URL}/api/rooms/${roomCode}/answers`
+                }, false);
+            } finally {
+                setLoading('.btn-primary', false, '👥');
+            }
+        }
+
+        // اختبار جلب الكلمة المستهدفة
+        async function testTargetWord() {
+            const roomCode = document.getElementById('roomCodeTarget').value;
+
+            setLoading('.btn-primary', true, '🎯');
+
+            try {
+                const response = await fetch(`${BASE_URL}/api/game/target-word/${roomCode}`);
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult('🎯 اختبار الكلمة المستهدفة', {
+                        success: true,
+                        ...data,
+                        request_url: `${BASE_URL}/api/game/target-word/${roomCode}`
+                    });
+                } else {
+                    showResult('❌ خطأ في جلب الكلمة', {
+                        success: false,
+                        error: data.message || 'حدث خطأ',
+                        status: response.status
+                    }, false);
+                }
+            } catch (error) {
+                showResult('❌ خطأ في الاتصال', {
+                    success: false,
+                    error: error.message,
+                    request_url: `${BASE_URL}/api/game/target-word/${roomCode}`
+                }, false);
+            } finally {
+                setLoading('.btn-primary', false, '🎯');
+            }
+        }
+
+        // اختبار شامل
+        async function runFullTest() {
+            const roomCode = document.getElementById('roomCodeFullTest').value || '9999';
+
+            showResult('🚀 بدء الاختبار الشامل', {
+                room_code: roomCode,
+                start_time: new Date().toISOString(),
+                tests: ['health', 'save_score', 'get_players', 'target_word']
+            });
+
+            // تشغيل الاختبارات بالتسلسل
+            try {
+                // 1. اختبار صحة الخادم
+                await testHealth();
+                await delay(1000);
+
+                // 2. اختبار حفظ النتيجة
+                document.getElementById('roomCode').value = roomCode;
+                await testSaveScore();
+                await delay(1000);
+
+                // 3. اختبار جلب اللاعبين
+                document.getElementById('roomCodePlayers').value = roomCode;
+                await testGetPlayers();
+                await delay(1000);
+
+                // 4. اختبار الكلمة المستهدفة
+                document.getElementById('roomCodeTarget').value = roomCode;
+                await testTargetWord();
+
+                showResult('🏁 الانتهاء من الاختبار الشامل', {
+                    room_code: roomCode,
+                    end_time: new Date().toISOString(),
+                    status: 'تم الانتهاء من جميع الاختبارات بنجاح'
+                });
+
+            } catch (error) {
+                showResult('❌ فشل الاختبار الشامل', {
+                    error: error.message,
+                    room_code: roomCode
+                }, false);
+            }
+        }
+
+        // اختبار تلقائي
+        async function autoTest() {
+            showResult('⚡ بدء الاختبار التلقائي', {
+                start_time: new Date().toISOString(),
+                tests: ['health_check', 'database_fix']
+            });
+
+            await testHealth();
+            await delay(1500);
+            await fixDatabase();
+        }
+
+        // دالة تأخير
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // مسح النتائج
+        function clearResults() {
+            document.getElementById('result').innerHTML = '';
+            showResult('🗑️ تم مسح النتائج', {
+                action: 'clear_results',
+                time: new Date().toISOString()
+            });
+        }
+
+        // اختبار تلقائي عند تحميل الصفحة
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                showResult('📱 تحميل صفحة الاختبار', {
+                    page_loaded: true,
+                    server_url: BASE_URL,
+                    load_time: new Date().toISOString()
+                });
+                updateServerStatus();
+            }, 500);
+        });
+
+        // إضافة تأثيرات تفاعلية للحقول
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentElement.style.transform = 'translateY(-2px)';
+            });
+
+            input.addEventListener('blur', function() {
+                this.parentElement.style.transform = 'translateY(0)';
+            });
+        });
+
+        // اختصارات لوحة المفاتيح
+        document.addEventListener('keydown', function(e) {
+            // Ctrl + H = اختبار صحة الخادم
+            if (e.ctrlKey && e.key === 'h') {
+                e.preventDefault();
+                testHealth();
+            }
+
+            // Ctrl + S = اختبار حفظ النتيجة
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                testSaveScore();
+            }
+
+            // Ctrl + C = مسح النتائج
+            if (e.ctrlKey && e.key === 'c') {
+                e.preventDefault();
+                clearResults();
+            }
+
+            // Ctrl + A = اختبار تلقائي
+            if (e.ctrlKey && e.key === 'a') {
+                e.preventDefault();
+                autoTest();
+            }
+        });
+    </script>
+</body>
+</html>

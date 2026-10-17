@@ -1,0 +1,3055 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الصالة الرئيسية - العرض الجماعي</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.0/dist/confetti.browser.min.js"></script>
+    <script src="/static/audio_effects.js"></script>
+    <style>
+        /* إعادة تعيين وتنسيق عام */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #3b82f6;
+            --secondary-color: #f59e0b;
+            --success-color: #22c55e;
+            --danger-color: #ef4444;
+            --warning-color: #fbbf24;
+            --dark-bg: #0f172a;
+            --darker-bg: #020617;
+            --light-text: #ffffff;
+            --white-text: #ffffff;
+            --yellow-text: #fbbf24;
+            --muted-text: #94a3b8;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Tajawal', 'Cairo', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, var(--darker-bg) 0%, var(--dark-bg) 100%);
+            min-height: 100vh;
+            color: var(--white-text);
+            overflow-x: hidden;
+            font-size: 24px; /* زيادة حجم الخط */
+            line-height: 1.6;
+            zoom: 1.2; /* تكبير المحتوى */
+        }
+
+        /* تغيير لون النصوص */
+        .enhanced-text {
+            text-shadow: 0 3px 8px rgba(0, 0, 0, 0.8);
+            letter-spacing: 0.02em;
+            color: var(--white-text);
+        }
+
+        .clear-numbers {
+            font-weight: 900;
+            text-shadow:
+                0 3px 6px rgba(0,0,0,0.9),
+                0 0 25px rgba(255,255,255,0.2);
+            letter-spacing: 1px;
+            font-family: 'Tajawal', 'Cairo', sans-serif;
+            color: var(--white-text);
+        }
+
+        /* تأثيرات حركية */
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-8px) rotate(1deg);
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% center;
+            }
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            70% {
+                transform: scale(1.03);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% {
+                box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes numberPop {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+            70% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* الشاشة الرئيسية */
+        .main-screen {
+            min-height: 100vh;
+            padding: 15px 12px; /* تقليل الحشوة */
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .main-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(59, 130, 246, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(245, 158, 11, 0.15) 0%, transparent 50%);
+            z-index: 0;
+            animation: float 20s ease-in-out infinite alternate;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* الهيدر الرئيسي */
+        .main-header {
+            text-align: center;
+            margin-bottom: 15px; /* تقليل المسافة */
+            padding: 15px; /* تقليل الحشوة */
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border-radius: 18px; /* تقليل نصف القطر */
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            animation: bounceIn 0.8s ease-out;
+        }
+
+        .main-title {
+            font-size: 3rem; /* تقليل حجم العنوان قليلاً */
+            font-weight: 900;
+            margin-bottom: 10px; /* تقليل المسافة */
+            background: linear-gradient(135deg, #ffffff 0%, #93c5fd 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 3px 15px rgba(0, 0, 0, 0.4);
+            letter-spacing: -0.5px;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .room-info {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px; /* تقليل الفجوة */
+            margin-top: 10px; /* تقليل المسافة */
+            flex-wrap: wrap;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        .room-code {
+            font-size: 2rem; /* تقليل حجم الخط */
+            font-weight: 800;
+            color: var(--secondary-color);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05));
+            padding: 10px 20px; /* تقليل الحشوة */
+            border-radius: 12px; /* تقليل نصف القطر */
+            border: 2px solid rgba(245, 158, 11, 0.3);
+            letter-spacing: 2px;
+            animation: glowPulse 2s infinite;
+            transition: all 0.3s ease;
+        }
+
+        .room-code:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.4);
+        }
+
+        /* لوحة الإحصائيات - مصغرة */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); /* تقليل العرض الأدنى */
+            gap: 12px; /* تقليل الفجوة */
+            margin: 15px 0; /* تقليل المسافة */
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            padding: 12px; /* تقليل الحشوة */
+            border-radius: 14px; /* تقليل نصف القطر */
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            min-height: 85px; /* تقليل الارتفاع */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-icon {
+            font-size: 2.2rem; /* تقليل حجم الأيقونات */
+            margin-bottom: 5px; /* تقليل المسافة */
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .stat-label {
+            font-size: 1.1rem; /* تقليل حجم التسميات */
+            color: var(--muted-text);
+            margin-bottom: 3px; /* تقليل المسافة */
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 2.5rem; /* تقليل حجم القيم */
+            font-weight: 900;
+            color: var(--white-text);
+            text-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            line-height: 1;
+        }
+
+        /* معرض اللاعبين - مصغر ومركز */
+        .players-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); /* تقليل العرض الأدنى */
+            gap: 15px; /* تقليل الفجوة */
+            margin: 20px 0; /* تقليل المسافة */
+            animation: fadeInUp 1.2s ease-out 0.6s both;
+            justify-items: center; /* توسيط العناصر */
+        }
+
+        .player-card {
+            background: var(--card-bg);
+            border-radius: 16px; /* تقليل نصف القطر */
+            padding: 15px; /* تقليل الحشوة */
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            animation: bounceIn 0.6s ease-out;
+            width: 100%;
+            max-width: 280px; /* تحديد عرض أقصى */
+        }
+
+        .player-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .player-card:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow:
+                0 20px 40px rgba(0, 0, 0, 0.4),
+                0 0 25px rgba(59, 130, 246, 0.15);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .player-card:hover::before {
+            opacity: 1;
+        }
+
+        .player-card.evaluated {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05));
+            border-color: rgba(34, 197, 94, 0.4);
+        }
+
+        .player-card.evaluated::after {
+            content: '✅ تم التقييم';
+            position: absolute;
+            top: 10px; /* تقليل المسافة */
+            left: 10px; /* تقليل المسافة */
+            background: linear-gradient(135deg, var(--success-color), #16a34a);
+            color: white;
+            padding: 5px 10px; /* تقليل الحشوة */
+            border-radius: 6px; /* تقليل نصف القطر */
+            font-size: 0.9rem; /* تقليل حجم النص */
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
+            animation: bounceIn 0.5s ease-out;
+        }
+
+        .player-avatar {
+            width: 80px; /* تقليل العرض */
+            height: 80px; /* تقليل الارتفاع */
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), #1d4ed8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px; /* تقليل المسافة */
+            font-size: 2.8rem; /* تقليل حجم الصور الرمزية */
+            border: 4px solid rgba(255, 255, 255, 0.25); /* تقليل سمك الحدود */
+            box-shadow:
+                0 10px 25px rgba(0, 0, 0, 0.3),
+                inset 0 0 15px rgba(255, 255, 255, 0.15);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .player-card:hover .player-avatar {
+            transform: scale(1.1) rotate(5deg);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        .player-name {
+            font-size: 1.7rem; /* تقليل حجم أسماء اللاعبين */
+            font-weight: 900;
+            margin-bottom: 10px; /* تقليل المسافة */
+            color: var(--white-text);
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+
+        .player-status {
+            font-size: 1.1rem; /* تقليل حجم حالة اللاعب */
+            padding: 6px 12px; /* تقليل الحشوة */
+            border-radius: 8px; /* تقليل نصف القطر */
+            font-weight: 800;
+            display: inline-block;
+            color: var(--white-text);
+        }
+
+        .player-card:not(.evaluated) .player-status {
+            background: linear-gradient(135deg, var(--primary-color), #1d4ed8);
+            color: white;
+        }
+
+        .player-card.evaluated .player-status {
+            background: rgba(34, 197, 94, 0.25);
+            color: #86efac;
+        }
+
+        /* رسالة الانتظار */
+        .waiting-message {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px 20px; /* تقليل الحشوة */
+            border-radius: 16px; /* تقليل نصف القطر */
+            color: #cbd5e1;
+            font-size: 1.8rem; /* تقليل حجم رسالة الانتظار */
+            font-weight: 700;
+            margin: 30px auto; /* تقليل المسافة */
+            max-width: 450px; /* تقليل العرض الأقصى */
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* أزرار التحكم الرئيسية */
+        .controls-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px; /* تقليل الفجوة */
+            margin: 20px 0; /* تقليل المسافة */
+            flex-wrap: wrap;
+            animation: fadeInUp 1.4s ease-out 0.8s both;
+        }
+
+        .control-button {
+            padding: 12px 18px; /* تقليل الحشوة */
+            border: none;
+            border-radius: 12px; /* تقليل نصف القطر */
+            cursor: pointer;
+            font-size: 1.3rem; /* تقليل حجم نص الأزرار */
+            font-weight: 800;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px; /* تقليل الفجوة */
+            min-width: 160px; /* تقليل العرض الأدنى */
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            color: var(--white-text);
+        }
+
+        .control-button.primary {
+            background: linear-gradient(135deg, var(--primary-color), #1d4ed8);
+        }
+
+        .control-button.warning {
+            background: linear-gradient(135deg, var(--warning-color), #d97706);
+        }
+
+        .control-button.danger {
+            background: linear-gradient(135deg, var(--danger-color), #dc2626);
+        }
+
+        .control-button.success {
+            background: linear-gradient(135deg, var(--success-color), #16a34a);
+        }
+
+        .control-button.winner {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+
+        .control-button:disabled {
+            background: #475569;
+            color: #94a3b8;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* زر الشاشة الكاملة */
+        .fullscreen-btn {
+            position: fixed;
+            top: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            width: 50px;
+            height: 50px;
+            font-size: 1.8rem; /* زيادة حجم الأيقونة */
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .fullscreen-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        /* زر الشاشة الكاملة في نافذة التقييم */
+        .evaluation-fullscreen-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            width: 50px;
+            height: 50px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .evaluation-fullscreen-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        /* نافذة التقييم */
+        .evaluation-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 10px;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        .evaluation-content {
+            width: 95%;
+            height: 95%;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 22px;
+            padding: 25px;
+            color: white;
+            box-shadow:
+                0 40px 80px rgba(0, 0, 0, 0.9),
+                0 0 60px rgba(59, 130, 246, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+            animation: scaleIn 0.4s ease-out;
+        }
+
+        /* نافذة النتيجة النهائية */
+        .final-result-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5000;
+            padding: 15px;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        .final-result-content {
+            width: 90%;
+            max-width: 500px; /* تقليل العرض */
+            max-height: 450px; /* تقليل الارتفاع */
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 22px; /* تقليل نصف القطر */
+            padding: 20px; /* تقليل الحشوة */
+            color: white;
+            box-shadow:
+                0 40px 80px rgba(0, 0, 0, 0.9),
+                0 0 60px rgba(34, 197, 94, 0.5);
+            border: 4px solid rgba(34, 197, 94, 0.4);
+            position: relative;
+            animation: scaleIn 0.4s ease-out;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .final-result-header {
+            text-align: center;
+            margin-bottom: 8px; /* تقليل المسافة */
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        .final-result-title {
+            font-size: 1.8rem; /* تقليل حجم العنوان */
+            color: #22c55e;
+            margin-bottom: 5px;
+            font-weight: 900;
+            text-shadow: 0 3px 15px rgba(0, 0, 0, 0.6);
+            background: linear-gradient(135deg, #22c55e, #86efac);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* تخطيط النافذة النهائية */
+        .final-result-window {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px; /* تقليل الفجوات */
+            padding: 8px 5px;
+            overflow-y: auto;
+            flex: 1;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(34, 197, 94, 0.5) transparent;
+        }
+
+        /* عرض النتيجة النهائية */
+        .final-score-display {
+            font-size: 3.5rem; /* تقليل حجم النتيجة */
+            font-weight: 900;
+            color: #22c55e;
+            text-shadow:
+                0 4px 20px rgba(0,0,0,0.7),
+                0 0 40px rgba(34, 197, 94, 0.5);
+            animation: numberPop 0.8s ease-out;
+            margin: 8px 0; /* تقليل المسافة */
+            text-align: center;
+        }
+
+        .score-unit {
+            font-size: 1.5rem; /* تقليل حجم وحدة النقاط */
+            color: #86efac;
+            font-weight: 600;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* نافذة تفاصيل الحساب - مصغرة */
+        .calculation-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            padding: 10px;
+            animation: fadeInUp 0.3s ease-out;
+        }
+
+        .calculation-content {
+            width: 90%;
+            max-width: 400px; /* تقليل العرض */
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 18px; /* تقليل نصف القطر */
+            padding: 20px; /* تقليل الحشوة */
+            color: white;
+            box-shadow:
+                0 30px 60px rgba(0, 0, 0, 0.85),
+                0 0 40px rgba(59, 130, 246, 0.4);
+            border: 2px solid rgba(255, 255, 255, 0.15); /* تخفيف الحدود */
+            position: relative;
+            animation: scaleIn 0.3s ease-out;
+            overflow: hidden;
+        }
+
+        /* تصميم لحروف الكلمة - ذهبي وأكبر */
+        .letter-display-box {
+            width: 100px; /* زيادة العرض */
+            height: 100px; /* زيادة الارتفاع */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.1));
+            border-radius: 18px;
+            border: 3px solid rgba(251, 191, 36, 0.4); /* لون ذهبي */
+            font-size: 3.2rem; /* زيادة حجم الحروف */
+            font-weight: 900;
+            color: #fbbf24; /* لون ذهبي */
+            text-shadow:
+                0 3px 10px rgba(0, 0, 0, 0.5),
+                0 0 15px rgba(251, 191, 36, 0.3); /* توهج ذهبي */
+            animation: float 3s ease-in-out infinite;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin: 8px; /* زيادة المسافة */
+            padding: 12px; /* زيادة الحشوة الداخلية */
+        }
+
+        .letter-display-box:hover {
+            transform: scale(1.15) rotate(8deg); /* زيادة التكبير */
+            box-shadow:
+                0 15px 35px rgba(251, 191, 36, 0.5),
+                0 0 25px rgba(251, 191, 36, 0.4); /* توهج أقوى */
+        }
+
+        /* أزرار صغيرة في صفحة التقييم - زرين في سطر واحد */
+        .evaluation-controls {
+            display: flex;
+            flex-direction: row; /* تغيير إلى أفقي */
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .evaluation-control-button {
+            padding: 12px 22px; /* زيادة الحشوة */
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.4rem; /* زيادة حجم الخط */
+            font-weight: 800; /* زيادة السمك */
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-width: 180px; /* زيادة العرض */
+            color: white;
+            animation: fadeInUp 0.5s ease-out;
+            flex: 1;
+            max-width: 220px;
+        }
+
+        .evaluation-control-button.accept {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+
+        .evaluation-control-button.reject {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .evaluation-control-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        /* تخطيط صفحة التقييم */
+        .evaluation-layout {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .evaluation-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .compact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            width: 100%;
+            max-width: 700px;
+            margin: 15px auto;
+        }
+
+        .compact-item {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        /* أنماط الاستجابة */
+        @media (max-width: 768px) {
+            body {
+                font-size: 20px; /* زيادة الحجم على الأجهزة الصغيرة */
+            }
+
+            .main-screen {
+                padding: 10px;
+            }
+
+            .main-header {
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+
+            .main-title {
+                font-size: 2.2rem; /* تقليل الحجم */
+            }
+
+            .room-code {
+                font-size: 1.6rem; /* تقليل الحجم */
+                padding: 8px 16px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 10px;
+                min-height: 75px;
+            }
+
+            .stat-value {
+                font-size: 2rem; /* تقليل الحجم */
+            }
+
+            .players-grid {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+                gap: 12px;
+                justify-items: center;
+            }
+
+            .player-card {
+                padding: 12px;
+                max-width: 240px;
+            }
+
+            .player-avatar {
+                width: 70px;
+                height: 70px;
+                font-size: 2.5rem; /* تقليل الحجم */
+            }
+
+            .player-name {
+                font-size: 1.5rem; /* تقليل الحجم */
+            }
+
+            .controls-bar {
+                gap: 8px;
+                margin: 15px 0;
+            }
+
+            .control-button {
+                min-width: 100%;
+                margin-bottom: 6px;
+                padding: 10px 15px;
+                font-size: 1.1rem; /* تقليل الحجم */
+            }
+
+            .fullscreen-btn, .evaluation-fullscreen-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.6rem; /* تقليل الحجم */
+                top: 10px;
+                left: 10px;
+            }
+
+            .evaluation-fullscreen-btn {
+                right: 10px;
+            }
+
+            .final-result-content {
+                width: 95%;
+                padding: 15px; /* تقليل الحشوة */
+                max-height: 420px; /* تقليل الارتفاع */
+            }
+
+            .final-result-title {
+                font-size: 1.6rem; /* تقليل الحجم */
+            }
+
+            .final-score-display {
+                font-size: 3rem; /* تقليل الحجم */
+            }
+
+            /* زرين في سطر واحد حتى على الأجهزة الصغيرة */
+            .evaluation-controls {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .evaluation-control-button {
+                min-width: 150px;
+                font-size: 1.3rem;
+            }
+
+            .letter-display-box {
+                width: 85px;
+                height: 85px;
+                font-size: 2.8rem;
+            }
+
+            .calculation-content {
+                max-width: 350px;
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-title {
+                font-size: 1.8rem; /* تقليل الحجم */
+            }
+
+            .room-code {
+                font-size: 1.4rem; /* تقليل الحجم */
+                padding: 6px 12px;
+            }
+
+            .player-card {
+                padding: 10px;
+                max-width: 220px;
+            }
+
+            .player-avatar {
+                width: 65px;
+                height: 65px;
+                font-size: 2.2rem; /* تقليل الحجم */
+            }
+
+            .player-name {
+                font-size: 1.4rem; /* تقليل الحجم */
+            }
+
+            .final-result-content {
+                padding: 12px; /* تقليل الحشوة */
+                max-width: 380px;
+                max-height: 400px;
+            }
+
+            .final-result-title {
+                font-size: 1.4rem; /* تقليل الحجم */
+            }
+
+            .final-score-display {
+                font-size: 2.5rem; /* تقليل الحجم */
+            }
+
+            /* على الشاشات الصغيرة جداً، نضع الزرين في عمود */
+            .evaluation-controls {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .evaluation-control-button {
+                width: 100%;
+                max-width: 100%;
+                font-size: 1.3rem;
+            }
+
+            .letter-display-box {
+                width: 75px;
+                height: 75px;
+                font-size: 2.5rem;
+            }
+
+            .calculation-content {
+                max-width: 320px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- مكتبات React والاتصال اللحظي والصوتيات -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/static/audio_effects.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        window.soundEffects = (typeof GameSoundFX !== 'undefined') ? new GameSoundFX() : null;
+
+        // دالة لدخول الشاشة الكاملة تلقائياً عند التحميل
+        function enterFullScreenOnLoad() {
+            if (!document.fullscreenElement) {
+                setTimeout(() => {
+                    if (document.documentElement.requestFullscreen) {
+                        document.documentElement.requestFullscreen().catch(err => {
+                            console.log("خطأ في الشاشة الكاملة:", err);
+                        });
+                    }
+                }, 500); // تأخير 500 مللي ثانية
+            }
+        }
+
+        // استدعاء الدالة عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', enterFullScreenOnLoad);
+
+        // مكون حساب النقاط التفصيلي - مصغر
+        function CalculationDetails({ isOpen, onClose, letter, position, price, language }) {
+            if (!isOpen) return null;
+
+            const getAlphabetOrder = () => {
+                if (language === 'ar') {
+                    const arabicOrder = {
+                        'ا': 1, 'ب': 2, 'ت': 3, 'ث': 4, 'ج': 5, 'ح': 6, 'خ': 7, 'د': 8, 'ذ': 9, 'ر': 10,
+                        'ز': 11, 'س': 12, 'ش': 13, 'ص': 14, 'ض': 15, 'ط': 16, 'ظ': 17, 'ع': 18, 'غ': 19,
+                        'ف': 20, 'ق': 21, 'ك': 22, 'ل': 23, 'م': 24, 'ن': 25, 'ه': 26, 'و': 27, 'ي': 28,
+                        'ء': 29, 'ة': 30, 'ى': 31, 'ئ': 32, 'ؤ': 33, 'إ': 34, 'أ': 35, 'آ': 36
+                    };
+                    return arabicOrder[letter] || 0;
+                } else {
+                    const charCode = letter.toLowerCase().charCodeAt(0);
+                    if (charCode >= 97 && charCode <= 122) {
+                        return charCode - 96;
+                    }
+                    return 0;
+                }
+            };
+
+            const alphabetOrder = getAlphabetOrder();
+
+            useEffect(() => {
+                confetti({
+                    particleCount: 20, /* تقليل عدد الجسيمات */
+                    spread: 30, /* تقليل الانتشار */
+                    origin: { y: 0.3 },
+                    colors: ['#f59e0b', '#fbbf24', '#fde047']
+                });
+            }, []);
+
+            return ReactDOM.createPortal(
+                React.createElement('div', {
+                    className: 'calculation-modal',
+                    onClick: (e) => {
+                        if (e.target.className === 'calculation-modal') onClose();
+                    }
+                },
+                    React.createElement('div', { className: 'calculation-content' },
+                        React.createElement('button', {
+                            onClick: onClose,
+                            style: {
+                                position: 'absolute',
+                                top: '12px', /* تقليل المسافة */
+                                left: '12px', /* تقليل المسافة */
+                                background: 'linear-gradient(135deg, #ef4444, #dc2626)',
+                                color: 'white',
+                                border: 'none',
+                                width: '40px', /* تقليل الحجم */
+                                height: '40px', /* تقليل الحجم */
+                                borderRadius: '8px', /* تقليل نصف القطر */
+                                fontSize: '1.4rem', /* تقليل حجم الخط */
+                                cursor: 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                            }
+                        }, '✕'),
+
+                        React.createElement('div', { style: { textAlign: 'center', marginBottom: '15px' } }, /* تقليل المسافة */
+                            React.createElement('h1', {
+                                style: {
+                                    fontSize: '1.6rem', /* تقليل حجم العنوان */
+                                    color: '#fbbf24',
+                                    marginBottom: '8px', /* تقليل المسافة */
+                                    fontWeight: '900'
+                                }
+                            }, '🧮 تفاصيل حساب الحرف')
+                        ),
+
+                        React.createElement('div', {
+                            style: {
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                gap: '15px' /* تقليل الفجوات */
+                            }
+                        },
+                            React.createElement('div', {
+                                style: {
+                                    width: '100px', /* تقليل الحجم */
+                                    height: '100px', /* تقليل الحجم */
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignitems: 'center',
+                                    justifyContent: 'center',
+                                    background: 'linear-gradient(135deg, rgba(251, 191, 36, 0.3), rgba(251, 191, 36, 0.1))',
+                                    borderRadius: '15px', /* تقليل نصف القطر */
+                                    border: '3px solid rgba(251, 191, 36, 0.4)',
+                                    padding: '10px',
+                                    marginBottom: '8px'
+                                }
+                            },
+                                React.createElement('div', {
+                                    style: {
+                                        fontSize: '3.5rem', /* تقليل حجم الحرف */
+                                        fontWeight: '900',
+                                        color: '#fbbf24',
+                                        marginBottom: '5px'
+                                    }
+                                }, letter.toUpperCase()),
+                                React.createElement('div', {
+                                    style: {
+                                        fontSize: '1.8rem', /* تقليل حجم الرقم */
+                                        fontWeight: '800',
+                                        color: '#60a5fa',
+                                        background: 'rgba(0, 0, 0, 0.3)',
+                                        padding: '5px 10px',
+                                        borderRadius: '8px'
+                                    }
+                                }, alphabetOrder)
+                            ),
+
+                            React.createElement('div', {
+                                style: {
+                                    display: 'grid',
+                                    gridTemplateColumns: '1fr 1fr',
+                                    gap: '12px', /* تقليل الفجوات */
+                                    width: '100%'
+                                }
+                            },
+                                React.createElement('div', {
+                                    style: {
+                                        background: 'rgba(255, 255, 255, 0.07)',
+                                        padding: '12px', /* تقليل الحشوة */
+                                        borderRadius: '12px',
+                                        border: '2px solid rgba(255, 255, 255, 0.12)',
+                                        textAlign: 'center'
+                                    }
+                                },
+                                    React.createElement('div', {
+                                        style: {
+                                            fontSize: '1.1rem', /* تقليل حجم النص */
+                                            color: '#94a3b8',
+                                            marginBottom: '6px',
+                                            fontWeight: '700'
+                                        }
+                                    }, 'الترتيب الأبجدي'),
+                                    React.createElement('div', {
+                                        style: {
+                                            fontSize: '2rem', /* تقليل حجم الرقم */
+                                            fontWeight: '900',
+                                            color: '#60a5fa'
+                                        }
+                                    }, alphabetOrder)
+                                ),
+                                React.createElement('div', {
+                                    style: {
+                                        background: 'rgba(255, 255, 255, 0.07)',
+                                        padding: '12px', /* تقليل الحشوة */
+                                        borderRadius: '12px',
+                                        border: '2px solid rgba(255, 255, 255, 0.12)',
+                                        textAlign: 'center'
+                                    }
+                                },
+                                    React.createElement('div', {
+                                        style: {
+                                            fontSize: '1.1rem', /* تقليل حجم النص */
+                                            color: '#94a3b8',
+                                            marginBottom: '6px',
+                                            fontWeight: '700'
+                                        }
+                                    }, 'الموقع في الكلمة'),
+                                    React.createElement('div', {
+                                        style: {
+                                            fontSize: '2rem', /* تقليل حجم الرقم */
+                                            fontWeight: '900',
+                                            color: '#fbbf24'
+                                        }
+                                    }, position)
+                                )
+                            ),
+
+                            React.createElement('div', {
+                                style: {
+                                    background: 'rgba(59, 130, 246, 0.2)',
+                                    padding: '15px', /* تقليل الحشوة */
+                                    borderRadius: '14px',
+                                    margin: '12px 0', /* تقليل المسافة */
+                                    border: '3px solid rgba(59, 130, 246, 0.3)',
+                                    textAlign: 'center',
+                                    width: '100%'
+                                }
+                            },
+                                React.createElement('div', {
+                                    style: {
+                                        fontSize: '1.3rem', /* تقليل حجم العنوان */
+                                        fontWeight: '800',
+                                        color: 'white',
+                                        marginBottom: '8px'
+                                    }
+                                }, 'العملية الحسابية'),
+                                React.createElement('div', {
+                                    style: {
+                                        display: 'flex',
+                                        justifyContent: 'center',
+                                        alignItems: 'center',
+                                        gap: '8px', /* تقليل الفجوات */
+                                        fontSize: '2rem', /* تقليل حجم النص */
+                                        fontWeight: '900',
+                                        color: '#22c55e'
+                                    }
+                                },
+                                    React.createElement('span', { style: { background: 'rgba(255, 255, 255, 0.1)', padding: '6px 10px', borderRadius: '8px' } }, alphabetOrder),
+                                    React.createElement('span', { style: { color: '#fbbf24' } }, '×'),
+                                    React.createElement('span', { style: { background: 'rgba(255, 255, 255, 0.1)', padding: '6px 10px', borderRadius: '8px' } }, position),
+                                    React.createElement('span', { style: { color: '#fbbf24' } }, '='),
+                                    React.createElement('span', { style: { background: 'rgba(34, 197, 94, 0.2)', padding: '6px 12px', borderRadius: '8px', border: '2px solid rgba(34, 197, 94, 0.3)' } }, price)
+                                )
+                            ),
+
+                            React.createElement('button', {
+                                onClick: onClose,
+                                style: {
+                                    background: 'linear-gradient(135deg, #ef4444, #dc2626)',
+                                    color: 'white',
+                                    border: 'none',
+                                    padding: '14px 25px', /* تقليل الحشوة */
+                                    borderRadius: '12px',
+                                    fontSize: '1.3rem', /* تقليل حجم الخط */
+                                    fontWeight: '800',
+                                    cursor: 'pointer',
+                                    width: '100%',
+                                    maxWidth: '180px' /* تقليل العرض */
+                                }
+                            }, 'تم الفهم 👌')
+                        )
+                    )
+                ),
+                document.body
+            );
+        }
+
+        // مكون النتيجة النهائية مع زر الحفظ والعودة - مُحسن
+        function FinalResultModal({ isOpen, onClose, player, finalScore, wordDecision, isPriceCorrect, roomCode, onSaveAndReturn }) {
+            if (!isOpen) return null;
+
+            React.useEffect(() => {
+                window.galleryFinalResultBridge = {
+                    saveAndReturn: () => handleSaveAndReturn()
+                };
+                try {
+                    if (window.gallerySocket) {
+                        window.gallerySocket.emit('host_display_control', {
+                            command: 'gallery_final_result_state',
+                            payload: {
+                                player_name: player?.player_name,
+                                final_score: finalScore,
+                                word_decision: wordDecision,
+                                is_price_correct: isPriceCorrect
+                            }
+                        });
+                    }
+                } catch(e) {}
+                return () => {
+                    window.galleryFinalResultBridge = null;
+                };
+            }, [player, finalScore, wordDecision, isPriceCorrect]);
+
+            const handleSaveAndReturn = async () => {
+                try {
+                    // حفظ النتيجة في قاعدة البيانات
+                    const response = await axios.post(`/api/save-score/${roomCode}`, {
+                        player_name: player.player_name,
+                        final_score: finalScore,
+                        word_decision: wordDecision,
+                        price_correct: isPriceCorrect,
+                        submitted_word: player.submitted_word,
+                        suggested_price: player.suggested_price,
+                        evaluation_time: new Date().toISOString()
+                    });
+
+                    if (response.data.success) {
+                        // تشغيل تأثير كونفيتي للاحتفال
+                        confetti({
+                            particleCount: 150,
+                            spread: 80,
+                            origin: { y: 0.6 },
+                            colors: ['#3b82f6', '#1d4ed8', '#60a5fa']
+                        });
+
+                        // الانتظار قليلاً ثم إغلاق النافذة والعودة
+                        setTimeout(() => {
+                            if (onSaveAndReturn) onSaveAndReturn();
+                        }, 800);
+                    } else {
+                        alert('❌ حدث خطأ في حفظ النتيجة');
+                    }
+                } catch (error) {
+                    console.error('Error saving score:', error);
+
+                    // محاكاة الحفظ في حالة عدم وجود API
+                    confetti({
+                        particleCount: 150,
+                        spread: 80,
+                        origin: { y: 0.6 },
+                        colors: ['#3b82f6', '#1d4ed8', '#60a5fa']
+                    });
+
+                    // الانتظار قليلاً ثم إغلاق النافذة والعودة
+                    setTimeout(() => {
+                        if (onSaveAndReturn) onSaveAndReturn();
+                    }, 800);
+                }
+            };
+
+            useEffect(() => {
+                // تأثير كونفيتي عند فتح النافذة
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.5 },
+                    colors: ['#22c55e', '#86efac', '#16a34a']
+                });
+            }, []);
+
+            return ReactDOM.createPortal(
+                React.createElement('div', {
+                    className: 'final-result-modal',
+                    onClick: (e) => {
+                        if (e.target.className === 'final-result-modal') onClose();
+                    }
+                },
+                    React.createElement('div', { className: 'final-result-content' },
+                        // زر الإغلاق
+                        React.createElement('button', {
+                            onClick: onClose,
+                            style: {
+                                position: 'absolute',
+                                top: '15px',
+                                left: '15px',
+                                background: 'linear-gradient(135deg, #ef4444, #dc2626)',
+                                color: 'white',
+                                border: 'none',
+                                width: '40px', /* تقليل الحجم */
+                                height: '40px', /* تقليل الحجم */
+                                borderRadius: '10px', /* تقليل نصف القطر */
+                                fontSize: '1.4rem', /* تقليل حجم الخط */
+                                cursor: 'pointer',
+                                zIndex: 10,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                            }
+                        }, '✕'),
+
+                        // العنوان
+                        React.createElement('div', { className: 'final-result-header' },
+                            React.createElement('h1', {
+                                className: 'final-result-title enhanced-text',
+                                style: {
+                                    fontSize: '1.8rem', /* تقليل حجم العنوان */
+                                    marginBottom: '5px'
+                                }
+                            }, '🏆 النتيجة النهائية')
+                        ),
+
+                        // المحتوى الرئيسي - بدون اسم اللاعب
+                        React.createElement('div', {
+                            className: 'final-result-window'
+                        },
+                            // عرض النتيجة النهائية - بدون اسم اللاعب
+                            React.createElement('div', {
+                                style: {
+                                    background: 'linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1))',
+                                    padding: '15px', /* تقليل الحشوة */
+                                    borderRadius: '16px', /* تقليل نصف القطر */
+                                    margin: '8px 0', /* تقليل المسافة */
+                                    border: '3px solid rgba(34, 197, 94, 0.4)',
+                                    textAlign: 'center',
+                                    width: '100%',
+                                    maxWidth: '320px' /* تقليل العرض */
+                                }
+                            },
+                                React.createElement('div', {
+                                    className: 'final-score-display clear-numbers',
+                                    style: {
+                                        fontSize: '3.5rem', /* تقليل حجم النتيجة */
+                                        margin: '6px 0' /* تقليل المسافة */
+                                    }
+                                }, finalScore || 0),
+                                React.createElement('span', {
+                                    className: 'score-unit',
+                                    style: {
+                                        fontSize: '1.5rem', /* تقليل حجم وحدة النقاط */
+                                        color: '#86efac',
+                                        fontWeight: '600'
+                                    }
+                                }, 'نقطة')
+                            ),
+
+                            // الكلمة والسعر في نفس السطر - التعديل الجديد
+                            React.createElement('div', {
+                                style: {
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    gap: '15px',
+                                    width: '100%',
+                                    maxWidth: '320px',
+                                    margin: '10px 0', /* تقليل المسافة */
+                                    padding: '12px 15px',
+                                    background: 'rgba(255, 255, 255, 0.05)',
+                                    borderRadius: '14px', /* تقليل نصف القطر */
+                                    border: '2px solid rgba(255, 255, 255, 0.1)'
+                                }
+                            },
+                                // الكلمة
+                                React.createElement('div', {
+                                    style: {
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        alignItems: 'center',
+                                        flex: 1,
+                                        gap: '5px' /* تقليل الفجوة */
+                                    }
+                                },
+                                    React.createElement('div', {
+                                        style: {
+                                            fontSize: '1.1rem', /* تقليل حجم العنوان */
+                                            color: '#94a3b8',
+                                            fontWeight: '600'
+                                        }
+                                    }, 'الكلمة'),
+                                    React.createElement('div', {
+                                        style: {
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '8px'
+                                        }
+                                    },
+                                        React.createElement('span', { style: { fontSize: '1.6rem' } }, '📝'),
+                                        React.createElement('span', {
+                                            style: {
+                                                fontSize: '1.8rem',
+                                                color: '#fbbf24',
+                                                fontWeight: '700'
+                                            }
+                                        }, player?.submitted_word || '---')
+                                    ),
+                                    // أيقونة القرار
+                                    React.createElement('div', {
+                                        style: {
+                                            fontSize: '1.8rem',
+                                            color: wordDecision === 'accepted' ? '#22c55e' : '#ef4444',
+                                            fontWeight: '900'
+                                        }
+                                    }, wordDecision === 'accepted' ? '✅' : '❌')
+                                ),
+
+                                // السعر
+                                React.createElement('div', {
+                                    style: {
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        alignItems: 'center',
+                                        flex: 1,
+                                        gap: '5px' /* تقليل الفجوة */
+                                    }
+                                },
+                                    React.createElement('div', {
+                                        style: {
+                                            fontSize: '1.1rem', /* تقليل حجم العنوان */
+                                            color: '#94a3b8',
+                                            fontWeight: '600'
+                                        }
+                                    }, 'السعر'),
+                                    React.createElement('div', {
+                                        style: {
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '8px'
+                                        }
+                                    },
+                                        React.createElement('span', { style: { fontSize: '1.6rem' } }, '💰'),
+                                        React.createElement('span', {
+                                            style: {
+                                                fontSize: '1.8rem',
+                                                color: '#ffffff',
+                                                fontWeight: '700'
+                                            }
+                                        }, player?.suggested_price || '0')
+                                    ),
+                                    // أيقونة الصحة
+                                    React.createElement('div', {
+                                        style: {
+                                            fontSize: '1.8rem',
+                                            color: isPriceCorrect ? '#22c55e' : '#ef4444',
+                                            fontWeight: '900'
+                                        }
+                                    }, isPriceCorrect ? '✅' : '❌')
+                                )
+                            ),
+
+                            // زر الحفظ والعودة
+                            React.createElement('button', {
+                                onClick: handleSaveAndReturn,
+                                style: {
+                                    fontSize: '1.5rem', /* تقليل حجم الخط */
+                                    padding: '14px 25px', /* تقليل الحشوة */
+                                    marginTop: '12px', /* تقليل المسافة */
+                                    background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+                                    color: 'white',
+                                    border: 'none',
+                                    borderRadius: '14px', /* تقليل نصف القطر */
+                                    fontWeight: '800',
+                                    cursor: 'pointer',
+                                    width: '100%',
+                                    maxWidth: '300px', /* تقليل العرض */
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: '8px', /* تقليل الفجوة */
+                                    transition: 'all 0.3s ease'
+                                },
+                                onMouseEnter: (e) => {
+                                    e.target.style.transform = 'translateY(-3px) scale(1.03)';
+                                    e.target.style.boxShadow = '0 15px 35px rgba(59, 130, 246, 0.7)';
+                                    e.target.style.background = 'linear-gradient(135deg, #2563eb, #1e40af)';
+                                },
+                                onMouseLeave: (e) => {
+                                    e.target.style.transform = 'translateY(0) scale(1)';
+                                    e.target.style.boxShadow = 'none';
+                                    e.target.style.background = 'linear-gradient(135deg, #3b82f6, #1d4ed8)';
+                                }
+                            },
+                                React.createElement('span', { style: { fontSize: '1.6rem' } }, '💾'), /* تقليل حجم الأيقونة */
+                                React.createElement('span', null, 'حفظ والعودة')
+                            )
+                        )
+                    )
+                ),
+                document.body
+            );
+        }
+
+        // المكون الرئيسي
+        function PublicDisplayHall() {
+            const [players, setPlayers] = useState([]);
+            const [roomCode, setRoomCode] = useState('');
+            const [evaluatedPlayers, setEvaluatedPlayers] = useState(new Set());
+            const [selectedPlayer, setSelectedPlayer] = useState(null);
+            const [showEvaluation, setShowEvaluation] = useState(false);
+            const [showTargetWord, setShowTargetWord] = useState(false);
+            const [showWinner, setShowWinner] = useState(false);
+            const [targetWord, setTargetWord] = useState('');
+            const [targetPrice, setTargetPrice] = useState(0);
+            const [revealCount, setRevealCount] = useState(0);
+            const [isFullscreen, setIsFullscreen] = useState(false);
+            const [showCalculation, setShowCalculation] = useState(false);
+            const [calculationData, setCalculationData] = useState(null);
+            const [showFinalResultModal, setShowFinalResultModal] = useState(false);
+            const [finalResultData, setFinalResultData] = useState(null);
+            const [finalWinnerData, setFinalWinnerData] = useState(null);
+
+            useEffect(() => {
+                const handleFullscreenChange = () => {
+                    setIsFullscreen(!!document.fullscreenElement);
+                };
+
+                document.addEventListener('fullscreenchange', handleFullscreenChange);
+                return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+            }, []);
+
+            useEffect(() => {
+                const urlParams = new URLSearchParams(window.location.search);
+                let room = urlParams.get('room');
+                if (!room) {
+                    room = localStorage.getItem('goldenOneLastRoom');
+                }
+
+                let intervalId = null;
+                const initRoom = async () => {
+                    let activeRoom = room;
+                    if (!activeRoom) {
+                        try {
+                            const res = await axios.get('/api/rooms');
+                            if (res.data && res.data.length > 0) {
+                                activeRoom = res.data[0].room_code;
+                            }
+                        } catch (e) {
+                            console.warn('Could not fetch latest room:', e);
+                        }
+                    }
+
+                    if (activeRoom) {
+                        setRoomCode(activeRoom);
+                        loadPlayers(activeRoom);
+                        intervalId = setInterval(() => loadPlayers(activeRoom), 4000);
+                    }
+                };
+
+                initRoom();
+                return () => {
+                    if (intervalId) clearInterval(intervalId);
+                };
+            }, []);
+
+            const loadPlayers = async (room) => {
+                try {
+                    const response = await axios.get(`/api/rooms/${room}/answers`);
+                    if (response.data && Array.isArray(response.data)) {
+                        setPlayers(response.data);
+                        const alreadyEvaluated = response.data
+                            .filter(p => p.evaluated || (p.is_word_accepted !== null && p.is_word_accepted !== undefined) || (p.final_score !== null && p.final_score > 0))
+                            .map(p => p.player_name);
+                        if (alreadyEvaluated.length > 0) {
+                            setEvaluatedPlayers(prev => new Set([...prev, ...alreadyEvaluated]));
+                        }
+                        try {
+                            if (window.gallerySocket) {
+                                window.gallerySocket.emit('host_display_control', {
+                                    room_code: room || 'GLOBAL',
+                                    command: 'gallery_players_updated',
+                                    payload: { players: response.data }
+                                });
+                            }
+                        } catch(e) {}
+                    }
+                } catch (error) {
+                    console.error('Error loading players:', error);
+                }
+            };
+
+            useEffect(() => {
+                window.galleryBridge = {
+                    refreshPlayers: () => loadPlayers(roomCode),
+                    revealTargetWord: () => revealTargetWordHandler(true),
+                    showWinner: (winnerData = null) => {
+                        setShowEvaluation(false);
+                        setShowCalculation(false);
+                        setShowFinalResultModal(false);
+                        setShowTargetWord(false);
+                        setFinalWinnerData(winnerData);
+                        setShowWinner(true);
+                    },
+                    clearEvaluations: () => setEvaluatedPlayers(new Set()),
+                    closeCalculation: () => {
+                        setShowCalculation(false);
+                        setCalculationData(null);
+                    },
+                    selectPlayer: async (pName) => {
+                        let target = players.find(p => p.player_name && p.player_name.trim().toLowerCase() === String(pName).trim().toLowerCase());
+                        if (!target && roomCode) {
+                            try {
+                                const res = await axios.get(`/api/rooms/${roomCode}/answers`);
+                                if (res.data && Array.isArray(res.data)) {
+                                    setPlayers(res.data);
+                                    target = res.data.find(p => p.player_name && p.player_name.trim().toLowerCase() === String(pName).trim().toLowerCase());
+                                }
+                            } catch (e) {}
+                        }
+                        if (target) openPlayerEvaluation(target);
+                    },
+                    saveAndCloseEvaluation: (pName) => {
+                        const nameToMark = pName || selectedPlayer?.player_name;
+                        if (nameToMark) {
+                            setEvaluatedPlayers(prev => new Set([...prev, nameToMark]));
+                        }
+                        setShowEvaluation(false);
+                        setShowFinalResultModal(false);
+                        setShowCalculation(false);
+                        setCalculationData(null);
+                        setSelectedPlayer(null);
+                        loadPlayers(roomCode);
+                    },
+                    closeAllModals: () => {
+                        setShowEvaluation(false);
+                        setShowFinalResultModal(false);
+                        setShowCalculation(false);
+                        setCalculationData(null);
+                        setShowTargetWord(false);
+                        setShowWinner(false);
+                        setSelectedPlayer(null);
+                    }
+                };
+            }, [roomCode, players]);
+
+            const openPlayerEvaluation = (player) => {
+                setSelectedPlayer(player);
+                setShowEvaluation(true);
+
+                // إشعار ريموت الأستاذ بفتح تقييم هذا المتسابق لمزامنة النافذتين
+                try {
+                    if (window.gallerySocket) {
+                        window.gallerySocket.emit('host_display_control', {
+                            room_code: roomCode || 'GLOBAL',
+                            command: 'gallery_player_selected_on_screen',
+                            payload: { player: player, player_name: player.player_name }
+                        });
+                    }
+                } catch(e) {}
+
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 100,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#3b82f6', '#f59e0b', '#22c55e']
+                    });
+                }, 300);
+            };
+
+            const closeEvaluationAndReturn = () => {
+                const closingPlayer = selectedPlayer?.player_name;
+                setShowEvaluation(false);
+                setSelectedPlayer(null);
+                try {
+                    if (window.gallerySocket && closingPlayer) {
+                        window.gallerySocket.emit('host_display_control', {
+                            command: 'gallery_eval_closed',
+                            payload: { player_name: closingPlayer, source: 'screen_close' }
+                        });
+                    }
+                } catch(e) {}
+            };
+
+            const openCalculationDetails = (letter, position, price, language) => {
+                setCalculationData({ letter, position, price, language });
+                setShowCalculation(true);
+            };
+
+            const revealTargetWordHandler = async (force = false) => {
+                if (!force && revealCount >= 3) {
+                    alert('لقد استنفذت عدد مرات الكشف المسموح بها');
+                    return;
+                }
+
+                try {
+                    const codeToFetch = roomCode || 'CURRENT';
+                    const response = await axios.get(`/api/game/target-word/${codeToFetch}`);
+                    if (response.data && response.data.success) {
+                        const word = response.data.target_word;
+                        const lang = response.data.language || (/[a-zA-Z]/.test(word) ? 'fr' : 'ar');
+                        setTargetWord(word);
+                        setTargetPrice(response.data.calculated_price || calculateWordPrice(word, lang));
+
+                        setRevealCount(prev => prev + 1);
+                        setShowEvaluation(false);
+                        setShowCalculation(false);
+                        setShowFinalResultModal(false);
+                        setShowWinner(false);
+                        setShowTargetWord(true);
+
+                        confetti({
+                            particleCount: 200,
+                            spread: 100,
+                            origin: { y: 0.5 },
+                            colors: ['#f59e0b', '#fbbf24', '#fde047']
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error revealing target word:', error);
+                    alert('تعذر استرجاع الكلمة المستهدفة من الخادم. يرجى التأكد من تشغيل الغرفة.');
+                }
+            };
+
+            const calculateWordPrice = (word, language) => {
+                if (!word) return 0;
+
+                const arabicOrder = {
+                    'ا': 1, 'ب': 2, 'ت': 3, 'ث': 4, 'ج': 5, 'ح': 6, 'خ': 7, 'د': 8, 'ذ': 9, 'ر': 10,
+                    'ز': 11, 'س': 12, 'ش': 13, 'ص': 14, 'ض': 15, 'ط': 16, 'ظ': 17, 'ع': 18, 'غ': 19,
+                    'ف': 20, 'ق': 21, 'ك': 22, 'ل': 23, 'م': 24, 'ن': 25, 'ه': 26, 'و': 27, 'ي': 28
+                };
+
+                const englishOrder = {};
+                'abcdefghijklmnopqrstuvwxyz'.split('').forEach((letter, index) => {
+                    englishOrder[letter] = index + 1;
+                });
+
+                let total = 0;
+                for (let i = 0; i < word.length; i++) {
+                    const char = word[i].toLowerCase();
+                    const order = language === 'ar'
+                        ? (arabicOrder[char] || 0)
+                        : (englishOrder[char] || 0);
+                    total += order * (i + 1);
+                }
+                return total;
+            };
+
+            const toggleFullscreen = () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else {
+                    document.exitFullscreen();
+                }
+            };
+
+            const getAvatar = (name) => {
+                const avatars = ['👦', '👧', '👨', '👩', '🧑', '👨‍🎓', '👩‍🎓', '👨‍💼', '👩‍💼'];
+                const index = name.charCodeAt(0) % avatars.length;
+                return avatars[index];
+            };
+
+            const handleSaveFinalScore = () => {
+                setShowFinalResultModal(false);
+                setFinalResultData(null);
+                // إضافة اللاعب إلى قائمة المقيمين
+                if (finalResultData?.player) {
+                    setEvaluatedPlayers(prev => new Set([...prev, finalResultData.player.player_name]));
+                }
+                // العودة إلى صفحة اللاعبين الرئيسية
+                setShowEvaluation(false);
+                setSelectedPlayer(null);
+            };
+
+            const totalPlayers = players.length;
+            const evaluatedCount = evaluatedPlayers.size;
+            const pendingCount = totalPlayers - evaluatedCount;
+
+            return React.createElement('div', { className: 'main-screen' },
+                React.createElement('button', {
+                    className: 'fullscreen-btn',
+                    onClick: toggleFullscreen
+                }, isFullscreen ? '⤢' : '⤡'),
+
+                React.createElement('div', { className: 'container' },
+                    React.createElement('header', { className: 'main-header' },
+                        React.createElement('h1', { className: 'main-title enhanced-text' }, '🎮 الصالة الرئيسية للعرض الجماعي'),
+                        React.createElement('div', { className: 'room-info' },
+                            React.createElement('div', {
+                                style: {
+                                    fontSize: '1.3rem', /* تقليل حجم الخط */
+                                    color: '#94a3b8',
+                                    fontWeight: '600'
+                                }
+                            }, 'رقم الغرفة:'),
+                            React.createElement('div', { className: 'room-code clear-numbers' }, roomCode || '1234')
+                        )
+                    ),
+
+                    React.createElement('div', { className: 'stats-grid' },
+                        React.createElement('div', { className: 'stat-card' },
+                            React.createElement('div', { className: 'stat-icon' }, '👥'),
+                            React.createElement('div', { className: 'stat-label enhanced-text' }, 'إجمالي اللاعبين'),
+                            React.createElement('div', { className: 'stat-value clear-numbers' }, totalPlayers)
+                        ),
+                        React.createElement('div', { className: 'stat-card' },
+                            React.createElement('div', { className: 'stat-icon' }, '✅'),
+                            React.createElement('div', { className: 'stat-label enhanced-text' }, 'تم التقييم'),
+                            React.createElement('div', { className: 'stat-value clear-numbers' }, evaluatedCount)
+                        ),
+                        React.createElement('div', { className: 'stat-card' },
+                            React.createElement('div', { className: 'stat-icon' }, '⏳'),
+                            React.createElement('div', { className: 'stat-label enhanced-text' }, 'قيد الانتظار'),
+                            React.createElement('div', { className: 'stat-value clear-numbers' }, pendingCount)
+                        ),
+                        React.createElement('div', { className: 'stat-card' },
+                            React.createElement('div', { className: 'stat-icon' }, '🔍'),
+                            React.createElement('div', { className: 'stat-label enhanced-text' }, 'مرات كشف الكلمة'),
+                            React.createElement('div', { className: 'stat-value clear-numbers' }, `${revealCount}/3`)
+                        )
+                    ),
+
+                    React.createElement('div', { className: 'players-grid' },
+                        players.length === 0
+                            ? React.createElement('div', {
+                                className: 'waiting-message'
+                            }, '⏳ في انتظار وصول اللاعبين...')
+                            : players.map((player, index) =>
+                                React.createElement('div', {
+                                    key: index,
+                                    className: `player-card ${evaluatedPlayers.has(player.player_name) ? 'evaluated' : ''}`,
+                                    onClick: () => openPlayerEvaluation(player)
+                                },
+                                    React.createElement('div', { className: 'player-avatar' },
+                                        getAvatar(player.player_name)
+                                    ),
+                                    React.createElement('div', { className: 'player-name enhanced-text' }, player.player_name),
+                                    React.createElement('div', { className: 'player-status' },
+                                        evaluatedPlayers.has(player.player_name) ? '✅ تم التقييم' : '👆 اضغط للتقييم'
+                                    )
+                                )
+                            )
+                    ),
+
+                    React.createElement('div', { className: 'controls-bar' },
+                        React.createElement('button', {
+                            className: 'control-button primary',
+                            onClick: () => loadPlayers(roomCode)
+                        },
+                            '🔄', 'تحديث القائمة'
+                        ),
+                        React.createElement('button', {
+                            className: 'control-button warning',
+                            onClick: revealTargetWordHandler,
+                            disabled: revealCount >= 3
+                        },
+                            '🔍', revealCount >= 3 ? 'تم الاستنفاذ' : `كشف الكلمة (${3 - revealCount})`
+                        ),
+                        React.createElement('button', {
+                            className: 'control-button danger',
+                            onClick: () => {
+                                if (window.confirm('هل تريد مسح جميع التقييمات؟')) {
+                                    setEvaluatedPlayers(new Set());
+                                }
+                            },
+                            disabled: evaluatedPlayers.size === 0
+                        },
+                            '🗑️', 'مسح التقييمات'
+                        ),
+                        React.createElement('button', {
+                            className: 'control-button winner',
+                            onClick: () => setShowWinner(true)
+                        },
+                            '👑', 'تحديد الفائز'
+                        )
+                    )
+                ),
+
+                showEvaluation && selectedPlayer && React.createElement(EvaluationWindow, {
+                    player: selectedPlayer,
+                    onClose: closeEvaluationAndReturn,
+                    onShowCalculation: openCalculationDetails,
+                    onShowFinalResult: (data) => {
+                        setFinalResultData(data);
+                        setShowFinalResultModal(true);
+                    }
+                }),
+
+                showCalculation && calculationData && React.createElement(CalculationDetails, {
+                    isOpen: showCalculation,
+                    onClose: () => {
+                        setShowCalculation(false);
+                        setCalculationData(null);
+                    },
+                    letter: calculationData.letter,
+                    position: calculationData.position,
+                    price: calculationData.price,
+                    language: calculationData.language
+                }),
+
+                showTargetWord && React.createElement(TargetWordWindow, {
+                    word: targetWord,
+                    price: targetPrice,
+                    onClose: () => setShowTargetWord(false)
+                }),
+
+                showFinalResultModal && React.createElement(FinalResultModal, {
+                    isOpen: showFinalResultModal,
+                    onClose: () => {
+                        setShowFinalResultModal(false);
+                        setFinalResultData(null);
+                    },
+                    onSaveAndReturn: handleSaveFinalScore,
+                    roomCode: roomCode,
+                    player: finalResultData?.player,
+                    finalScore: finalResultData?.finalScore,
+                    wordDecision: finalResultData?.wordDecision,
+                    isPriceCorrect: finalResultData?.isPriceCorrect
+                }),
+
+                showWinner && React.createElement(WinnerWindow, {
+                    players: players,
+                    evaluatedPlayers: evaluatedPlayers,
+                    initialWinner: finalWinnerData,
+                    onClose: () => {
+                        setShowWinner(false);
+                        setFinalWinnerData(null);
+                    },
+                    roomCode: roomCode
+                })
+            );
+        }
+
+        // نافذة التقييم مع زر الشاشة الكاملة
+        function EvaluationWindow({ player, onClose, onShowCalculation, onShowFinalResult }) {
+            const [step, setStep] = useState('scrambled');
+            const [language, setLanguage] = useState('ar');
+            const [clickedLetters, setClickedLetters] = useState({});
+            const [accumulatedScore, setAccumulatedScore] = useState(0);
+            const [wordDecision, setWordDecision] = useState(null);
+            const [letterOrders, setLetterOrders] = useState({});
+            const [isEvaluationFullscreen, setIsEvaluationFullscreen] = useState(false);
+
+            const clickedLettersRef = React.useRef({});
+            clickedLettersRef.current = clickedLetters;
+
+            const broadcastEval = (extra = {}) => {
+                try {
+                    if (window.gallerySocket) {
+                        window.gallerySocket.emit('host_display_control', {
+                            command: 'gallery_eval_state',
+                            payload: {
+                                player_name: player.player_name,
+                                submitted_word: player.submitted_word,
+                                suggested_price: player.suggested_price,
+                                scrambled_letters: player.scrambled_letters,
+                                word_decision: wordDecision,
+                                step: step,
+                                ...extra
+                            }
+                        });
+                    }
+                } catch(e) {}
+            };
+
+            useEffect(() => {
+                const arabicRegex = /[\u0600-\u06FF]/;
+                setLanguage(arabicRegex.test(player.submitted_word) ? 'ar' : 'en');
+
+                // حساب الترتيب الأبجدي لكل حرف
+                const orders = {};
+                player.submitted_word.split('').forEach((letter, index) => {
+                    orders[index] = getAlphabetOrder(letter);
+                });
+                setLetterOrders(orders);
+
+                window.galleryEvaluationBridge = {
+                    revealWordStep: () => {
+                        setStep('revealed');
+                        broadcastEval({ step: 'revealed' });
+                    },
+                    revealLetter: (index) => {
+                        setStep('revealed');
+                        const idx = parseInt(index, 10);
+                        if (!isNaN(idx) && player && player.submitted_word) {
+                            const letters = player.submitted_word.split('');
+                            if (idx >= 0 && idx < letters.length) {
+                                const letter = letters[idx];
+                                const pos = idx + 1;
+                                const price = calculateLetterPrice(letter, pos);
+                                const alreadyClicked = clickedLettersRef.current[idx];
+                                if (!alreadyClicked) {
+                                    clickedLettersRef.current[idx] = true;
+                                    setClickedLetters(prev => ({ ...prev, [idx]: true }));
+                                    setAccumulatedScore(prev => prev + price);
+                                }
+                                if (window.soundEffects) window.soundEffects.playClick();
+                                if (onShowCalculation) {
+                                    onShowCalculation(letter, pos, price, language);
+                                }
+                                broadcastEval({ step: 'revealed', last_letter_index: idx });
+                            }
+                        }
+                    },
+                    revealAllLetters: () => {
+                        setStep('revealed');
+                        const allClicked = {};
+                        let total = 0;
+                        if (player && player.submitted_word) {
+                            player.submitted_word.split('').forEach((letter, idx) => {
+                                allClicked[idx] = true;
+                                clickedLettersRef.current[idx] = true;
+                                total += calculateLetterPrice(letter, idx + 1);
+                            });
+                        }
+                        setClickedLetters(allClicked);
+                        setAccumulatedScore(total);
+                        if (window.soundEffects) window.soundEffects.playCorrect();
+                        broadcastEval({ step: 'revealed', all_revealed: true, accumulated_score: total });
+                    },
+                    acceptWord: () => {
+                        if (window.galleryBridge && window.galleryBridge.closeCalculation) {
+                            window.galleryBridge.closeCalculation();
+                        }
+                        setWordDecision('accepted');
+                        if (window.soundEffects) window.soundEffects.playCorrect();
+                        confetti({
+                            particleCount: 80,
+                            spread: 60,
+                            origin: { y: 0.6 },
+                            colors: ['#22c55e', '#86efac']
+                        });
+                        broadcastEval({ word_decision: 'accepted' });
+                    },
+                    rejectWord: () => {
+                        if (window.galleryBridge && window.galleryBridge.closeCalculation) {
+                            window.galleryBridge.closeCalculation();
+                        }
+                        setWordDecision('rejected');
+                        if (window.soundEffects) window.soundEffects.playWrong();
+                        broadcastEval({ word_decision: 'rejected' });
+                    },
+                    calculateResult: () => {
+                        if (window.galleryBridge && window.galleryBridge.closeCalculation) {
+                            window.galleryBridge.closeCalculation();
+                        }
+                        handleCalculateFinalResult();
+                    }
+                };
+
+                broadcastEval({ step: step, word_decision: wordDecision });
+
+                return () => {
+                    window.galleryEvaluationBridge = null;
+                };
+            }, [player, wordDecision, step]);
+
+            const getAlphabetOrder = (letter) => {
+                if (language === 'ar') {
+                    const arabicOrder = {
+                        'ا': 1, 'ب': 2, 'ت': 3, 'ث': 4, 'ج': 5, 'ح': 6, 'خ': 7, 'د': 8, 'ذ': 9, 'ر': 10,
+                        'ز': 11, 'س': 12, 'ش': 13, 'ص': 14, 'ض': 15, 'ط': 16, 'ظ': 17, 'ع': 18, 'غ': 19,
+                        'ف': 20, 'ق': 21, 'ك': 22, 'ل': 23, 'م': 24, 'ن': 25, 'ه': 26, 'و': 27, 'ي': 28
+                    };
+                    return arabicOrder[letter] || 0;
+                } else {
+                    const charCode = letter.toLowerCase().charCodeAt(0);
+                    if (charCode >= 97 && charCode <= 122) {
+                        return charCode - 96;
+                    }
+                    return 0;
+                }
+            };
+
+            const calculateLetterPrice = (letter, position) => {
+                const order = getAlphabetOrder(letter);
+                return order * position;
+            };
+
+            const handleLetterClick = (letter, position, index) => {
+                const alreadyClicked = clickedLettersRef.current[index];
+                if (!alreadyClicked) {
+                    clickedLettersRef.current[index] = true;
+                    const price = calculateLetterPrice(letter, position);
+                    setClickedLetters(prev => ({ ...prev, [index]: true }));
+                    setAccumulatedScore(prev => prev + price);
+                    broadcastEval({ last_letter_index: index });
+                }
+                if (window.soundEffects) window.soundEffects.playClick();
+                if (onShowCalculation) {
+                    onShowCalculation(letter, position, calculateLetterPrice(letter, position), language);
+                }
+            };
+
+            const calculateTotalWordPrice = () => {
+                let total = 0;
+                for (let i = 0; i < player.submitted_word.length; i++) {
+                    total += calculateLetterPrice(player.submitted_word[i], i + 1);
+                }
+                return total;
+            };
+
+            const handleCalculateFinalResult = () => {
+                const totalPrice = calculateTotalWordPrice();
+                const isPriceCorrect = totalPrice === player.suggested_price;
+
+                let score = 0;
+                if (wordDecision === 'accepted' && isPriceCorrect) {
+                    score = totalPrice;
+                } else if (wordDecision === 'accepted' || isPriceCorrect) {
+                    score = Math.floor(totalPrice / 2);
+                }
+
+                // تمرير البيانات إلى النافذة الجديدة
+                if (onShowFinalResult) {
+                    onShowFinalResult({
+                        player: player,
+                        finalScore: score,
+                        wordDecision: wordDecision,
+                        isPriceCorrect: isPriceCorrect
+                    });
+                }
+            };
+
+            const toggleEvaluationFullscreen = () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                    setIsEvaluationFullscreen(true);
+                } else {
+                    document.exitFullscreen();
+                    setIsEvaluationFullscreen(false);
+                }
+            };
+
+            return ReactDOM.createPortal(
+                React.createElement('div', { className: 'evaluation-modal' },
+                    React.createElement('div', { className: 'evaluation-content' },
+                        // زر الشاشة الكاملة
+                        React.createElement('button', {
+                            className: 'evaluation-fullscreen-btn',
+                            onClick: toggleEvaluationFullscreen
+                        }, isEvaluationFullscreen ? '⤢' : '⤡'),
+
+                        React.createElement('div', { className: 'evaluation-layout' },
+                            React.createElement('button', {
+                                onClick: onClose,
+                                style: {
+                                    position: 'absolute',
+                                    top: '15px',
+                                    left: '15px',
+                                    background: 'linear-gradient(135deg, #ef4444, #dc2626)',
+                                    color: 'white',
+                                    border: 'none',
+                                    width: '45px',
+                                    height: '45px',
+                                    borderRadius: '12px',
+                                    fontSize: '1.6rem',
+                                    cursor: 'pointer',
+                                    zIndex: 10
+                                }
+                            }, '✕'),
+
+                            step === 'scrambled' && React.createElement('div', { className: 'evaluation-section' },
+                                React.createElement('div', { style: { textAlign: 'center', marginBottom: '20px' } },
+                                    React.createElement('h2', {
+                                        style: {
+                                            fontSize: '2rem',
+                                            color: '#fbbf24',
+                                            marginBottom: '20px'
+                                        }
+                                    }, '🔤 الكلمة المشوشة'),
+                                    React.createElement('div', {
+                                        style: {
+                                            display: 'flex',
+                                            justifyContent: 'center',
+                                            gap: '15px', /* زيادة المسافة بين الحروف */
+                                            flexWrap: 'wrap',
+                                            margin: '25px 0' /* زيادة المسافة */
+                                        }
+                                    },
+                                        (player.scrambled_letters || '').split('').map((letter, i) =>
+                                            React.createElement('div', {
+                                                key: i,
+                                                className: 'letter-display-box',
+                                                style: { cursor: 'pointer' },
+                                                onClick: () => {
+                                                    setStep('revealed');
+                                                    if (window.soundEffects) window.soundEffects.playClick();
+                                                    broadcastEval({ step: 'revealed' });
+                                                }
+                                            },
+                                                React.createElement('div', {
+                                                    style: {
+                                                        fontSize: '3.2rem', /* زيادة حجم الحرف */
+                                                        fontWeight: '900',
+                                                        color: '#fbbf24', /* لون ذهبي */
+                                                        marginBottom: '5px',
+                                                        textShadow: '0 0 10px rgba(251, 191, 36, 0.5)'
+                                                    }
+                                                }, letter),
+                                                React.createElement('div', {
+                                                    style: {
+                                                        fontSize: '1.4rem', /* زيادة حجم الرقم */
+                                                        fontWeight: '700',
+                                                        color: '#ffffff', /* لون أبيض */
+                                                        background: 'rgba(251, 191, 36, 0.2)', /* خلفية ذهبية شفافة */
+                                                        padding: '5px 10px',
+                                                        borderRadius: '8px',
+                                                        border: '1px solid rgba(251, 191, 36, 0.3)'
+                                                    }
+                                                }, getAlphabetOrder(letter))
+                                            )
+                                        )
+                                    )
+                                ),
+                                React.createElement('button', {
+                                    onClick: () => {
+                                        setStep('revealed');
+                                        if (window.soundEffects) window.soundEffects.playClick();
+                                        broadcastEval({ step: 'revealed' });
+                                    },
+                                    style: {
+                                        background: 'linear-gradient(135deg, #3b82f6, #1d4ed8)',
+                                        color: 'white',
+                                        border: 'none',
+                                        padding: '16px 30px',
+                                        borderRadius: '14px',
+                                        fontSize: '1.5rem',
+                                        fontWeight: '800',
+                                        cursor: 'pointer',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '10px',
+                                        margin: '20px auto',
+                                        minWidth: '220px'
+                                    }
+                                },
+                                    '👁️', 'كشف الكلمة'
+                                )
+                            ),
+
+                            step === 'revealed' && React.createElement('div', { className: 'evaluation-section' },
+                                React.createElement('div', {
+                                    style: {
+                                        textAlign: 'center',
+                                        marginBottom: '15px'
+                                    }
+                                },
+                                    React.createElement('h1', {
+                                        style: {
+                                            fontSize: '2.2rem',
+                                            color: '#ffffff',
+                                            marginBottom: '10px',
+                                            fontWeight: '900'
+                                        }
+                                    }, player.player_name)
+                                ),
+
+                                React.createElement('div', { style: { textAlign: 'center', marginBottom: '15px' } },
+                                    React.createElement('div', {
+                                        style: {
+                                            fontSize: '1.5rem',
+                                            color: '#86efac',
+                                            fontWeight: '600',
+                                            marginBottom: '5px'
+                                        }
+                                    }, 'النقاط المتراكمة'),
+                                    React.createElement('div', {
+                                        style: {
+                                            fontSize: '2.5rem',
+                                            fontWeight: '900',
+                                            color: '#22c55e',
+                                            marginTop: '5px'
+                                        }
+                                    }, accumulatedScore)
+                                ),
+
+                                React.createElement('div', {
+                                    style: {
+                                        display: 'flex',
+                                        justifyContent: 'center',
+                                        flexWrap: 'wrap',
+                                        gap: '15px', /* زيادة المسافة */
+                                        margin: '20px 0' /* زيادة المسافة */
+                                    }
+                                },
+                                    player.submitted_word.split('').map((letter, i) => {
+                                        const order = letterOrders[i] || 0;
+                                        return React.createElement('div', {
+                                            key: i,
+                                            style: {
+                                                textAlign: 'center',
+                                                cursor: 'pointer'
+                                            },
+                                            onClick: () => handleLetterClick(letter, i + 1, i)
+                                        },
+                                            React.createElement('div', {
+                                                className: 'letter-display-box',
+                                                style: {
+                                                    background: clickedLetters[i]
+                                                        ? 'linear-gradient(135deg, rgba(34, 197, 94, 0.3), rgba(34, 197, 94, 0.2))'
+                                                        : 'linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(251, 191, 36, 0.1))',
+                                                    borderColor: clickedLetters[i]
+                                                        ? 'rgba(34, 197, 94, 0.5)'
+                                                        : 'rgba(251, 191, 36, 0.4)' /* لون ذهبي */
+                                                }
+                                            },
+                                                React.createElement('div', {
+                                                    style: {
+                                                        fontSize: '3.2rem', /* زيادة حجم الحرف */
+                                                        fontWeight: '900',
+                                                        color: clickedLetters[i] ? '#22c55e' : '#fbbf24', /* لون ذهبي */
+                                                        marginBottom: '5px',
+                                                        textShadow: clickedLetters[i]
+                                                            ? '0 0 10px rgba(34, 197, 94, 0.5)'
+                                                            : '0 0 10px rgba(251, 191, 36, 0.5)'
+                                                    }
+                                                }, letter),
+                                                React.createElement('div', {
+                                                    style: {
+                                                        fontSize: '1.4rem', /* زيادة حجم الرقم */
+                                                        fontWeight: '700',
+                                                        color: '#ffffff',
+                                                        background: clickedLetters[i]
+                                                            ? 'rgba(34, 197, 94, 0.2)'
+                                                            : 'rgba(251, 191, 36, 0.2)',
+                                                        padding: '5px 10px',
+                                                        borderRadius: '8px',
+                                                        border: clickedLetters[i]
+                                                            ? '1px solid rgba(34, 197, 94, 0.3)'
+                                                            : '1px solid rgba(251, 191, 36, 0.3)'
+                                                    }
+                                                }, order)
+                                            )
+                                        );
+                                    })
+                                ),
+
+                                React.createElement('div', { className: 'compact-grid' },
+                                    React.createElement('div', { className: 'compact-item' },
+                                        React.createElement('h3', {
+                                            style: {
+                                                fontSize: '1.4rem',
+                                                color: '#cbd5e1',
+                                                marginBottom: '12px',
+                                                fontWeight: '600'
+                                            }
+                                        }, '📝 الكلمة المقترحة'),
+                                        React.createElement('div', {
+                                            style: {
+                                                fontSize: '2.2rem',
+                                                fontWeight: '900',
+                                                color: '#fbbf24',
+                                                marginBottom: '12px'
+                                            }
+                                        }, player.submitted_word)
+                                    ),
+                                    React.createElement('div', { className: 'compact-item' },
+                                        React.createElement('h3', {
+                                            style: {
+                                                fontSize: '1.4rem',
+                                                color: '#cbd5e1',
+                                                marginBottom: '12px',
+                                                fontWeight: '600'
+                                            }
+                                        }, '💰 السعر المقترح'),
+                                        React.createElement('div', {
+                                            style: {
+                                                fontSize: '2.2rem',
+                                                fontWeight: '900',
+                                                color: '#ffffff',
+                                                marginBottom: '12px'
+                                            }
+                                        }, player.suggested_price)
+                                    )
+                                ),
+
+                                Object.keys(clickedLetters).length === player.submitted_word.length &&
+                                !wordDecision && React.createElement('div', { className: 'evaluation-controls' },
+                                    React.createElement('button', {
+                                        onClick: () => {
+                                            setWordDecision('accepted');
+                                            if (window.soundEffects) window.soundEffects.playCorrect();
+                                            confetti({
+                                                particleCount: 80,
+                                                spread: 60,
+                                                origin: { y: 0.6 },
+                                                colors: ['#22c55e', '#86efac']
+                                            });
+                                        },
+                                        className: 'evaluation-control-button accept'
+                                    },
+                                        '✅', 'قبول الكلمة'
+                                    ),
+                                    React.createElement('button', {
+                                        onClick: () => {
+                                            setWordDecision('rejected');
+                                            if (window.soundEffects) window.soundEffects.playWrong();
+                                        },
+                                        className: 'evaluation-control-button reject'
+                                    },
+                                        '❌', 'رفض الكلمة'
+                                    )
+                                ),
+
+                                wordDecision && React.createElement('div', { style: { textAlign: 'center', marginTop: '20px' } },
+                                    React.createElement('button', {
+                                        onClick: handleCalculateFinalResult,
+                                        style: {
+                                            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
+                                            color: 'white',
+                                            border: 'none',
+                                            padding: '16px 30px',
+                                            borderRadius: '14px',
+                                            fontSize: '1.5rem',
+                                            fontWeight: '800',
+                                            cursor: 'pointer',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '10px',
+                                            margin: '0 auto',
+                                            minWidth: '220px'
+                                        }
+                                    },
+                                        '🏆', 'حساب النتيجة النهائية'
+                                    )
+                                )
+                            )
+                        )
+                    )
+                ),
+                document.body
+            );
+        }
+
+        // نافذة الكلمة المستهدفة
+        function TargetWordWindow({ word, price, onClose }) {
+            const [countdown, setCountdown] = useState(20);
+
+            useEffect(() => {
+                const timer = setInterval(() => {
+                    setCountdown(prev => {
+                        if (prev <= 1) {
+                            clearInterval(timer);
+                            onClose();
+                            return 0;
+                        }
+                        return prev - 1;
+                    });
+                }, 1000);
+
+                return () => clearInterval(timer);
+            }, [onClose]);
+
+            return ReactDOM.createPortal(
+                React.createElement('div', { className: 'evaluation-modal' },
+                    React.createElement('div', {
+                        className: 'evaluation-content',
+                        style: { maxWidth: '600px' }
+                    },
+                        React.createElement('div', {
+                            style: {
+                                fontSize: '4rem',
+                                marginBottom: '15px',
+                                textAlign: 'center'
+                            }
+                        }, '🎯'),
+                        React.createElement('h1', {
+                            style: {
+                                fontSize: '2.2rem',
+                                color: '#fbbf24',
+                                marginBottom: '15px',
+                                textAlign: 'center'
+                            }
+                        }, 'الكلمة المستهدفة'),
+
+                        React.createElement('div', {
+                            style: {
+                                fontSize: '4rem',
+                                fontWeight: '900',
+                                color: '#fbbf24',
+                                margin: '25px 0',
+                                textAlign: 'center',
+                                letterSpacing: '2px'
+                            }
+                        }, word),
+
+                        React.createElement('div', {
+                            style: {
+                                background: 'rgba(34, 197, 94, 0.25)',
+                                padding: '20px',
+                                borderRadius: '18px',
+                                margin: '20px 0',
+                                border: '3px solid rgba(34, 197, 94, 0.4)',
+                                textAlign: 'center'
+                            }
+                        },
+                            React.createElement('div', {
+                                style: {
+                                    fontSize: '1.6rem',
+                                    color: '#fbbf24',
+                                    marginBottom: '10px',
+                                    fontWeight: '700'
+                                }
+                            }, '💰 سعر الكلمة'),
+                            React.createElement('div', {
+                                style: {
+                                    fontSize: '3.5rem',
+                                    fontWeight: '900',
+                                    color: '#22c55e',
+                                    textShadow: '0 4px 20px rgba(0, 0, 0, 0.5)'
+                                }
+                            }, `${price} نقطة`)
+                        ),
+
+                        React.createElement('div', {
+                            style: {
+                                fontSize: '1.4rem',
+                                color: '#94a3b8',
+                                marginTop: '20px',
+                                textAlign: 'center'
+                            }
+                        },
+                            `⏳ ستختفي النافذة خلال ${countdown} ثانية`
+                        ),
+
+                        React.createElement('button', {
+                            onClick: onClose,
+                            style: {
+                                marginTop: '15px',
+                                padding: '14px 28px',
+                                background: 'linear-gradient(135deg, #ef4444, #dc2626)',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '14px',
+                                fontSize: '1.4rem',
+                                fontWeight: '800',
+                                cursor: 'pointer',
+                                display: 'block',
+                                margin: '20px auto'
+                            }
+                        }, 'إغلاق 🚪')
+                    )
+                ),
+                document.body
+            );
+        }
+
+        // =====================================================================
+        // نافذة مبروك الفائز النهائي مع الاحتفالية الشاملة على المسلاط
+        // =====================================================================
+        function WinnerWindow({ players, evaluatedPlayers, onClose, roomCode, initialWinner }) {
+            const [isDetermining, setIsDetermining] = useState(false);
+            const [winner, setWinner] = useState(initialWinner || null);
+            const [tieWinners, setTieWinners] = useState([]);
+            const [error, setError] = useState(null);
+
+            const triggerScreenCelebration = () => {
+                try {
+                    if (window.soundEffects) {
+                        if (typeof window.soundEffects.playWinnerFanfare === 'function') {
+                            window.soundEffects.playWinnerFanfare();
+                        } else if (typeof window.soundEffects.playFanfare === 'function') {
+                            window.soundEffects.playFanfare();
+                        }
+                    }
+                } catch(e) {}
+
+                if (typeof confetti === 'function') {
+                    // الانفجار الأول الاحتفالي
+                    confetti({
+                        particleCount: 350,
+                        spread: 130,
+                        origin: { y: 0.5 },
+                        colors: ['#fbbf24', '#f59e0b', '#8b5cf6', '#ec4899', '#22c55e']
+                    });
+                    // الانفجار الثاني
+                    setTimeout(() => {
+                        confetti({
+                            particleCount: 220,
+                            spread: 100,
+                            origin: { y: 0.4 },
+                            colors: ['#ffd700', '#ffaa00', '#ffffff', '#3b82f6']
+                        });
+                    }, 450);
+                    // الانفجار الثالث
+                    setTimeout(() => {
+                        confetti({
+                            particleCount: 260,
+                            spread: 140,
+                            origin: { y: 0.6 }
+                        });
+                    }, 900);
+                }
+            };
+
+            const determineAndSaveWinner = async () => {
+                setIsDetermining(true);
+                setError(null);
+
+                try {
+                    const rCode = roomCode || 'GLOBAL';
+                    let foundWinner = null;
+
+                    try {
+                        await axios.post(`/api/game/determine-winner/${rCode}`);
+                        const res = await axios.get(`/api/game/final-results/${rCode}`);
+                        if (res.data && res.data.success && Array.isArray(res.data.results) && res.data.results.length > 0) {
+                            const topScore = res.data.results[0].final_score || 0;
+                            const ties = res.data.results.filter(r => (r.final_score || 0) === topScore && topScore > 0);
+                            if (ties.length > 1) {
+                                setTieWinners(ties);
+                                foundWinner = ties[0];
+                            } else {
+                                foundWinner = res.data.winner || res.data.results[0];
+                            }
+                        }
+                    } catch(e1) {
+                        console.warn('Fallback to admin determine:', e1);
+                    }
+
+                    if (!foundWinner) {
+                        const response = await axios.post('/api/admin/determine-winners', {
+                            room_code: rCode,
+                            timestamp: new Date().toISOString()
+                        });
+                        if (response.data.success) {
+                            const winnersResponse = await axios.get('/api/admin/show-winners');
+                            const allWinners = winnersResponse.data || [];
+                            const roomWinners = allWinners.filter(w => w.room === rCode);
+                            if (roomWinners.length > 0) {
+                                if (roomWinners.length > 1) {
+                                    setTieWinners(roomWinners);
+                                    foundWinner = roomWinners[0];
+                                } else {
+                                    foundWinner = roomWinners[0];
+                                }
+                            }
+                        }
+                    }
+
+                    if (foundWinner) {
+                        setWinner(foundWinner);
+                        triggerScreenCelebration();
+                    } else {
+                        setError('⚠️ لم يتم العثور على نتائج مكتملة بعد لتحديد الفائز');
+                    }
+                } catch (error) {
+                    console.error('Error determining winner:', error);
+                    setError('❌ خطأ في الاتصال بالخادم: ' + error.message);
+                } finally {
+                    setIsDetermining(false);
+                }
+            };
+
+            useEffect(() => {
+                if (initialWinner) {
+                    setWinner(initialWinner);
+                    triggerScreenCelebration();
+                } else {
+                    determineAndSaveWinner();
+                }
+            }, [initialWinner]);
+
+            const renderTieWinners = () => {
+                if (!tieWinners.length) return null;
+
+                return React.createElement('div', {
+                    style: {
+                        background: 'rgba(245, 158, 11, 0.2)',
+                        padding: '18px',
+                        borderRadius: '16px',
+                        margin: '15px 0',
+                        border: '2px solid rgba(245, 158, 11, 0.5)',
+                        textAlign: 'center'
+                    }
+                },
+                    React.createElement('div', {
+                        style: {
+                            fontSize: '1.5rem',
+                            color: '#fbbf24',
+                            marginBottom: '10px',
+                            fontWeight: '800'
+                        }
+                    }, '🏆 تعادل بالمركز الأول بين الأبطال التاليين:'),
+                    ...tieWinners.map((w, index) =>
+                        React.createElement('div', {
+                            key: index,
+                            style: {
+                                fontSize: '1.8rem',
+                                color: '#ffffff',
+                                padding: '10px',
+                                margin: '8px 0',
+                                background: 'rgba(255, 255, 255, 0.1)',
+                                borderRadius: '12px',
+                                border: '1px solid rgba(255, 255, 255, 0.2)',
+                                fontWeight: '800'
+                            }
+                        },
+                            `🥇 ${w.player || w.player_name} — "${w.word || w.submitted_word}" (${w.score || w.final_score || 0} نقطة)`
+                        )
+                    )
+                );
+            };
+
+            const renderSingleWinner = () => {
+                if (!winner) return null;
+
+                const pName = winner.player || winner.player_name || 'بطل الجولة';
+                const pWord = winner.word || winner.submitted_word || '---';
+                const pScore = winner.score || winner.final_score || 0;
+
+                return React.createElement('div', {
+                    style: {
+                        background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(139, 92, 246, 0.25))',
+                        padding: '30px 25px',
+                        borderRadius: '22px',
+                        margin: '20px 0',
+                        border: '3px solid #fbbf24',
+                        boxShadow: '0 0 35px rgba(251, 191, 36, 0.4)',
+                        textAlign: 'center',
+                        animation: 'scaleIn 0.5s ease-out'
+                    }
+                },
+                    React.createElement('div', {
+                        style: {
+                            fontSize: '1.3rem',
+                            color: '#fef08a',
+                            fontWeight: '800',
+                            marginBottom: '8px'
+                        }
+                    }, '👑 المركز الأول - بطل المسابقة:'),
+                    React.createElement('div', {
+                        style: {
+                            fontSize: '3.6rem',
+                            color: '#ffffff',
+                            marginBottom: '14px',
+                            fontWeight: '900',
+                            textShadow: '0 4px 18px rgba(0, 0, 0, 0.7), 0 0 25px rgba(251, 191, 36, 0.6)'
+                        }
+                    }, pName),
+                    React.createElement('div', {
+                        style: {
+                            fontSize: '2.2rem',
+                            color: '#fbbf24',
+                            marginBottom: '10px',
+                            fontWeight: '800'
+                        }
+                    }, `الكلمة المقترحة: ${pWord}`),
+                    React.createElement('div', {
+                        style: {
+                            fontSize: '2.4rem',
+                            color: '#34d399',
+                            marginTop: '12px',
+                            fontWeight: '900',
+                            textShadow: '0 2px 10px rgba(0, 0, 0, 0.6)'
+                        }
+                    }, `🏅 النتيجة المستحقة: ${pScore} نقطة`),
+                    React.createElement('div', {
+                        style: {
+                            background: 'rgba(255, 255, 255, 0.08)',
+                            borderRadius: '14px',
+                            padding: '12px 16px',
+                            marginTop: '18px',
+                            fontSize: '1.3rem',
+                            color: '#fde047',
+                            fontWeight: '800',
+                            border: '1px solid rgba(251, 191, 36, 0.4)'
+                        }
+                    }, '🎉 بطل مسابقة الكلمة الذهبية! مبارك الفوز والتألق 🌟')
+                );
+            };
+
+            return ReactDOM.createPortal(
+                React.createElement('div', { className: 'evaluation-modal' },
+                    React.createElement('div', {
+                        className: 'evaluation-content',
+                        style: {
+                            maxWidth: '620px',
+                            border: '3px solid #fbbf24',
+                            boxShadow: '0 0 50px rgba(251, 191, 36, 0.45)',
+                            background: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)',
+                            borderRadius: '24px',
+                            padding: '30px'
+                        }
+                    },
+                        React.createElement('button', {
+                            onClick: onClose,
+                            style: {
+                                position: 'absolute',
+                                top: '15px',
+                                left: '15px',
+                                background: 'linear-gradient(135deg, #ef4444, #dc2626)',
+                                color: 'white',
+                                border: 'none',
+                                width: '45px',
+                                height: '45px',
+                                borderRadius: '12px',
+                                fontSize: '1.6rem',
+                                cursor: 'pointer',
+                                zIndex: 10
+                            }
+                        }, '✕'),
+
+                        React.createElement('div', {
+                            style: {
+                                fontSize: '5rem',
+                                marginBottom: '10px',
+                                textAlign: 'center',
+                                filter: 'drop-shadow(0 4px 12px rgba(251, 191, 36, 0.5))'
+                            }
+                        }, '👑'),
+
+                        React.createElement('h1', {
+                            style: {
+                                fontSize: '2.6rem',
+                                color: '#fbbf24',
+                                marginBottom: '15px',
+                                textAlign: 'center',
+                                fontWeight: '900',
+                                textShadow: '0 4px 15px rgba(251, 191, 36, 0.5)'
+                            }
+                        }, 'مبروك! الفائز النهائي'),
+
+                        error && React.createElement('div', {
+                            style: {
+                                background: 'rgba(239, 68, 68, 0.2)',
+                                padding: '15px',
+                                borderRadius: '12px',
+                                margin: '15px 0',
+                                border: '2px solid rgba(239, 68, 68, 0.4)',
+                                textAlign: 'center'
+                            }
+                        },
+                            React.createElement('div', {
+                                style: {
+                                    fontSize: '1.3rem',
+                                    color: '#ffffff',
+                                    fontWeight: '600'
+                                }
+                            }, error)
+                        ),
+
+                        isDetermining && !winner && React.createElement('div', {
+                            style: {
+                                textAlign: 'center',
+                                padding: '30px'
+                            }
+                        },
+                            React.createElement('div', {
+                                style: {
+                                    fontSize: '3rem',
+                                    marginBottom: '15px',
+                                    animation: 'float 2s ease-in-out infinite'
+                                }
+                            }, '⏳'),
+                            React.createElement('div', {
+                                style: {
+                                    fontSize: '1.6rem',
+                                    color: '#fbbf24',
+                                    fontWeight: '700'
+                                }
+                            }, 'جاري فرز النتائج وتحديد الفائز النهائي...')
+                        ),
+
+                        winner && (
+                            tieWinners.length > 1
+                                ? renderTieWinners()
+                                : renderSingleWinner()
+                        ),
+
+                        winner && React.createElement('button', {
+                            onClick: onClose,
+                            style: {
+                                background: 'linear-gradient(135deg, #22c55e, #16a34a)',
+                                color: 'white',
+                                border: 'none',
+                                padding: '16px 30px',
+                                borderRadius: '14px',
+                                fontSize: '1.6rem',
+                                fontWeight: '800',
+                                cursor: 'pointer',
+                                display: 'block',
+                                margin: '20px auto 0 auto',
+                                minWidth: '240px',
+                                transition: 'all 0.3s ease'
+                            },
+                            onMouseEnter: (e) => {
+                                e.target.style.transform = 'translateY(-3px) scale(1.03)';
+                                e.target.style.boxShadow = '0 15px 35px rgba(34, 197, 94, 0.5)';
+                            },
+                            onMouseLeave: (e) => {
+                                e.target.style.transform = 'translateY(0) scale(1)';
+                                e.target.style.boxShadow = 'none';
+                            }
+                        }, '👌 إغلاق التتويج')
+                    )
+                ),
+                document.body
+            );
+        }
+
+        // تشغيل التطبيق
+        ReactDOM.render(React.createElement(PublicDisplayHall), document.getElementById('root'));
+
+        // الاستماع لأوامر تحكم ريموت الأستاذ للتنقل بين الواجهات والتحكم بالصالة والتقييم
+        try {
+            const urlParams = new URLSearchParams(window.location.search);
+            const roomCodeParam = (urlParams.get('room') || localStorage.getItem('goldenOneLastRoom') || '').toUpperCase();
+            const gallerySocket = io();
+            window.gallerySocket = gallerySocket;
+
+            gallerySocket.on('connect', () => {
+                gallerySocket.emit('join_game_room', {
+                    room_code: roomCodeParam || 'GLOBAL',
+                    role: 'gallery'
+                });
+            });
+
+            function handleGalleryCommand(cmd, payload) {
+                if (!window.galleryBridge) {
+                    setTimeout(() => handleGalleryCommand(cmd, payload), 150);
+                    return;
+                }
+                switch (cmd) {
+                    case 'gallery_refresh':
+                        window.galleryBridge.refreshPlayers();
+                        break;
+                    case 'gallery_reveal_word':
+                        window.galleryBridge.revealTargetWord();
+                        break;
+                    case 'gallery_determine_winner':
+                    case 'gallery_declare_final_winner':
+                        window.galleryBridge.showWinner(payload ? (payload.winner || payload) : null);
+                        break;
+                    case 'confetti':
+                        if (typeof confetti === 'function') {
+                            confetti({ particleCount: 220, spread: 110, origin: { y: 0.5 } });
+                        }
+                        break;
+                    case 'gallery_clear_evaluations':
+                        window.galleryBridge.clearEvaluations();
+                        break;
+                    case 'gallery_select_player':
+                        if (payload && payload.player_name) {
+                            window.galleryBridge.selectPlayer(payload.player_name);
+                        }
+                        break;
+                    case 'gallery_accept_word':
+                        if (window.galleryEvaluationBridge) window.galleryEvaluationBridge.acceptWord();
+                        break;
+                    case 'gallery_reject_word':
+                        if (window.galleryEvaluationBridge) window.galleryEvaluationBridge.rejectWord();
+                        break;
+                    case 'gallery_calculate_result':
+                        if (window.galleryEvaluationBridge) window.galleryEvaluationBridge.calculateResult();
+                        break;
+                    case 'gallery_reveal_letter':
+                        if (window.galleryEvaluationBridge && window.galleryEvaluationBridge.revealLetter) {
+                            window.galleryEvaluationBridge.revealLetter(payload.index);
+                        }
+                        break;
+                    case 'gallery_save_and_return':
+                    case 'gallery_save_score':
+                        if (window.galleryFinalResultBridge && window.galleryFinalResultBridge.saveAndReturn) {
+                            window.galleryFinalResultBridge.saveAndReturn();
+                        } else if (window.galleryBridge && window.galleryBridge.saveAndCloseEvaluation) {
+                            window.galleryBridge.saveAndCloseEvaluation(payload ? payload.player_name : null);
+                        }
+                        break;
+                    case 'gallery_reveal_step':
+                        if (window.galleryEvaluationBridge && window.galleryEvaluationBridge.revealWordStep) {
+                            window.galleryEvaluationBridge.revealWordStep();
+                        }
+                        break;
+                    case 'gallery_reveal_all_letters':
+                        if (window.galleryEvaluationBridge && window.galleryEvaluationBridge.revealAllLetters) {
+                            window.galleryEvaluationBridge.revealAllLetters();
+                        }
+                        break;
+                    case 'gallery_close_modal':
+                        window.galleryBridge.closeAllModals();
+                        break;
+                    case 'gallery_request_sync':
+                        window.galleryBridge.refreshPlayers();
+                        break;
+                }
+            }
+
+            gallerySocket.on('display_control_command', (data) => {
+                const cmd = data.command;
+                const payload = data.payload || {};
+                const rCode = data.room_code || roomCodeParam;
+                if (cmd === 'set_mode') {
+                    if (payload.mode === 'gallery') return;
+                    if (payload.mode === 'game') {
+                        window.location.href = '/display' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
+                    } else if (payload.mode === 'leaders') {
+                        window.location.href = '/team-leaders' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
+                    } else if (payload.mode === 'home') {
+                        window.location.href = '/';
+                    } else {
+                        window.location.href = '/display' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
+                    }
+                } else if (cmd === 'redirect' && payload.url) {
+                    window.location.href = payload.url;
+                } else {
+                    handleGalleryCommand(cmd, payload);
+                }
+            });
+
+            window.addEventListener('message', (event) => {
+                if (event.data && event.data.type === 'stage_command') {
+                    handleGalleryCommand(event.data.command, event.data.payload || {});
+                }
+            });
+        } catch (e) {
+            console.warn('Socket navigation error on players_gallery:', e);
+        }
+    </script>
+</body>
+</html>

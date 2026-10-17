@@ -1,0 +1,174 @@
+"""
+Golden One - Models Package
+يحتوي هذا الملف على جميع نماذج قاعدة البيانات (SQLAlchemy Models) بشكل مباشر وموحد
+"""
+try:
+    from datetime import UTC
+except ImportError:
+    from datetime import timezone
+    UTC = timezone.utc
+
+from datetime import datetime
+from .. import db
+
+
+class Game(db.Model):
+    __tablename__ = 'game'
+
+    id = db.Column(db.Integer, primary_key=True)
+    language = db.Column(db.String(2), nullable=False, default='ar')
+    quote = db.Column(db.String(500), nullable=False, default='')
+    target_word = db.Column(db.String(100), nullable=False)
+    scrambled_letters = db.Column(db.String(100), nullable=False)
+
+    players = db.relationship('Player', backref='game', lazy=True, cascade='all, delete-orphan')
+    answers = db.relationship('Answer', backref='game', lazy=True, cascade='all, delete-orphan')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'language': self.language,
+            'quote': self.quote,
+            'target_word': self.target_word,
+            'scrambled_letters': self.scrambled_letters
+        }
+
+
+class Player(db.Model):
+    __tablename__ = 'player'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(100), nullable=True)
+    game_id = db.Column(db.Integer, db.ForeignKey('game.id'), nullable=True)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+
+    answers = db.relationship('Answer', backref='player', lazy=True, cascade='all, delete-orphan')
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'email': self.email,
+            'game_id': self.game_id,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'answers_count': len(self.answers) if self.answers else 0
+        }
+
+
+class Answer(db.Model):
+    __tablename__ = 'answer'
+
+    id = db.Column(db.Integer, primary_key=True)
+    player_id = db.Column(db.Integer, db.ForeignKey('player.id'), nullable=True)
+    game_id = db.Column(db.Integer, db.ForeignKey('game.id'), nullable=True)
+    room_code = db.Column(db.String(6), nullable=True)
+    submitted_word = db.Column(db.String(100), nullable=False)
+    suggested_price = db.Column(db.Integer, nullable=False, default=0)
+    calculated_price = db.Column(db.Integer, nullable=False, default=0)
+    final_score = db.Column(db.Integer, default=0)
+    is_valid = db.Column(db.Boolean, default=False)
+    uses_valid_letters = db.Column(db.Boolean, default=False)
+    language = db.Column(db.String(10), default='ar')
+    scrambled_letters = db.Column(db.String(100), nullable=False)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+    player_rank = db.Column(db.Integer, nullable=True)
+    is_winner = db.Column(db.Boolean, default=False)
+    is_word_accepted = db.Column(db.Boolean, nullable=True)
+    is_price_correct = db.Column(db.Boolean, nullable=True)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'player_id': self.player_id,
+            'player_name': self.player.name if self.player else 'غير معروف',
+            'game_id': self.game_id,
+            'room_code': self.room_code,
+            'submitted_word': self.submitted_word,
+            'suggested_price': self.suggested_price,
+            'calculated_price': self.calculated_price,
+            'final_score': self.final_score,
+            'is_valid': self.is_valid,
+            'uses_valid_letters': self.uses_valid_letters,
+            'is_word_accepted': self.is_word_accepted,
+            'is_price_correct': self.is_price_correct,
+            'player_rank': self.player_rank,
+            'is_winner': self.is_winner,
+            'language': self.language,
+            'scrambled_letters': self.scrambled_letters,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+
+class Quote(db.Model):
+    __tablename__ = 'quote'
+
+    id = db.Column(db.Integer, primary_key=True)
+    text = db.Column(db.String(500), nullable=False)
+    language = db.Column(db.String(2), nullable=False, default='ar')
+    category = db.Column(db.String(50), nullable=False, default='عام')
+    is_active = db.Column(db.Boolean, default=True)
+    author = db.Column(db.String(100), nullable=False, default='حكمة')
+    age_group = db.Column(db.String(20), default='kids')
+    likes_count = db.Column(db.Integer, default=0)
+    views_count = db.Column(db.Integer, default=0)
+    educational_level = db.Column(db.String(50), default='التعليم المتوسط والابتدائي')
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+
+    @property
+    def quote(self):
+        return self.text
+
+    @quote.setter
+    def quote(self, val):
+        self.text = val
+
+    def to_dict(self):
+        text_val = self.text or ''
+        return {
+            'id': self.id,
+            'text': text_val,
+            'quote': text_val,
+            'language': self.language or 'ar',
+            'category': self.category or 'عام',
+            'is_active': bool(self.is_active) if self.is_active is not None else True,
+            'author': self.author or 'حكمة',
+            'age_group': self.age_group or 'kids',
+            'likes_count': self.likes_count or 0,
+            'views_count': self.views_count or 0,
+            'educational_level': self.educational_level or 'التعليم المتوسط والابتدائي',
+            'created_at': self.created_at.isoformat() if hasattr(self, 'created_at') and self.created_at else None
+        }
+
+
+class Room(db.Model):
+    __tablename__ = 'room'
+
+    id = db.Column(db.Integer, primary_key=True)
+    room_code = db.Column(db.String(6), unique=True, nullable=False)
+    room_name = db.Column(db.String(100), nullable=True)
+    quote = db.Column(db.String(500), nullable=False, default='')
+    target_word = db.Column(db.String(50), nullable=False, default='')
+    scrambled_letters = db.Column(db.String(200), nullable=False, default='')
+    letter_order = db.Column(db.JSON, nullable=False, default=dict)
+    language = db.Column(db.String(2), nullable=False, default='ar')
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+
+    def __repr__(self):
+        return f'<Room {self.room_code}>'
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'room_code': self.room_code,
+            'room_name': self.room_name,
+            'quote': self.quote,
+            'target_word': self.target_word,
+            'scrambled_letters': self.scrambled_letters,
+            'letter_order': self.letter_order or {},
+            'language': self.language,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+
+__all__ = ['Game', 'Player', 'Answer', 'Quote', 'Room']

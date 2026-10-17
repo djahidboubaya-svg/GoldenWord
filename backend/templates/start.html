@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكلمة الذهبية — بوابة انطلاق المسابقة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        :root {
+            --gold-primary: #ffd700;
+            --gold-dark: #f59e0b;
+            --gold-glow: rgba(255, 215, 0, 0.45);
+            --bg-dark: #0a0f1d;
+            --card-bg: rgba(15, 23, 42, 0.85);
+            --input-bg: rgba(30, 41, 59, 0.7);
+            --border-glow: rgba(255, 215, 0, 0.3);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 20%, #1e293b 0%, #0a0f1d 75%, #050811 100%);
+            min-height: 100vh;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* الحروف العربية العائمة في الخلفية */
+        .floating-letters {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-letter {
+            position: absolute;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: rgba(255, 215, 0, 0.18);
+            text-shadow: 0 0 25px rgba(255, 215, 0, 0.35);
+            animation: floatUp 22s infinite linear;
+            user-select: none;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(105vh) rotate(0deg) scale(0.9);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.55;
+            }
+            85% {
+                opacity: 0.55;
+            }
+            100% {
+                transform: translateY(-120px) rotate(360deg) scale(1.15);
+                opacity: 0;
+            }
+        }
+
+        /* الحاوية الرئيسية للتطبيق */
+        .start-wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        /* بطاقة الانطلاق الزجاجية الفاخرة */
+        .portal-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid var(--border-glow);
+            border-radius: 28px;
+            padding: 40px 45px;
+            box-shadow: 0 25px 65px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 215, 0, 0.12);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .portal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #f59e0b, #ffd700, #38bdf8, #ffd700, #f59e0b);
+            background-size: 200% 100%;
+            animation: gradientMove 4s linear infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+
+        /* ترويسة البوابة */
+        .portal-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 215, 0, 0.12);
+            color: var(--gold-primary);
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.15);
+        }
+
+        .main-title {
+            font-size: 3rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 15%, #ffd700 70%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+            filter: drop-shadow(0 2px 10px rgba(255, 215, 0, 0.4));
+        }
+
+        .main-subtitle {
+            color: #cbd5e1;
+            font-size: 1.15rem;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        /* حقول النموذج */
+        .form-section {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #f1f5f9;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .field-label i {
+            color: var(--gold-primary);
+            font-size: 1.1rem;
+        }
+
+        .required-star {
+            color: #ef4444;
+            font-weight: 800;
+        }
+
+        /* خيارات نوع المؤسسة (بطاقات ثنائية) */
+        .institution-type-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .inst-type-card {
+            background: var(--input-bg);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 18px 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 8px;
+            position: relative;
+            user-select: none;
+        }
+
+        .inst-type-card:hover {
+            border-color: rgba(255, 215, 0, 0.5);
+            background: rgba(40, 53, 76, 0.85);
+            transform: translateY(-2px);
+        }
+
+        .inst-type-card.active {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(245, 158, 11, 0.1));
+            border-color: var(--gold-primary);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .inst-type-card .icon-bubble {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: var(--gold-primary);
+            transition: all 0.3s ease;
+        }
+
+        .inst-type-card.active .icon-bubble {
+            background: var(--gold-primary);
+            color: #0f172a;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .inst-type-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .inst-type-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .radio-indicator {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .inst-type-card.active .radio-indicator {
+            border-color: var(--gold-primary);
+            background: var(--gold-primary);
+        }
+
+        .inst-type-card.active .radio-indicator::after {
+            content: '✓';
+            color: #0f172a;
+            font-size: 0.75rem;
+            font-weight: 900;
+        }
+
+        /* حقول الإدخال النصية */
+        .input-control-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-control-wrap .input-icon {
+            position: absolute;
+            right: 18px;
+            color: var(--gold-primary);
+            font-size: 1.1rem;
+            pointer-events: none;
+            transition: color 0.3s ease;
+        }
+
+        .styled-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            padding: 14px 50px 14px 18px;
+            color: #ffffff;
+            font-size: 1.05rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .styled-input:focus {
+            border-color: var(--gold-primary);
+            background: rgba(30, 41, 59, 0.95);
+            box-shadow: 0 0 18px rgba(255, 215, 0, 0.25);
+        }
+
+        .styled-input::placeholder {
+            color: #64748b;
+            font-weight: 400;
+        }
+
+        /* خيارات الدور / الصفة (أستاذ أو منشط) */
+        .role-selector-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .role-card {
+            background: var(--input-bg);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 14px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .role-card:hover {
+            border-color: rgba(56, 189, 248, 0.5);
+            background: rgba(40, 53, 76, 0.85);
+        }
+
+        .role-card.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(14, 165, 233, 0.1));
+            border-color: #38bdf8;
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.25);
+        }
+
+        .role-icon {
+            font-size: 1.8rem;
+        }
+
+        .role-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .role-name {
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: #ffffff;
+        }
+
+        .role-card.active .role-name {
+            color: #38bdf8;
+        }
+
+        .role-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* صف ثنائي للاسم والإيميل */
+        .two-cols-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* رسائل الخطأ */
+        .error-hint {
+            color: #f87171;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .error-hint.show {
+            display: flex;
+        }
+
+        /* زر الدخول الرئيسي */
+        .submit-btn-wrap {
+            margin-top: 10px;
+        }
+
+        .enter-game-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ffd700 0%, #f59e0b 60%, #d97706 100%);
+            color: #0f172a;
+            border: none;
+            border-radius: 18px;
+            padding: 18px 30px;
+            font-size: 1.45rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 12px 35px rgba(245, 158, 11, 0.4), 0 0 25px rgba(255, 215, 0, 0.3);
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .enter-game-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: 0.6s;
+        }
+
+        .enter-game-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 18px 45px rgba(245, 158, 11, 0.55), 0 0 35px rgba(255, 215, 0, 0.45);
+        }
+
+        .enter-game-btn:hover::before {
+            left: 100%;
+        }
+
+        .enter-game-btn:active {
+            transform: translateY(1px) scale(0.99);
+        }
+
+        .enter-game-btn.loading {
+            pointer-events: none;
+            opacity: 0.9;
+        }
+
+        .btn-sub-note {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        /* روابط سريعة في الأسفل */
+        .quick-links-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .quick-link-pill {
+            background: rgba(255, 255, 255, 0.06);
+            color: #cbd5e1;
+            padding: 8px 16px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .quick-link-pill:hover {
+            background: rgba(255, 215, 0, 0.15);
+            color: var(--gold-primary);
+            border-color: rgba(255, 215, 0, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* التجاوب مع شاشات الهواتف */
+        @media (max-width: 640px) {
+            .portal-card {
+                padding: 28px 20px;
+                border-radius: 22px;
+            }
+
+            .main-title {
+                font-size: 2.3rem;
+            }
+
+            .main-subtitle {
+                font-size: 1rem;
+            }
+
+            .institution-type-grid,
+            .role-selector-grid,
+            .two-cols-row {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .enter-game-btn {
+                font-size: 1.25rem;
+                padding: 16px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- حروف عربية تطفو في الخلفية لتعزيز الهوية التلفزيونية -->
+    <div class="floating-letters" id="floatingLetters"></div>
+
+    <div class="start-wrapper">
+        <div class="portal-card">
+            <!-- ترويسة البوابة -->
+            <div class="portal-header">
+                <div class="brand-badge">
+                    <i class="fas fa-crown"></i>
+                    <span>بوابة الانطلاق الرسمية للجلسة</span>
+                </div>
+                <h1 class="main-title">🏆 الكلمة الذهبية</h1>
+                <p class="main-subtitle">المسابقة التلفزيونية التعليمية والتربوية التفاعلية للأفواج</p>
+            </div>
+
+            <!-- نموذج التسجيل وبدء الجلسة -->
+            <form id="startSessionForm" class="form-section" onsubmit="handleStartSession(event)">
+
+                <!-- 1. اختيار نوع المؤسسة: تعليمية أو ثقافية -->
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="fas fa-building"></i>
+                        <span>نوع المؤسسة</span>
+                        <span class="required-star">*</span>
+                    </label>
+                    <div class="institution-type-grid">
+                        <!-- مؤسسة تعليمية -->
+                        <div class="inst-type-card active" id="cardEducational" onclick="selectInstitutionType('educational')">
+                            <div class="radio-indicator"></div>
+                            <div class="icon-bubble">🏫</div>
+                            <div class="inst-type-title">مؤسسة تعليمية</div>
+                            <div class="inst-type-desc">مدرسة ابتدائية • متوسطة • ثانوية • جامعة • معهد تكوين</div>
+                        </div>
+
+                        <!-- مؤسسة ثقافية -->
+                        <div class="inst-type-card" id="cardCultural" onclick="selectInstitutionType('cultural')">
+                            <div class="radio-indicator"></div>
+                            <div class="icon-bubble">🏛️</div>
+                            <div class="inst-type-title">مؤسسة ثقافية</div>
+                            <div class="inst-type-desc">دار ثقافة • مركب شبابي • جمعية • نادٍ ترفيهي أو مسرح</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="institutionType" name="institutionType" value="educational">
+                </div>
+
+                <!-- 2. حقل اسم المؤسسة -->
+                <div class="field-group">
+                    <label class="field-label" for="institutionName">
+                        <i class="fas fa-graduation-cap"></i>
+                        <span>اسم المؤسسة</span>
+                        <span class="required-star">*</span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <input
+                            type="text"
+                            id="institutionName"
+                            name="institutionName"
+                            class="styled-input"
+                            placeholder="مثال: ثانوية العقيد لطفي / دار الثقافة مولود معمري"
+                            autocomplete="organization"
+                            required
+                        >
+                        <i class="fas fa-school input-icon" id="institutionIcon"></i>
+                    </div>
+                    <div class="error-hint" id="instNameError">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>يرجى كتابة اسم المؤسسة بدقة لإبرازه في لوحة التحكم وشاشة المسابقة.</span>
+                    </div>
+                </div>
+
+                <!-- 3. صف حقل اسم المستخدم وحقل البريد الإلكتروني -->
+                <div class="two-cols-row">
+                    <!-- اسم المستخدم -->
+                    <div class="field-group">
+                        <label class="field-label" for="userName">
+                            <i class="fas fa-user-circle"></i>
+                            <span>اسم المستخدم</span>
+                            <span class="required-star">*</span>
+                        </label>
+                        <div class="input-control-wrap">
+                            <input
+                                type="text"
+                                id="userName"
+                                name="userName"
+                                class="styled-input"
+                                placeholder="مثال: أ. بن سالم أحمد"
+                                autocomplete="name"
+                                required
+                            >
+                            <i class="fas fa-user input-icon"></i>
+                        </div>
+                        <div class="error-hint" id="userNameError">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>يرجى إدخال اسم المستخدم.</span>
+                        </div>
+                    </div>
+
+                    <!-- البريد الإلكتروني -->
+                    <div class="field-group">
+                        <label class="field-label" for="userEmail">
+                            <i class="fas fa-envelope"></i>
+                            <span>البريد الإلكتروني</span>
+                            <span class="required-star">*</span>
+                        </label>
+                        <div class="input-control-wrap">
+                            <input
+                                type="email"
+                                id="userEmail"
+                                name="userEmail"
+                                class="styled-input"
+                                placeholder="example@institution.dz"
+                                autocomplete="email"
+                                required
+                            >
+                            <i class="fas fa-at input-icon"></i>
+                        </div>
+                        <div class="error-hint" id="userEmailError">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>يرجى كتابة بريد إلكتروني صحيح (مثال: name@domain.com).</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. اختيار الصفة: أستاذ أو منشط -->
+                <div class="field-group">
+                    <label class="field-label">
+                        <i class="fas fa-id-badge"></i>
+                        <span>الصفة في المسابقة</span>
+                        <span class="required-star">*</span>
+                    </label>
+                    <div class="role-selector-grid">
+                        <!-- خيار أستاذ -->
+                        <div class="role-card active" id="roleTeacher" onclick="selectUserRole('teacher')">
+                            <div class="role-icon">👨‍🏫</div>
+                            <div class="role-info">
+                                <div class="role-name">أستاذ / مؤطر تربوي</div>
+                                <div class="role-desc">إشراف وتوجيه القسم وتقييم الفرق التعليمية</div>
+                            </div>
+                        </div>
+
+                        <!-- خيار منشط -->
+                        <div class="role-card" id="roleHost" onclick="selectUserRole('host')">
+                            <div class="role-icon">🎤</div>
+                            <div class="role-info">
+                                <div class="role-name">منشط / مقدم الحفل</div>
+                                <div class="role-desc">إدارة الأجواء التلفزيونية والتفاعل الحماسي مع الجمهور</div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="userRole" name="userRole" value="teacher">
+                </div>
+
+                <!-- 5. زر الدخول إلى إعداد اللعبة -->
+                <div class="submit-btn-wrap">
+                    <button type="submit" class="enter-game-btn" id="submitBtn">
+                        <span>🚀</span>
+                        <span id="btnText">دخول إلى إعداد اللعبة</span>
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <p class="btn-sub-note">سيتم الانتقال مباشرة إلى لوحة التحكم وتحميل هوية المؤسسة الرسمية</p>
+                </div>
+            </form>
+
+            <!-- روابط وصول سريعة ومفيدة للمشرفين -->
+            <div class="quick-links-footer">
+                <a href="/display" class="quick-link-pill" target="_blank" title="شاشة المسرح والعرض التلفزيوني للجمهور">
+                    <span>📺</span> شاشة المسرح المباشر
+                </a>
+                <a href="/remote" class="quick-link-pill" target="_blank" title="ريموت الأستاذ المتنقل بالهاتف">
+                    <span>📱</span> ريموت الأستاذ
+                </a>
+                <a href="/player" class="quick-link-pill" target="_blank" title="واجهة هاتف المتسابق">
+                    <span>🎮</span> هاتف المتسابق
+                </a>
+                <a href="/players-gallery" class="quick-link-pill" target="_blank" title="صالة العرض والتحكيم">
+                    <span>👥</span> صالة التحكيم
+                </a>
+                <a href="/guide" class="quick-link-pill" target="_blank" title="دليل الاستعمال والتنشيط">
+                    <span>📖</span> دليل الاستعمال
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // الحروف العربية العائمة في الخلفية
+        const arabicLetters = ['أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'هـ', 'و', 'ي', '✨', '🎯', '🏆'];
+
+        function initFloatingLetters() {
+            const container = document.getElementById('floatingLetters');
+            if (!container) return;
+            const count = Math.min(22, Math.floor(window.innerWidth / 45));
+
+            for (let i = 0; i < count; i++) {
+                const span = document.createElement('span');
+                span.className = 'floating-letter';
+                span.textContent = arabicLetters[Math.floor(Math.random() * arabicLetters.length)];
+                span.style.left = `${Math.random() * 95}%`;
+                span.style.animationDuration = `${14 + Math.random() * 16}s`;
+                span.style.animationDelay = `${Math.random() * 10}s`;
+                span.style.fontSize = `${2.5 + Math.random() * 2.5}rem`;
+                container.appendChild(span);
+            }
+        }
+
+        // اختيار نوع المؤسسة (تعليمية أو ثقافية)
+        function selectInstitutionType(type) {
+            const hiddenInput = document.getElementById('institutionType');
+            const cardEdu = document.getElementById('cardEducational');
+            const cardCult = document.getElementById('cardCultural');
+            const icon = document.getElementById('institutionIcon');
+            const nameInput = document.getElementById('institutionName');
+
+            hiddenInput.value = type;
+
+            if (type === 'educational') {
+                cardEdu.classList.add('active');
+                cardCult.classList.remove('active');
+                icon.className = 'fas fa-school input-icon';
+                nameInput.placeholder = 'مثال: ثانوية العقيد لطفي / مدرسة النور الابتدائية / جامعة الجزائر';
+            } else {
+                cardCult.classList.add('active');
+                cardEdu.classList.remove('active');
+                icon.className = 'fas fa-landmark input-icon';
+                nameInput.placeholder = 'مثال: دار الثقافة مولود معمري / المركب الثقافي / جمعية الإشراق';
+            }
+        }
+
+        // اختيار الصفة (أستاذ أو منشط)
+        function selectUserRole(role) {
+            const hiddenInput = document.getElementById('userRole');
+            const roleTeacher = document.getElementById('roleTeacher');
+            const roleHost = document.getElementById('roleHost');
+
+            hiddenInput.value = role;
+
+            if (role === 'teacher') {
+                roleTeacher.classList.add('active');
+                roleHost.classList.remove('active');
+            } else {
+                roleHost.classList.add('active');
+                roleTeacher.classList.remove('active');
+            }
+        }
+
+        // استعادة البيانات السابقة المخزنة لتسهيل وسرعة الدخول المتكرر
+        function loadStoredData() {
+            try {
+                const storedInstName = localStorage.getItem('golden_institution_name');
+                const storedInstType = localStorage.getItem('golden_institution_type');
+                const storedUserName = localStorage.getItem('golden_user_name');
+                const storedUserEmail = localStorage.getItem('golden_user_email');
+                const storedUserRole = localStorage.getItem('golden_user_role');
+
+                if (storedInstName) {
+                    document.getElementById('institutionName').value = storedInstName;
+                }
+                if (storedInstType) {
+                    selectInstitutionType(storedInstType);
+                }
+                if (storedUserName) {
+                    document.getElementById('userName').value = storedUserName;
+                }
+                if (storedUserEmail) {
+                    document.getElementById('userEmail').value = storedUserEmail;
+                }
+                if (storedUserRole) {
+                    selectUserRole(storedUserRole);
+                }
+            } catch (e) {
+                console.warn('تعذر قراءة البيانات من localStorage:', e);
+            }
+        }
+
+        // معالجة الضغط على زر الدخول إلى إعداد اللعبة
+        function handleStartSession(event) {
+            event.preventDefault();
+
+            const instType = document.getElementById('institutionType').value || 'educational';
+            const instName = document.getElementById('institutionName').value.trim();
+            const userName = document.getElementById('userName').value.trim();
+            const userEmail = document.getElementById('userEmail').value.trim();
+            const userRole = document.getElementById('userRole').value || 'teacher';
+
+            let hasError = false;
+
+            // التحقق من اسم المؤسسة
+            const instErrorEl = document.getElementById('instNameError');
+            if (!instName) {
+                instErrorEl.classList.add('show');
+                document.getElementById('institutionName').focus();
+                hasError = true;
+            } else {
+                instErrorEl.classList.remove('show');
+            }
+
+            // التحقق من اسم المستخدم
+            const userErrorEl = document.getElementById('userNameError');
+            if (!userName) {
+                userErrorEl.classList.add('show');
+                if (!hasError) document.getElementById('userName').focus();
+                hasError = true;
+            } else {
+                userErrorEl.classList.remove('show');
+            }
+
+            // التحقق من صحة البريد الإلكتروني
+            const emailErrorEl = document.getElementById('userEmailError');
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!userEmail || !emailRegex.test(userEmail)) {
+                emailErrorEl.classList.add('show');
+                if (!hasError) document.getElementById('userEmail').focus();
+                hasError = true;
+            } else {
+                emailErrorEl.classList.remove('show');
+            }
+
+            if (hasError) return;
+
+            // حفظ البيانات في التخزين المحلي (localStorage) للاستخدام في جميع الشاشات
+            try {
+                localStorage.setItem('golden_institution_name', instName);
+                localStorage.setItem('golden_institution_type', instType);
+                localStorage.setItem('golden_institution_type_label', instType === 'educational' ? 'مؤسسة تعليمية' : 'مؤسسة ثقافية');
+                localStorage.setItem('golden_user_name', userName);
+                localStorage.setItem('golden_user_email', userEmail);
+                localStorage.setItem('golden_user_role', userRole);
+                localStorage.setItem('golden_user_role_label', userRole === 'teacher' ? 'أستاذ' : 'منشط');
+                localStorage.setItem('golden_session_timestamp', new Date().toISOString());
+            } catch (err) {
+                console.warn('تعذر الكتابة في localStorage:', err);
+            }
+
+            // تأثير الانتقال الحماسي
+            const submitBtn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            submitBtn.classList.add('loading');
+            btnText.innerHTML = '✨ جاري الدخول وتجهيز اللعبة باسم: ' + instName + '...';
+
+            // التوجيه إلى صفحة إعداد اللعبة مع تمرير المعاملات
+            const params = new URLSearchParams({
+                institution: instName,
+                type: instType,
+                user: userName,
+                email: userEmail,
+                role: userRole
+            });
+
+            setTimeout(() => {
+                window.location.href = `/control-panel?${params.toString()}`;
+            }, 600);
+        }
+
+        // بدء التهيئة عند اكتمال تحميل المستند
+        document.addEventListener('DOMContentLoaded', () => {
+            initFloatingLetters();
+            loadStoredData();
+        });
+    </script>
+</body>
+</html>

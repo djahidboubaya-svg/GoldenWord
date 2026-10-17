@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صالة اللاعبين</title>
+    <style>
+        /* جميع الأنماط كما هي */
+        .public-display {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 20px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .gallery-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .gallery-title {
+            color: white;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .gallery-subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        .players-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .player-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .player-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        .player-card.evaluated {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            opacity: 0.8;
+        }
+
+        .player-card.evaluated::after {
+            content: '✅ تم التقييم';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255,255,255,0.9);
+            color: #2E7D32;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .player-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 2rem;
+            border: 3px solid white;
+        }
+
+        .player-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .player-word {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .waiting-message {
+            background: rgba(255,255,255,0.1);
+            padding: 40px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .refresh-button {
+            padding: 12px 24px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-button:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .determine-winner-btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: bold;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .determine-winner-btn:hover {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .determine-winner-btn:disabled {
+            background: #6b7280;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .stats-container {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .stat-item {
+            color: white;
+            margin: 0 15px;
+            font-size: 1.1rem;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            color: #ffd93d;
+        }
+
+        .winner-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .winner-modal-container {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            color: white;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 3px solid #ffd700;
+            position: relative;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-trophy {
+            font-size: 60px;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #ffd700;
+        }
+
+        .modal-subtitle {
+            font-size: 16px;
+            opacity: 0.8;
+            margin-bottom: 25px;
+        }
+
+        .winner-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .winner-name {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .winner-details {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .winner-detail-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            min-width: 150px;
+        }
+
+        .winner-detail-label {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .winner-detail-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4fc3f7;
+        }
+
+        .ranking-section {
+            margin-top: 30px;
+        }
+
+        .ranking-title {
+            font-size: 22px;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .ranking-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .ranking-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .ranking-item.gold {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 215, 0, 0.1));
+            border-left: 4px solid #ffd700;
+        }
+
+        .ranking-item.silver {
+            background: linear-gradient(135deg, rgba(192, 192, 192, 0.2), rgba(192, 192, 192, 0.1));
+            border-left: 4px solid #c0c0c0;
+        }
+
+        .ranking-item.bronze {
+            background: linear-gradient(135deg, rgba(205, 127, 50, 0.2), rgba(205, 127, 50, 0.1));
+            border-left: 4px solid #cd7f32;
+        }
+
+        .rank-position {
+            font-size: 18px;
+            font-weight: bold;
+            width: 40px;
+        }
+
+        .rank-name {
+            flex: 1;
+            text-align: right;
+            font-size: 18px;
+            padding: 0 15px;
+        }
+
+        .rank-score {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4fc3f7;
+            width: 100px;
+            text-align: left;
+        }
+
+        .modal-close-btn {
+            margin-top: 25px;
+            padding: 12px 40px;
+            background: linear-gradient(135deg, #f44336, #d32f2f);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-close-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        .reveal-button {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reveal-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .reveal-button:disabled {
+            background: #6b7280;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .reveal-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .reveal-button:hover::before {
+            left: 100%;
+        }
+
+        .target-word-price {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .target-price-label {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: #ffd93d;
+        }
+
+        .target-price-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .fullscreen-button {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+        }
+
+        .fullscreen-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        function PlayersGallery() {
+            const [answers, setAnswers] = useState([]);
+            const [roomCode, setRoomCode] = useState('');
+            const [evaluatedPlayers, setEvaluatedPlayers] = useState(new Set());
+            const [showWinnerModal, setShowWinnerModal] = useState(false);
+            const [winnerData, setWinnerData] = useState(null);
+            const [playersRanking, setPlayersRanking] = useState([]);
+            const [targetWord, setTargetWord] = useState('');
+            const [targetPrice, setTargetPrice] = useState(0);
+            const [showTargetWordModal, setShowTargetWordModal] = useState(false);
+            const [revealCount, setRevealCount] = useState(0);
+            const [isRevealing, setIsRevealing] = useState(false);
+            const [countdown, setCountdown] = useState(15);
+            const [isFullscreen, setIsFullscreen] = useState(false);
+
+            // استخراج room code من الURL
+            useEffect(() => {
+                const urlParams = new URLSearchParams(window.location.search);
+                const room = urlParams.get('room');
+                if (room) {
+                    setRoomCode(room);
+                    const storedEvaluated = localStorage.getItem('evaluated_' + room);
+                    if (storedEvaluated) {
+                        setEvaluatedPlayers(new Set(JSON.parse(storedEvaluated)));
+                    }
+                    const storedRevealCount = localStorage.getItem('revealCount_' + room);
+                    if (storedRevealCount) {
+                        setRevealCount(parseInt(storedRevealCount));
+                    }
+                }
+            }, []);
+
+            // جلب الإجابات
+            useEffect(() => {
+                if (!roomCode) return;
+
+                const fetchAnswers = async () => {
+                    try {
+                        const res = await axios.get('/api/rooms/' + roomCode + '/answers');
+                        setAnswers(res.data || []);
+                    } catch (err) {
+                        console.error('فشل في تحميل الإجابات:', err);
+                    }
+                };
+
+                fetchAnswers();
+                const interval = setInterval(fetchAnswers, 3000);
+                return () => clearInterval(interval);
+            }, [roomCode]);
+
+            // استقبال رسالة التحديث
+            useEffect(() => {
+                const handleMessage = (event) => {
+                    if (event.data === 'refreshPlayers') {
+                        refreshAnswers();
+                    }
+                    if (event.data && event.data.type === 'playerEvaluated') {
+                        markPlayerAsEvaluated(event.data.playerName);
+                    }
+                };
+
+                window.addEventListener('message', handleMessage);
+                return () => window.removeEventListener('message', handleMessage);
+            }, [roomCode]);
+
+            // إدارة وضع كامل الشاشة
+            useEffect(() => {
+                const handleFullscreenChange = () => {
+                    setIsFullscreen(
+                        document.fullscreenElement ||
+                        document.webkitFullscreenElement ||
+                        document.mozFullScreenElement
+                    );
+                };
+
+                document.addEventListener('fullscreenchange', handleFullscreenChange);
+                document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+                document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+
+                return () => {
+                    document.removeEventListener('fullscreenchange', handleFullscreenChange);
+                    document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+                    document.removeEventListener('mozfullscreenchange', handleFullscreenChange);
+                };
+            }, []);
+
+            const toggleFullscreen = () => {
+                if (!document.fullscreenElement) {
+                    const element = document.documentElement;
+                    if (element.requestFullscreen) {
+                        element.requestFullscreen();
+                    } else if (element.webkitRequestFullscreen) {
+                        element.webkitRequestFullscreen();
+                    } else if (element.mozRequestFullScreen) {
+                        element.mozRequestFullScreen();
+                    }
+                } else {
+                    if (document.exitFullscreen) {
+                        document.exitFullscreen();
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    } else if (document.mozCancelFullScreen) {
+                        document.mozCancelFullScreen();
+                    }
+                }
+            };
+
+            const markPlayerAsEvaluated = (playerName) => {
+                setEvaluatedPlayers(prev => {
+                    const newSet = new Set(prev);
+                    newSet.add(playerName);
+                    if (roomCode) {
+                        localStorage.setItem('evaluated_' + roomCode, JSON.stringify([...newSet]));
+                    }
+                    return newSet;
+                });
+            };
+
+            const openPlayerEvaluation = (player) => {
+                const isArabic = /[\u0600-\u06FF]/.test(player.submitted_word || '');
+                const lang = isArabic ? 'ar' : player.language || 'fr';
+
+                const evaluationWindow = window.open(
+                    '/player-evaluation?player=' + encodeURIComponent(player.player_name) +
+                    '&word=' + encodeURIComponent(player.submitted_word) +
+                    '&price=' + player.suggested_price +
+                    '&scrambled=' + encodeURIComponent(player.scrambled_letters) +
+                    '&lang=' + lang +
+                    '&room=' + roomCode,
+                    'playerEvaluation',
+                    'width=1200,height=800'
+                );
+
+                if (evaluationWindow) {
+                    evaluationWindow.focus();
+                }
+            };
+
+            const refreshAnswers = async () => {
+                if (!roomCode) return;
+
+                try {
+                    const res = await axios.get('/api/rooms/' + roomCode + '/answers');
+                    setAnswers(res.data || []);
+                } catch (err) {
+                    console.error('فشل في تحديث الإجابات:', err);
+                }
+            };
+
+            // دالة تعيين الفائز - معدلة لتعمل مع app.py
+            const determineWinner = async () => {
+                console.log('🎮 جاري تحديد الفائز النهائي...');
+
+                if (!roomCode) {
+                    alert('كود الغرفة مطلوب');
+                    return;
+                }
+
+                try {
+                    // إرسال طلب لتحديد الفائز مباشرة (كما في app.py)
+                    const determineResponse = await axios.post('/api/game/determine-winner/' + roomCode);
+
+                    if (!determineResponse.data.success) {
+                        alert(determineResponse.data.error || 'حدث خطأ في تحديد الفائز');
+                        return;
+                    }
+
+                    const winner = determineResponse.data.winner;
+
+                    // جلب النتائج المحدثة
+                    const updatedResults = await axios.get('/api/game/final-results/' + roomCode);
+
+                    if (!updatedResults.data.success) {
+                        alert('لا يمكن جلب النتائج المحدثة');
+                        return;
+                    }
+
+                    // ترتيب النتائج
+                    const sortedResults = [...updatedResults.data.results].sort((a, b) => b.final_score - a.final_score);
+
+                    // عرض النافذة
+                    setWinnerData(winner);
+                    setPlayersRanking(sortedResults);
+                    setShowWinnerModal(true);
+
+                    alert(`✅ تم تعيين ${winner.player_name} فائزاً!`);
+
+                } catch (error) {
+                    console.error('❌ خطأ في تحديد الفائز:', error);
+
+                    if (error.response) {
+                        alert(`خطأ من السيرفر: ${error.response.data.error || error.response.statusText}`);
+                    } else if (error.request) {
+                        alert('❌ لا يمكن الاتصال بالسيرفر. تأكد من تشغيل الخادم.');
+                    } else {
+                        alert('حدث خطأ غير متوقع');
+                    }
+                }
+            };
+
+            const revealTargetWord = async () => {
+                if (!roomCode) {
+                    alert('كود الغرفة غير موجود');
+                    return;
+                }
+
+                setIsRevealing(true);
+
+                try {
+                    const response = await axios.get('/api/game/target-word/' + roomCode);
+                    const wordData = response.data;
+
+                    if (wordData.success && wordData.target_word) {
+                        const targetWord = wordData.target_word;
+                        setTargetWord(targetWord);
+
+                        // استخدام السعر المحسوب من السيرفر
+                        const calculatedPrice = wordData.target_price || 0;
+                        setTargetPrice(calculatedPrice);
+
+                        const newCount = revealCount + 1;
+                        setRevealCount(newCount);
+                        localStorage.setItem('revealCount_' + roomCode, newCount.toString());
+
+                        setShowTargetWordModal(true);
+                        setIsRevealing(false);
+                        startCountdown();
+
+                    } else {
+                        let errorMessage = 'لا توجد كلمة مستهدفة';
+                        if (wordData.room_exists === false) {
+                            errorMessage = 'الغرفة غير موجودة';
+                        } else if (wordData.room_exists === true) {
+                            errorMessage = 'لا توجد كلمة مستهدفة محددة لهذه الغرفة';
+                        }
+                        alert(errorMessage);
+                        setIsRevealing(false);
+                    }
+
+                } catch (error) {
+                    console.error('خطأ في الكشف عن الكلمة:', error);
+                    alert('حدث خطأ في الاتصال بالسيرفر');
+                    setIsRevealing(false);
+                }
+            };
+
+            const startCountdown = () => {
+                setCountdown(15);
+                const timer = setInterval(() => {
+                    setCountdown(prev => {
+                        if (prev <= 1) {
+                            clearInterval(timer);
+                            setShowTargetWordModal(false);
+                            return 15;
+                        }
+                        return prev - 1;
+                    });
+                }, 1000);
+            };
+
+            const getRandomAvatar = (playerName) => {
+                const avatars = ['👦', '👧', '👨', '👩', '🧑', '👨‍🎓', '👩‍🎓', '👨‍💼', '👩‍💼'];
+                const index = playerName.charCodeAt(0) % avatars.length;
+                return avatars[index];
+            };
+
+            const renderTargetWordModal = () => {
+                if (!showTargetWordModal || !targetWord) return null;
+
+                return React.createElement('div', {
+                    className: 'target-word-modal',
+                    style: {
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        backgroundColor: 'rgba(0,0,0,0.8)',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        zIndex: 1000
+                    },
+                    onClick: (e) => {
+                        if (e.target.className === 'target-word-modal') {
+                            setShowTargetWordModal(false);
+                        }
+                    }
+                },
+                    React.createElement('div', {
+                        style: {
+                            background: 'linear-gradient(135deg, #1e3c72, #2a5298)',
+                            padding: '30px',
+                            borderRadius: '20px',
+                            color: 'white',
+                            textAlign: 'center',
+                            maxWidth: '500px',
+                            width: '90%'
+                        }
+                    },
+                        React.createElement('div', { className: 'target-word-header' },
+                            React.createElement('div', { style: {fontSize: '3rem', marginBottom: '15px'} }, '🎯'),
+                            React.createElement('h1', { style: {fontSize: '1.8rem', marginBottom: '10px'} }, 'الكلمة المستهدفة'),
+                            React.createElement('p', { style: {fontSize: '1rem', opacity: 0.8} }, 'تم الكشف عن الكلمة السرية!')
+                        ),
+
+                        React.createElement('div', { style: {margin: '20px 0'} },
+                            React.createElement('div', { style: {fontSize: '2.5rem', fontWeight: 'bold', marginBottom: '10px'} }, targetWord)
+                        ),
+
+                        React.createElement('div', { className: 'target-word-price' },
+                            React.createElement('div', { className: 'target-price-label' }, '💰 سعر الكلمة المستهدفة'),
+                            React.createElement('div', { className: 'target-price-value' }, targetPrice + ' نقطة')
+                        ),
+
+                        React.createElement('div', { style: {marginTop: '25px'} },
+                            React.createElement('div', { style: {marginBottom: '10px'} },
+                                `تم الكشف عن الكلمة ${revealCount} ${revealCount === 1 ? 'مرة' : 'مرات'}`
+                            ),
+                            React.createElement('div', { style: {fontSize: '0.9rem', opacity: 0.8} },
+                                `⏳ ستختفي النافذة خلال ${countdown} ثانية`
+                            )
+                        ),
+
+                        React.createElement('button', {
+                            onClick: () => setShowTargetWordModal(false),
+                            style: {
+                                marginTop: '25px',
+                                padding: '12px 30px',
+                                background: 'linear-gradient(135deg, #e74c3c, #c0392b)',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '25px',
+                                fontSize: '16px',
+                                fontWeight: 'bold',
+                                cursor: 'pointer'
+                            }
+                        }, 'إغلاق 🚪')
+                    )
+                );
+            };
+
+            const totalPlayers = answers.length;
+            const evaluatedCount = evaluatedPlayers.size;
+            const remainingCount = totalPlayers - evaluatedCount;
+
+            const renderWinnerModal = () => {
+                if (!showWinnerModal) return null;
+
+                return React.createElement('div', { className: 'winner-modal-overlay' },
+                    React.createElement('div', { className: 'winner-modal-container' },
+                        React.createElement('div', { className: 'modal-header' },
+                            React.createElement('div', { className: 'modal-trophy' }, '🏆'),
+                            React.createElement('h1', { className: 'modal-title' }, 'الفائز النهائي'),
+                            React.createElement('p', { className: 'modal-subtitle' }, 'مبروك للفائز ولجميع المشاركين! 🎉')
+                        ),
+
+                        winnerData && React.createElement('div', { className: 'winner-card' },
+                            React.createElement('div', { className: 'winner-name' },
+                                winnerData.player_name || winnerData.playerName || 'لا يوجد'
+                            ),
+                            React.createElement('div', { className: 'winner-details' },
+                                React.createElement('div', { className: 'winner-detail-item' },
+                                    React.createElement('div', { className: 'winner-detail-label' }, 'النقاط'),
+                                    React.createElement('div', { className: 'winner-detail-value' },
+                                        (winnerData.final_score || winnerData.score || 0) + ' نقطة'
+                                    )
+                                ),
+                                winnerData.submitted_word && React.createElement('div', { className: 'winner-detail-item' },
+                                    React.createElement('div', { className: 'winner-detail-label' }, 'الكلمة'),
+                                    React.createElement('div', { className: 'winner-detail-value' }, winnerData.submitted_word)
+                                ),
+                                React.createElement('div', { className: 'winner-detail-item' },
+                                    React.createElement('div', { className: 'winner-detail-label' }, 'المقترح'),
+                                    React.createElement('div', { className: 'winner-detail-value' },
+                                        (winnerData.suggested_price || 0) + ' نقطة'
+                                    )
+                                )
+                            )
+                        ),
+
+                        playersRanking.length > 0 && React.createElement('div', { className: 'ranking-section' },
+                            React.createElement('h2', { className: 'ranking-title' }, 'ترتيب اللاعبين'),
+                            React.createElement('div', { className: 'ranking-list' },
+                                playersRanking.map((player, index) =>
+                                    React.createElement('div', {
+                                        key: index,
+                                        className: `ranking-item ${index === 0 ? 'gold' : ''} ${index === 1 ? 'silver' : ''} ${index === 2 ? 'bronze' : ''}`
+                                    },
+                                        React.createElement('div', { className: 'rank-position' },
+                                            index === 0 ? '🥇' :
+                                            index === 1 ? '🥈' :
+                                            index === 2 ? '🥉' :
+                                            `#${index + 1}`
+                                        ),
+                                        React.createElement('div', { className: 'rank-name' },
+                                            player.player_name || player.playerName
+                                        ),
+                                        React.createElement('div', { className: 'rank-score' },
+                                            (player.final_score || player.score || 0) + ' نقطة'
+                                        )
+                                    )
+                                )
+                            )
+                        ),
+
+                        React.createElement('button', {
+                            className: 'modal-close-btn',
+                            onClick: () => setShowWinnerModal(false)
+                        }, 'إغلاق ✖️')
+                    )
+                );
+            };
+
+            return React.createElement('div', { className: 'public-display' },
+                React.createElement('button', {
+                    className: 'fullscreen-button',
+                    onClick: toggleFullscreen,
+                    title: isFullscreen ? 'الخروج من وضع كامل الشاشة' : 'الدخول إلى وضع كامل الشاشة'
+                }, isFullscreen ? '⤵️' : '⤴️'),
+
+                React.createElement('div', { className: 'gallery-container' },
+                    React.createElement('h1', { className: 'gallery-title' }, '🎮 اللاعبون المشاركون'),
+
+                    React.createElement('p', { className: 'gallery-subtitle' },
+                        'كود الغرفة: ',
+                        React.createElement('strong', {}, roomCode)
+                    ),
+
+                    totalPlayers > 0 && React.createElement('div', { className: 'stats-container' },
+                        React.createElement('span', { className: 'stat-item' },
+                            'الإجمالي: ',
+                            React.createElement('span', { className: 'stat-value' }, totalPlayers)
+                        ),
+                        React.createElement('span', { className: 'stat-item' },
+                            'تم التقييم: ',
+                            React.createElement('span', { className: 'stat-value', style: { color: '#4CAF50' } }, evaluatedCount)
+                        ),
+                        React.createElement('span', { className: 'stat-item' },
+                            'متبقي: ',
+                            React.createElement('span', { className: 'stat-value', style: { color: '#ffd93d' } }, remainingCount)
+                        ),
+                        React.createElement('span', { className: 'stat-item' },
+                            'مرات الكشف: ',
+                            React.createElement('span', { className: 'stat-value', style: { color: '#ff6b6b' } }, revealCount)
+                        )
+                    ),
+
+                    React.createElement('div', {
+                        style: {
+                            color: 'white',
+                            fontSize: '1rem',
+                            marginBottom: '20px',
+                            background: 'rgba(255,255,255,0.1)',
+                            padding: '10px',
+                            borderRadius: '8px'
+                        }
+                    }, '💡 اختر لاعباً لتقييمه - بعد الانتهاء اضغط "العودة لصفحة اللاعبين"'),
+
+                    answers.length === 0
+                        ? React.createElement('div', { className: 'waiting-message' }, '⏳ في انتظار مشاركة اللاعبين...')
+                        : React.createElement('div', { className: 'players-gallery' },
+                            answers.map((player, index) =>
+                                React.createElement('div', {
+                                    key: index,
+                                    className: 'player-card ' + (evaluatedPlayers.has(player.player_name) ? 'evaluated' : ''),
+                                    onClick: () => openPlayerEvaluation(player)
+                                },
+                                    React.createElement('div', { className: 'player-avatar' },
+                                        getRandomAvatar(player.player_name)
+                                    ),
+                                    React.createElement('div', { className: 'player-name' },
+                                        player.player_name
+                                    ),
+                                    React.createElement('div', { className: 'player-word' },
+                                        player.submitted_word
+                                    ),
+                                    React.createElement('div', {
+                                        style: {
+                                            fontSize: '0.9rem',
+                                            opacity: 0.8,
+                                            marginTop: '10px',
+                                            background: 'rgba(255,255,255,0.2)',
+                                            padding: '5px 10px',
+                                            borderRadius: '15px'
+                                        }
+                                    }, evaluatedPlayers.has(player.player_name) ? 'تم التقييم ✅' : 'اضغط للتقييم')
+                                )
+                            )
+                        ),
+
+                    React.createElement('div', { style: { marginTop: '20px' } },
+                        React.createElement('button', {
+                            onClick: refreshAnswers,
+                            className: 'refresh-button'
+                        }, '🔄 تحديث القائمة'),
+
+                        React.createElement('button', {
+                            onClick: revealTargetWord,
+                            className: 'reveal-button',
+                            disabled: isRevealing
+                        }, isRevealing ? '⏳ جاري الكشف...' : '🔍 كشف الكلمة المستهدفة'),
+
+                        evaluatedCount > 0 && React.createElement('button', {
+                            onClick: () => {
+                                setEvaluatedPlayers(new Set());
+                                if (roomCode) {
+                                    localStorage.removeItem('evaluated_' + roomCode);
+                                }
+                            },
+                            className: 'refresh-button',
+                            style: { background: '#e74c3c' }
+                        }, '🗑️ مسح التقييمات'),
+
+                        totalPlayers > 0 && React.createElement('button', {
+                            onClick: determineWinner,
+                            className: 'determine-winner-btn',
+                            disabled: evaluatedCount === 0
+                        }, evaluatedCount === 0 ? '⏳ انتظر تقييم اللاعبين' : '👑 تعيين الفائز النهائي'),
+
+                        React.createElement('button', {
+                            onClick: async () => {
+                                try {
+                                    const test = await axios.post('/api/game/determine-winner/' + roomCode);
+                                    alert(`✅ API يعمل!\n${JSON.stringify(test.data, null, 2)}`);
+                                } catch (err) {
+                                    alert(`❌ خطأ في API: ${err.message}`);
+                                }
+                            },
+                            className: 'refresh-button',
+                            style: { background: '#9b59b6' }
+                        }, '🔧 اختبار API الفائز')
+                    )
+                ),
+
+                renderWinnerModal(),
+                renderTargetWordModal()
+            );
+        }
+
+        ReactDOM.render(React.createElement(PlayersGallery), document.getElementById('root'));
+    </script>
+</body>
+</html>
