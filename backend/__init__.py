@@ -176,6 +176,8 @@ def create_app(config_class=Config):
                     conn.execute(text("ALTER TABLE room ADD COLUMN letter_order JSON DEFAULT '{}'"))
                 if 'language' not in r_cols:
                     conn.execute(text("ALTER TABLE room ADD COLUMN language VARCHAR(2) DEFAULT 'ar'"))
+                if 'institution' not in r_cols:
+                    conn.execute(text("ALTER TABLE room ADD COLUMN institution VARCHAR(150) DEFAULT ''"))
                 if 'created_at' not in r_cols:
                     conn.execute(text("ALTER TABLE room ADD COLUMN created_at DATETIME"))
                     conn.execute(text("UPDATE room SET created_at = CURRENT_TIMESTAMP WHERE created_at IS NULL"))
@@ -251,8 +253,14 @@ def create_app(config_class=Config):
     @app.route('/control-panel')
     @app.route('/host')
     def control_panel():
-        """لوحة تحكم مقدم المسابقة وإعداد اللعبة"""
+        """الواجهة الشاملة الحالية لقيادة المنصة (خاصة بالمدير العام للمنصة)"""
         return render_template('control_panel.html')
+
+    @app.route('/institution')
+    @app.route('/institution-dashboard')
+    def institution_dashboard():
+        """واجهة القيادة الخاصة بالمؤسسة"""
+        return render_template('institution_dashboard.html')
 
     @app.route('/player')
     def player_page():

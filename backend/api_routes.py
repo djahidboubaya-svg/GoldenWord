@@ -547,6 +547,7 @@ def handle_rooms():
             data = request.get_json() or {}
             room_name = data.get('room_name') or data.get('title') or f"غرفة {datetime.now(UTC).strftime('%H:%M')}"
             language = data.get('language', 'ar')
+            institution = str(data.get('institution', '')).strip()
 
             existing_codes = set()
             try:
@@ -571,7 +572,8 @@ def handle_rooms():
                 target_word=target_word,
                 scrambled_letters=scrambled,
                 letter_order=letter_order,
-                language=language
+                language=language,
+                institution=institution
             )
             db.session.add(new_room)
             db.session.commit()
@@ -587,6 +589,7 @@ def handle_rooms():
                 'id': new_room.id,
                 'room_code': new_room.room_code,
                 'room_name': new_room.room_name,
+                'institution': new_room.institution,
                 'quote': new_room.quote,
                 'target_word': new_room.target_word,
                 'scrambled_letters': new_room.scrambled_letters,
@@ -599,9 +602,14 @@ def handle_rooms():
             db.session.rollback()
             return jsonify({'success': False, 'error': f'فشل إنشاء الغرفة: {str(e)}'}), 500
 
-    # GET: عرض جميع الغرف مع تعداد اللاعبين وحماية شاملة
+    # GET: عرض الغرف مع دعم التصفية الخاصة بالمؤسسة
     try:
-        rooms = Room.query.order_by(Room.created_at.desc()).all()
+        inst_filter = request.args.get('institution', '').strip()
+        query = Room.query
+        if inst_filter and inst_filter != 'all':
+            query = query.filter((Room.institution == inst_filter) | (Room.institution == '') | (Room.institution.is_(None)))
+
+        rooms = query.order_by(Room.created_at.desc()).all()
         result = []
         for r in rooms:
             p_count = 0
@@ -663,6 +671,98 @@ def get_or_delete_room(room_code):
         'room': d,
         **d
     })
+
+
+@api_blueprint.route('/institution/data', methods=['GET'])
+def get_institution_data():
+    """استرجاع بيانات المؤسسة المحلية: الغرف، المتسابقين، الإجابات، والنتائج"""
+    institution = request.args.get('institution', '').strip()
+    try:
+        if institution:
+            rooms = Room.query.filter(
+                (Room.institution == institution) | (Room.institution == '') | (Room.institution.is_(None))
+            ).order_by(Room.created_at.desc()).all()
+        else:
+            rooms = Room.query.order_by(Room.created_at.desc()).limit(20).all()
+
+        room_ids = [r.id for r in rooms]
+        room_codes = [r.room_code for r in rooms]
+
+        # جلب المتسابقين
+        players = Player.query.filter(Player.game_id.in_(room_ids)).order_by(Player.created_at.desc()).all() if room_ids else []
+        player_dict_map = {p.id: p.name for p in players}
+
+        # جلب الإجابات
+        answers = Answer.query.filter(Answer.room_code.in_(room_codes)).order_by(Answer.final_score.desc()).all() if room_codes else []
+
+        top_answers = []
+        for a in answers:
+            if a.final_score and a.final_score > 0:
+                d = a.to_dict()
+                if a.player_id in player_dict_map:
+                    d['player_name'] = player_dict_map[a.player_id]
+                top_answers.append(d)
+                if len(top_answers) >= 5:
+                    break
+
+        selected_quotes = []
+        seen_quotes = set()
+        for r in rooms:
+            if r.quote and r.quote not in seen_quotes:
+                seen_quotes.add(r.quote)
+                selected_quotes.append({
+                    'room_code': r.room_code,
+                    'room_name': r.room_name,
+                    'quote': r.quote,
+                    'target_word': r.target_word,
+                    'language': r.language,
+                    'created_at': r.created_at.isoformat() if r.created_at else None
+                })
+
+        return jsonify({
+            'success': True,
+            'institution': institution or 'المؤسسة العامة',
+            'stats': {
+                'total_rooms': len(rooms),
+                'total_players': len(players),
+                'total_answers': len(answers),
+                'top_score': answers[0].final_score if answers else 0
+            },
+            'rooms': [r.to_dict() for r in rooms],
+            'players': [p.to_dict() for p in players],
+            'answers': [a.to_dict() for a in answers],
+            'top_winners': top_answers,
+            'selected_quotes': selected_quotes,
+            'quotes': selected_quotes
+        })
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@api_blueprint.route('/institution/clear', methods=['POST'])
+def clear_institution_results():
+    """تفريغ نتائج وإجابات غرف المؤسسة فقط محلياً"""
+    data = request.get_json() or {}
+    institution = str(data.get('institution', '')).strip()
+    room_code = str(data.get('room_code', '')).strip().upper()
+
+    try:
+        if room_code:
+            Answer.query.filter_by(room_code=room_code).delete()
+            db.session.commit()
+            return jsonify({'success': True, 'message': f'تم تصفير نتائج الغرفة {room_code} بنجاح'})
+        elif institution:
+            rooms = Room.query.filter_by(institution=institution).all()
+            room_codes = [r.room_code for r in rooms]
+            if room_codes:
+                Answer.query.filter(Answer.room_code.in_(room_codes)).delete(synchronize_session=False)
+                db.session.commit()
+            return jsonify({'success': True, 'message': f'تم تصفير نتائج مؤسسة {institution} بنجاح'})
+        else:
+            return jsonify({'success': False, 'error': 'اسم المؤسسة أو كود الغرفة مطلوب'}), 400
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 
 @api_blueprint.route('/rooms/<room_code>/players', methods=['POST'])

@@ -152,6 +152,7 @@ class Room(db.Model):
     scrambled_letters = db.Column(db.String(200), nullable=False, default='')
     letter_order = db.Column(db.JSON, nullable=False, default=dict)
     language = db.Column(db.String(2), nullable=False, default='ar')
+    institution = db.Column(db.String(150), nullable=True, default='')
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
 
     def __repr__(self):
@@ -162,6 +163,7 @@ class Room(db.Model):
             'id': self.id,
             'room_code': self.room_code,
             'room_name': self.room_name,
+            'institution': self.institution or '',
             'quote': self.quote,
             'target_word': self.target_word,
             'scrambled_letters': self.scrambled_letters,
