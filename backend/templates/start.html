@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>الكلمة الذهبية — بوابة انطلاق المسابقة</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -523,9 +526,51 @@
             }
         }
 
+        /* الشريط العلوي البارز لصفحة البداية */
+        .start-top-bar-sticky {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            padding: 12px 22px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 2px solid rgba(255, 215, 0, 0.35);
+            border-radius: 50px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 215, 0, 0.15);
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .start-portal-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ffd700;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: 0.3px;
+        }
+
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background: #22c55e;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 12px #22c55e;
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+
         /* زر الدخول الخاص بالمدير العام في صفحة البداية */
         .director-login-btn {
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(109, 40, 217, 0.45) 100%);
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.3) 0%, rgba(109, 40, 217, 0.55) 100%);
             border: 1.5px solid rgba(167, 139, 250, 0.55);
             color: #e9d5ff;
             padding: 8px 18px;
@@ -688,6 +733,20 @@
     <div class="floating-letters" id="floatingLetters"></div>
 
     <div class="start-wrapper">
+        <!-- الشريط العلوي البارز: هوية البوابة وزر دخول المدير العام -->
+        <div class="start-top-bar-sticky">
+            <div class="start-portal-badge">
+                <span class="live-dot"></span>
+                <span>🏛️ بوابة الانطلاق الرسمية للجلسة</span>
+            </div>
+            <!-- زر الدخول الخاص بالمدير العام للمنصة -->
+            <button type="button" class="director-login-btn" onclick="openPlatformDirectorModal()" title="دخول المدير العام للمنصة إلى لوحة القيادة الشاملة">
+                <span class="director-crown">👑</span>
+                <span>دخول المدير العام للمنصة</span>
+                <span class="director-pill">Boubaaya</span>
+            </button>
+        </div>
+
         <div class="portal-card">
             <!-- ترويسة البوابة -->
             <div class="portal-header">
@@ -857,6 +916,9 @@
 
             <!-- روابط وصول سريعة ومفيدة للمشرفين -->
             <div class="quick-links-footer">
+                <a href="/institution" class="quick-link-pill" style="border-color: rgba(59, 130, 246, 0.45); color: #93c5fd; background: rgba(59, 130, 246, 0.15);" title="واجهة القيادة الخاصة بالمؤسسة">
+                    <span>🏫</span> واجهة قيادة المؤسسة
+                </a>
                 <button type="button" onclick="openPlatformDirectorModal()" class="quick-link-pill" style="border-color: rgba(167, 139, 250, 0.45); color: #d8b4fe; background: rgba(139, 92, 246, 0.15); cursor: pointer;" title="دخول المدير العام للمنصة">
                     <span>👑</span> دخول المدير العام للمنصة
                 </button>
