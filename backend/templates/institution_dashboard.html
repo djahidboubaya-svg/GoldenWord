@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.0/dist/confetti.browser.min.js"></script>
     <script src="/static/audio_effects.js"></script>
     <style>
         * {
@@ -710,6 +711,91 @@
             display: none;
         }
 
+        /* مؤشر اتصال وتحكم ريموت الأستاذ باللوحة */
+        .remote-sync-indicator {
+            background: rgba(16, 185, 129, 0.16);
+            border: 1.5px solid rgba(16, 185, 129, 0.45);
+            color: #6ee7b7;
+            padding: 7px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .remote-sync-indicator.active-cmd {
+            background: rgba(245, 158, 11, 0.25);
+            border-color: #ffd700;
+            color: #ffd700;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.4);
+            transform: scale(1.05);
+        }
+
+        .sync-dot-live {
+            width: 9px;
+            height: 9px;
+            background: #10b981;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulseLiveDot 1.4s infinite;
+        }
+
+        .remote-sync-indicator.active-cmd .sync-dot-live {
+            background: #ffd700;
+            box-shadow: 0 0 10px #ffd700;
+        }
+
+        @keyframes pulseLiveDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.5; }
+        }
+
+        /* بانر إشعارات أوامر ريموت الأستاذ المنبثق في اللوحة */
+        .dashboard-remote-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(15, 23, 42, 0.95);
+            border: 2px solid #ffd700;
+            color: #ffffff;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.05rem;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.75), 0 0 30px rgba(255, 215, 0, 0.4);
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(12px);
+        }
+
+        .dashboard-remote-toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* وميض كشف الكلمة الذهبية */
+        .word-reveal-celebrate {
+            animation: goldRevealGlow 1.2s infinite alternate ease-in-out;
+            color: #ffd700 !important;
+            text-shadow: 0 0 25px rgba(255, 215, 0, 0.9) !important;
+        }
+
+        @keyframes goldRevealGlow {
+            0% { transform: scale(1); filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.5)); }
+            100% { transform: scale(1.08); filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.95)); }
+        }
+
         /* التجاوب مع شاشات الهواتف */
         @media (max-width: 768px) {
             body { padding: 12px; }
@@ -738,6 +824,13 @@
             </div>
 
             <div class="inst-user-section">
+                <!-- مؤشر تحكم ريموت الأستاذ باللوحة لحظياً -->
+                <div class="remote-sync-indicator" id="remoteSyncIndicator" title="حالة اتصال وتحكم ريموت الأستاذ باللوحة مباشرة">
+                    <span class="sync-dot-live"></span>
+                    <span>ريموت الأستاذ:</span>
+                    <strong id="remoteSyncStatus">متصل وجاهز للتحكم 📱</strong>
+                </div>
+
                 <span class="inst-user-pill" id="instUserPill">
                     <span id="instRoleIcon">👨‍🏫</span>
                     <span id="instRoleText">أستاذ</span>:
@@ -887,6 +980,12 @@
             </div>
         </div>
 
+    </div>
+
+    <!-- بانر إشعارات أوامر ريموت الأستاذ المنبثق في اللوحة -->
+    <div id="dashboardRemoteToast" class="dashboard-remote-toast">
+        <span style="font-size: 1.4rem;">📱</span>
+        <span id="dashboardToastMsg">أمر من ريموت الأستاذ</span>
     </div>
 
     <!-- ================================================================= -->
@@ -2051,6 +2150,232 @@
         }
 
         // =====================================================================
+        // ربط Socket.IO وتحكم ريموت الأستاذ المباشر باللوحة وتسيير المسابقة
+        // =====================================================================
+        const socket = (typeof io !== 'undefined') ? io() : null;
+        let dashboardToastTimeout = null;
+
+        function showDashboardRemoteToast(msg) {
+            const toast = document.getElementById('dashboardRemoteToast');
+            const toastMsg = document.getElementById('dashboardToastMsg');
+            const syncInd = document.getElementById('remoteSyncIndicator');
+            if (!toast || !toastMsg) return;
+
+            toastMsg.innerHTML = msg;
+            toast.classList.add('show');
+            if (syncInd) syncInd.classList.add('active-cmd');
+
+            clearTimeout(dashboardToastTimeout);
+            dashboardToastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+                if (syncInd) syncInd.classList.remove('active-cmd');
+            }, 3500);
+        }
+
+        function updateRemoteSyncStatus(text, isOnline = true) {
+            const statusEl = document.getElementById('remoteSyncStatus');
+            const syncInd = document.getElementById('remoteSyncIndicator');
+            if (statusEl) statusEl.textContent = text;
+            if (syncInd) {
+                if (isOnline) {
+                    syncInd.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+                    syncInd.style.color = '#6ee7b7';
+                } else {
+                    syncInd.style.borderColor = 'rgba(239, 68, 68, 0.45)';
+                    syncInd.style.color = '#fca5a5';
+                }
+            }
+        }
+
+        function joinDashboardSocketRoom() {
+            if (!socket) return;
+            const rCode = (currentActiveRoom.room_code || 'GLOBAL').toUpperCase().trim();
+            socket.emit('join_game_room', {
+                room_code: rCode,
+                role: 'dashboard'
+            });
+            console.log('🏛️ لوحة المؤسسة انضمت لغرفة Socket:', rCode);
+        }
+
+        function triggerCelebrationConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 85,
+                    origin: { y: 0.6 }
+                });
+                setTimeout(() => {
+                    confetti({
+                        particleCount: 60,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 }
+                    });
+                    confetti({
+                        particleCount: 60,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 }
+                    });
+                }, 250);
+            }
+        }
+
+        function handleRemoteRevealWord() {
+            const wordEl = document.getElementById('heroTargetWord');
+            if (wordEl) {
+                wordEl.classList.add('word-reveal-celebrate');
+            }
+            triggerStudioSound('reveal');
+            triggerCelebrationConfetti();
+            showDashboardRemoteToast('✨ تم كشف الكلمة الذهبية بواسطة ريموت الأستاذ!');
+        }
+
+        function handleRemoteAnnounceWinners(winners) {
+            triggerStudioSound('fanfare');
+            triggerCelebrationConfetti();
+            showDashboardRemoteToast('👑 إعلان وتتويج الفائز النهائي عبر ريموت الأستاذ!');
+            refreshInstitutionData();
+        }
+
+        // استقبال ومعالجة كافة أوامر ريموت الأستاذ في لوحة المؤسسة
+        function handleIncomingRemoteCommand(data) {
+            if (!data) return;
+            const cmd = (data.command || data.action || '').trim();
+            const payload = data.payload || {};
+
+            console.log('🏛️ [لوحة المؤسسة] استلام أمر تحكم من ريموت الأستاذ:', cmd, payload);
+
+            switch (cmd) {
+                // 1. إعداد النشاط
+                case 'dashboard_open_activity_setup':
+                case 'open_activity_setup':
+                    openActivitySetupModal(payload.tab || 'bank');
+                    showDashboardRemoteToast('🎯 فتح نافذة إعداد النشاط بواسطة ريموت الأستاذ');
+                    break;
+                case 'dashboard_close_activity_setup':
+                case 'close_activity_setup':
+                    closeActivitySetupModal();
+                    showDashboardRemoteToast('✕ إغلاق نافذة إعداد النشاط');
+                    break;
+
+                // 2. كود كيار المتسابق والريموت
+                case 'dashboard_open_player_qr':
+                case 'open_player_qr':
+                    openQRModal('player');
+                    showDashboardRemoteToast('📱 عرض كود كيار المتسابقين على الشاشة');
+                    break;
+                case 'dashboard_open_remote_qr':
+                case 'open_remote_qr':
+                    openQRModal('remote');
+                    showDashboardRemoteToast('🎤 عرض كود كيار ريموت المنشط');
+                    break;
+                case 'dashboard_close_qr':
+                case 'close_qr':
+                    closeQRModal();
+                    showDashboardRemoteToast('✕ إغلاق نافذة كود كيار');
+                    break;
+
+                // 3. تعيين رؤساء الأفواج والعجلة
+                case 'dashboard_open_leaders':
+                case 'open_leaders':
+                    showDashboardRemoteToast('🎡 فتح واجهة تعيين رؤساء الأفواج');
+                    setTimeout(() => openTeamLeadersPage(), 400);
+                    break;
+                case 'spin_wheel':
+                case 'toggle_wheel':
+                    showDashboardRemoteToast('🎲 تدوير عجلة رؤساء الأفواج');
+                    triggerStudioSound('tick');
+                    break;
+
+                // 4. عرض النشاط وصالة التحكيم
+                case 'dashboard_open_display':
+                case 'open_display':
+                    showDashboardRemoteToast('📺 فتح شاشة العرض المباشر');
+                    setTimeout(() => openStageDisplay(), 400);
+                    break;
+                case 'dashboard_open_gallery':
+                case 'open_gallery':
+                    showDashboardRemoteToast('👥 فتح صالة التحكيم والتقييم');
+                    setTimeout(() => openPlayersGallery(), 400);
+                    break;
+
+                // 5. إدارة قاعدة بيانات المؤسسة
+                case 'dashboard_open_db':
+                case 'open_db':
+                    openInstitutionDatabaseModal();
+                    if (payload.tab) switchInstDbTab(payload.tab);
+                    showDashboardRemoteToast('📊 فتح قاعدة بيانات المؤسسة');
+                    break;
+                case 'dashboard_close_db':
+                case 'close_db':
+                    closeInstitutionDatabaseModal();
+                    showDashboardRemoteToast('✕ إغلاق قاعدة بيانات المؤسسة');
+                    break;
+                case 'dashboard_switch_db_tab':
+                    if (payload.tab) {
+                        openInstitutionDatabaseModal();
+                        switchInstDbTab(payload.tab);
+                        showDashboardRemoteToast(`📂 تبويب قاعدة البيانات: ${payload.tab}`);
+                    }
+                    break;
+
+                // 6. كشف الكلمة والاحتفال وتتويج الفائز
+                case 'reveal_word':
+                case 'dashboard_reveal_word':
+                case 'gallery_reveal_word':
+                case 'gallery_reveal_all_letters':
+                    handleRemoteRevealWord();
+                    break;
+                case 'confetti':
+                case 'dashboard_confetti':
+                    triggerCelebrationConfetti();
+                    triggerStudioSound('fanfare');
+                    showDashboardRemoteToast('🎉 إطلاق احتفالية الزينة من ريموت الأستاذ');
+                    break;
+                case 'announce_winners':
+                case 'dashboard_announce_winners':
+                case 'gallery_declare_final_winner':
+                case 'gallery_determine_winner':
+                    handleRemoteAnnounceWinners(payload.winners || [payload.winner]);
+                    break;
+
+                // 7. المؤثرات الصوتية
+                case 'trigger_sound':
+                    if (payload.sound_type) {
+                        triggerStudioSound(payload.sound_type);
+                        showDashboardRemoteToast(`🔔 مؤثر صوتي: ${payload.sound_type}`);
+                    }
+                    break;
+
+                // 8. فحص المزامنة والاتصال
+                case 'ping_dashboard':
+                    showDashboardRemoteToast('📡 تم فحص الاتصال وتأكيد جاهزية اللوحة');
+                    updateRemoteSyncStatus('متصل ونشط 📱', true);
+                    if (socket) {
+                        socket.emit('host_dashboard_control', {
+                            room_code: currentActiveRoom.room_code || 'GLOBAL',
+                            command: 'dashboard_pong',
+                            payload: { status: 'online', institution: document.getElementById('instNameTitle').textContent }
+                        });
+                    }
+                    break;
+
+                // 9. تحديث البيانات
+                case 'dashboard_refresh':
+                case 'gallery_refresh':
+                    refreshInstitutionData();
+                    fetchActiveRoom();
+                    showDashboardRemoteToast('🔄 تم تحديث بيانات المؤسسة والغرفة');
+                    break;
+
+                default:
+                    console.log('Unrecognized dashboard command:', cmd);
+                    break;
+            }
+        }
+
+        // =====================================================================
         // مؤثرات الاستوديو الصوتية
         // =====================================================================
         function triggerStudioSound(type) {
@@ -2072,6 +2397,52 @@
             initFloatingLetters();
             initInstitutionContext();
             await fetchActiveRoom();
+
+            // تفعيل الاتصال بريموت الأستاذ والاستماع للأوامر المباشرة
+            if (socket) {
+                socket.on('connect', () => {
+                    joinDashboardSocketRoom();
+                    updateRemoteSyncStatus('متصل وجاهز للتحكم 📱', true);
+                });
+
+                socket.on('disconnect', () => {
+                    updateRemoteSyncStatus('غير متصل ⚠️', false);
+                });
+
+                socket.on('display_control_command', handleIncomingRemoteCommand);
+                socket.on('dashboard_control_command', handleIncomingRemoteCommand);
+
+                socket.on('round_started', (data) => {
+                    if (data && data.room_code) {
+                        fetchActiveRoom();
+                        triggerStudioSound('roundStart');
+                        showDashboardRemoteToast('🚀 بدأت جولة جديدة من ريموت الأستاذ!');
+                    }
+                });
+
+                socket.on('player_joined', (data) => {
+                    if (data && data.player_name) {
+                        showDashboardRemoteToast(`👤 انضم المتسابق: ${data.player_name}`);
+                        const cnt = document.getElementById('heroPlayerCount');
+                        if (cnt) cnt.textContent = parseInt(cnt.textContent || '0') + 1;
+                    }
+                });
+
+                socket.on('new_answer_received', (data) => {
+                    if (data && data.player_name) {
+                        showDashboardRemoteToast(`✍️ استلام إجابة جديدة من: ${data.player_name}`);
+                        refreshInstitutionData();
+                    }
+                });
+
+                socket.on('target_word_revealed', (data) => {
+                    handleRemoteRevealWord();
+                });
+
+                socket.on('winners_announced', (data) => {
+                    handleRemoteAnnounceWinners(data.winners);
+                });
+            }
 
             // إغلاق النوافذ عند النقر خارجها أو بالضغط على ESC
             document.addEventListener('keydown', (e) => {

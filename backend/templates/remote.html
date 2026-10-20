@@ -1833,6 +1833,159 @@
             outline: none;
             letter-spacing: 2px;
         }
+
+        /* شريط المؤسسة في ريموت الأستاذ */
+        .remote-inst-bar {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1.5px solid rgba(245, 158, 11, 0.35);
+            border-radius: var(--radius-md);
+            padding: 9px 14px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .remote-inst-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.88rem;
+        }
+
+        .remote-inst-icon {
+            font-size: 1.15rem;
+        }
+
+        .remote-inst-type {
+            background: rgba(245, 158, 11, 0.18);
+            color: var(--gold-light);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .remote-inst-name {
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.95rem;
+        }
+
+        .btn-sync-dashboard {
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            color: #6ee7b7;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-sync-dashboard:active {
+            transform: scale(0.95);
+        }
+
+        /* شبكة أزرار التحكم في لوحة المؤسسة */
+        .dashboard-cmd-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .dashboard-cmd-grid.single-col {
+            grid-template-columns: 1fr;
+        }
+
+        .btn-inst-cmd {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 14px 10px;
+            background: var(--surface-card);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text);
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            position: relative;
+        }
+
+        .btn-inst-cmd:active {
+            transform: scale(0.96);
+        }
+
+        .btn-inst-cmd .cmd-icon {
+            font-size: 1.6rem;
+            line-height: 1;
+        }
+
+        .btn-inst-cmd .cmd-label {
+            line-height: 1.3;
+        }
+
+        .btn-inst-cmd .cmd-badge {
+            font-size: 0.7rem;
+            opacity: 0.85;
+            font-weight: 600;
+        }
+
+        /* تنويعات ألوان أزرار ريموت لوحة المؤسسة */
+        .btn-inst-cmd-gold {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(217, 119, 6, 0.3));
+            border-color: rgba(245, 158, 11, 0.55);
+            color: #fef3c7;
+        }
+
+        .btn-inst-cmd-emerald {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.3));
+            border-color: rgba(16, 185, 129, 0.55);
+            color: #d1fae5;
+        }
+
+        .btn-inst-cmd-purple {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(126, 34, 206, 0.3));
+            border-color: rgba(168, 85, 247, 0.55);
+            color: #f3e8ff;
+        }
+
+        .btn-inst-cmd-sky {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(2, 132, 199, 0.3));
+            border-color: rgba(14, 165, 233, 0.55);
+            color: #e0f2fe;
+        }
+
+        .btn-inst-cmd-danger {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(185, 28, 28, 0.3));
+            border-color: rgba(239, 68, 68, 0.55);
+            color: #fee2e2;
+        }
+
+        .btn-inst-hero-card {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(180, 83, 9, 0.35) 100%);
+            border: 2px solid var(--gold);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.25);
+        }
     </style>
 </head>
 <body>
@@ -1870,22 +2023,39 @@
     <!-- Main Content -->
     <main class="container">
 
+        <!-- شريط هوية المؤسسة والاتصال بلوحة القيادة -->
+        <div class="remote-inst-bar" id="remoteInstBar">
+            <div class="remote-inst-info">
+                <span class="remote-inst-icon" id="remoteInstIcon">🏫</span>
+                <span class="remote-inst-type" id="remoteInstType">مؤسسة تعليمية</span>
+                <strong class="remote-inst-name" id="remoteInstName">الكلمة الذهبية</strong>
+            </div>
+            <button type="button" class="btn-sync-dashboard" onclick="sendDashboardCommand('ping_dashboard')" title="فحص المزامنة والاتصال مع لوحة المؤسسة">
+                <span class="sync-dot-live"></span>
+                <span id="remoteSyncDashText">متصل باللوحة 📡</span>
+            </button>
+        </div>
+
         <!-- 1. شريط التنقل الرئيسي بين واجهات المسلاط (Master Stage Switcher Deck) -->
         <section class="control-card stage-master-deck">
             <div class="card-header-bar">
                 <div class="card-title">
                     <span>📺</span>
-                    <span>التحكم الذكي بالمسلاط</span>
+                    <span>التحكم الذكي بالمسلاط واللوحة</span>
                 </div>
                 <div class="stage-live-status" id="stageStatusPill">
                     <span class="live-dot-green"></span>
-                    <span id="stageModeBadge">🎮 شاشة التحدي</span>
+                    <span id="stageModeBadge">🏛️ لوحة المؤسسة</span>
                 </div>
             </div>
 
             <!-- أشرطة التبديل بين واجهات العرض (Segmented Switcher) -->
             <div class="stage-segmented-bar">
-                <button class="stage-seg-btn active" id="btnModeGame" onclick="setStageMode('game')" title="شاشة اللعبة الرئيسية: الحروف والمؤقت">
+                <button class="stage-seg-btn active" id="btnModeDashboard" onclick="setStageMode('dashboard')" title="لوحة قيادة المسابقة الخاصة بالمؤسسة">
+                    <span class="seg-icon">🏛️</span>
+                    <span class="seg-text">لوحة المؤسسة</span>
+                </button>
+                <button class="stage-seg-btn" id="btnModeGame" onclick="setStageMode('game')" title="شاشة اللعبة الرئيسية: الحروف والمؤقت">
                     <span class="seg-icon">🎮</span>
                     <span class="seg-text">التحدي</span>
                 </button>
@@ -1901,9 +2071,208 @@
         </section>
 
         <!-- ============================================================= -->
+        <!-- الواجهة الرئيسية للتحكم: لوحة قيادة المؤسسة (Institution Dashboard Panel) -->
+        <!-- ============================================================= -->
+        <div class="remote-panel active-panel" id="panelDashboard">
+
+            <!-- بطاقة 1: تسيير الأنشطة والجولات في لوحة المؤسسة -->
+            <section class="control-card">
+                <div class="card-header-bar">
+                    <div class="card-title">
+                        <span>🎯</span>
+                        <span>إدارة نشاط المسابقة باللوحة</span>
+                    </div>
+                    <span class="stage-badge" style="color: #ffd700; border-color: #ffd700;">تحكم مباشر ⚡</span>
+                </div>
+
+                <div class="dashboard-cmd-grid">
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-gold" onclick="sendDashboardCommand('dashboard_open_activity_setup', {tab: 'bank'})" title="فتح نافذة إعداد النشاط في لوحة المؤسسة">
+                        <span class="cmd-icon">🎯</span>
+                        <span class="cmd-label">إعداد وبدء نشاط</span>
+                        <span class="cmd-badge">فتح باللوحة</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-gold" onclick="handleRemoteQuickStartRound()" title="طلب مقولة نموذجية والبدء فوراً">
+                        <span class="cmd-icon">🎲</span>
+                        <span class="cmd-label">بدء جولة سريعة</span>
+                        <span class="cmd-badge">مقولة فورية</span>
+                    </button>
+                </div>
+
+                <!-- أزرار المؤقت السريعة -->
+                <div style="margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;">
+                    <button type="button" class="btn-timer-cmd btn-start" style="padding: 10px; font-size: 0.85rem;" onclick="handleStartRound()">
+                        <span>▶️ بدء</span>
+                    </button>
+                    <button type="button" class="btn-timer-cmd btn-pause" style="padding: 10px; font-size: 0.85rem;" onclick="handlePauseResume()">
+                        <span id="dashPauseBtnText">⏸️ إيقاف</span>
+                    </button>
+                    <button type="button" class="btn-timer-cmd btn-stop" style="padding: 10px; font-size: 0.85rem;" onclick="handleStopTimer()">
+                        <span>⏹️ إنهاء</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- بطاقة 2: التحكم برمز QR والشاشات الكبرى عن بُعد -->
+            <section class="control-card">
+                <div class="card-header-bar">
+                    <div class="card-title">
+                        <span>📱</span>
+                        <span>رموز QR والشاشات التفاعلية</span>
+                    </div>
+                    <span class="stage-badge" style="color: #10b981; border-color: #10b981;">شاشة العرض 📺</span>
+                </div>
+
+                <div class="dashboard-cmd-grid">
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-emerald" onclick="sendDashboardCommand('dashboard_open_player_qr')" title="عرض رمز QR للمتسابقين على الشاشة الكبيرة ليمسحوه بهواتفهم">
+                        <span class="cmd-icon">📱</span>
+                        <span class="cmd-label">عرض كود المتسابق</span>
+                        <span class="cmd-badge">على الشاشة الكبيرة</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-danger" onclick="sendDashboardCommand('dashboard_close_qr')" title="إخفاء نافذة الباركود من الشاشة">
+                        <span class="cmd-icon">✕</span>
+                        <span class="cmd-label">إخفاء رمز QR</span>
+                        <span class="cmd-badge">إغلاق النافذة</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-sky" onclick="sendDashboardCommand('dashboard_open_remote_qr')" title="عرض كود ريموت الأستاذ والمنشط">
+                        <span class="cmd-icon">🎤</span>
+                        <span class="cmd-label">كود ريموت المنشط</span>
+                        <span class="cmd-badge">عرض باللوحة</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-purple" onclick="sendDashboardCommand('dashboard_open_leaders')" title="فتح واجهة تعيين رؤساء الأفواج والعجلة">
+                        <span class="cmd-icon">🎡</span>
+                        <span class="cmd-label">رؤساء الأفواج</span>
+                        <span class="cmd-badge">فتح العجلة</span>
+                    </button>
+                </div>
+
+                <div class="dashboard-cmd-grid" style="margin-top: 8px;">
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-sky" onclick="sendDashboardCommand('dashboard_open_display')" title="فتح شاشة المسرح والعرض المباشر">
+                        <span class="cmd-icon">📺</span>
+                        <span class="cmd-label">شاشة العرض المباشر</span>
+                        <span class="cmd-badge">/display</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-purple" onclick="sendDashboardCommand('dashboard_open_gallery')" title="فتح صالة التحكيم والتقييم">
+                        <span class="cmd-icon">👥</span>
+                        <span class="cmd-label">صالة التحكيم</span>
+                        <span class="cmd-badge">تقييم المتسابقين</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- بطاقة 3: لحظات الحسم، كشف الكلمة والتتويج الاحتفالي -->
+            <section class="control-card">
+                <div class="card-header-bar">
+                    <div class="card-title">
+                        <span>🏆</span>
+                        <span>لحظة الحسم والتتويج</span>
+                    </div>
+                    <span class="stage-badge" style="color: #a855f7; border-color: #a855f7;">احتفال 🌟</span>
+                </div>
+
+                <div class="dashboard-cmd-grid single-col">
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-gold" style="padding: 16px; font-size: 1rem;" onclick="sendDashboardCommand('dashboard_reveal_word')" title="كشف الكلمة الذهبية على لوحة المؤسسة والشاشة">
+                        <span class="cmd-icon">🔤</span>
+                        <span class="cmd-label">كشف الكلمة الذهبية على اللوحة والشاشة</span>
+                        <span class="cmd-badge">إظهار الكلمة + السعر الحقيقي ✨</span>
+                    </button>
+
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-purple" style="padding: 16px; font-size: 1rem;" onclick="sendDashboardCommand('dashboard_announce_winners')" title="تتويج الفائز النهائي وإطلاق الاحتفالية على اللوحة والشاشة">
+                        <span class="cmd-icon">👑</span>
+                        <span class="cmd-label">تتويج الفائز النهائي بالمسابقة</span>
+                        <span class="cmd-badge">منصة الشرف + موسيقى التتويج 🎺</span>
+                    </button>
+
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-emerald" onclick="sendDashboardCommand('dashboard_confetti')" title="إطلاق مفرقعات الزينة والاحتفال">
+                        <span class="cmd-icon">🎉</span>
+                        <span class="cmd-label">إطلاق مفرقعات الزينة (Confetti)</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- بطاقة 4: إدارة قاعدة بيانات المؤسسة عن بُعد -->
+            <section class="control-card">
+                <div class="card-header-bar">
+                    <div class="card-title">
+                        <span>📊</span>
+                        <span>إدارة قاعدة بيانات المؤسسة</span>
+                    </div>
+                    <span class="stage-badge" style="color: #0284c7; border-color: #0284c7;">بيانات محلية</span>
+                </div>
+
+                <div class="dashboard-cmd-grid">
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-sky" onclick="sendDashboardCommand('dashboard_open_db')" title="فتح نافذة قاعدة بيانات المؤسسة في اللوحة">
+                        <span class="cmd-icon">📊</span>
+                        <span class="cmd-label">فتح قاعدة البيانات</span>
+                        <span class="cmd-badge">باللوحة الرئيسية</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-danger" onclick="sendDashboardCommand('dashboard_close_db')" title="إغلاق نافذة قاعدة البيانات باللوحة">
+                        <span class="cmd-icon">✕</span>
+                        <span class="cmd-label">إغلاق نافذة القاعدة</span>
+                        <span class="cmd-badge">إخفاء</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd" onclick="sendDashboardCommand('dashboard_switch_db_tab', {tab: 'players'})" title="عرض المتسابقين">
+                        <span class="cmd-icon">👥</span>
+                        <span class="cmd-label">سجل المتسابقين</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd" onclick="sendDashboardCommand('dashboard_switch_db_tab', {tab: 'rooms'})" title="عرض الغرف">
+                        <span class="cmd-icon">🚪</span>
+                        <span class="cmd-label">الغرف والجلسات</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd" onclick="sendDashboardCommand('dashboard_switch_db_tab', {tab: 'quotes'})" title="المقولات المعتمدة">
+                        <span class="cmd-icon">📜</span>
+                        <span class="cmd-label">المقولات المعتمدة</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd" onclick="sendDashboardCommand('dashboard_switch_db_tab', {tab: 'winners'})" title="لوحة الشرف">
+                        <span class="cmd-icon">🏆</span>
+                        <span class="cmd-label">لوحة الأوائل</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- بطاقة 5: استوديو المؤثرات الصوتية للمسرح -->
+            <section class="control-card">
+                <div class="card-header-bar">
+                    <div class="card-title">
+                        <span>🔔</span>
+                        <span>مؤثرات الاستوديو الصوتية</span>
+                    </div>
+                    <span class="stage-badge" style="color: #f59e0b; border-color: #f59e0b;">صوت المسرح 🔊</span>
+                </div>
+
+                <div class="dashboard-cmd-grid">
+                    <button type="button" class="btn-inst-cmd" onclick="sendDashboardCommand('trigger_sound', {sound_type: 'correct'})" title="تصفيق الجمهور">
+                        <span class="cmd-icon">👏</span>
+                        <span class="cmd-label">تصفيق حار</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd" onclick="sendDashboardCommand('trigger_sound', {sound_type: 'fanfare'})" title="نغمة الفوز والتتويج">
+                        <span class="cmd-icon">🎺</span>
+                        <span class="cmd-label">نغمة الفوز</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd" onclick="sendDashboardCommand('trigger_sound', {sound_type: 'tick'})" title="دقات التفكير">
+                        <span class="cmd-icon">⏱️</span>
+                        <span class="cmd-label">دقات المؤقت</span>
+                    </button>
+                    <button type="button" class="btn-inst-cmd" onclick="sendDashboardCommand('trigger_sound', {sound_type: 'roundStart'})" title="جرس الانطلاق">
+                        <span class="cmd-icon">🔔</span>
+                        <span class="cmd-label">جرس الانطلاق</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- زر العودة لصفحة المؤسسة -->
+            <div style="margin-top: 14px; text-align: center;">
+                <a href="/institution" target="_blank" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.18); color: #cbd5e1; padding: 10px 20px; border-radius: 50px; text-decoration: none; font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;">
+                    <span>🏛️</span>
+                    <span>فتح واجهة المؤسسة كمتصفح ↗</span>
+                </a>
+            </div>
+
+        </div>
+
+        <!-- ============================================================= -->
         <!-- الواجهة 1: أزرار وأدوات واجهة التحدي والحروف (Game & Letters Panel) -->
         <!-- ============================================================= -->
-        <div class="remote-panel active-panel" id="panelGame">
+        <div class="remote-panel" id="panelGame">
             <!-- أزرار واجهة الحروف والمسرح -->
             <section class="control-card">
                 <div class="card-header-bar" style="margin-bottom: 8px;">
@@ -2397,12 +2766,13 @@
         // =====================================================================
         function updateActiveRemotePanel(mode) {
             const panels = {
+                dashboard: document.getElementById('panelDashboard'),
                 game: document.getElementById('panelGame'),
                 gallery: document.getElementById('panelGallery'),
                 leaders: document.getElementById('panelLeaders')
             };
 
-            const targetMode = (mode === 'blackout') ? (previousStageMode || 'game') : mode;
+            const targetMode = (mode === 'blackout') ? (previousStageMode || 'dashboard') : mode;
 
             Object.entries(panels).forEach(([m, panelEl]) => {
                 if (panelEl) {
@@ -2413,6 +2783,106 @@
                     }
                 }
             });
+        }
+
+        // =====================================================================
+        // أوامر تسيير لوحة قيادة المؤسسة عن بُعد (Institution Dashboard Remote Control)
+        // =====================================================================
+        function sendDashboardCommand(command, payload = {}) {
+            triggerHaptic();
+            const rCode = (activeRoom || 'GLOBAL').toUpperCase().trim();
+            socket.emit('host_dashboard_control', {
+                room_code: rCode,
+                command: command,
+                payload: payload
+            });
+            socket.emit('host_display_control', {
+                room_code: rCode,
+                command: command,
+                payload: payload
+            });
+
+            const labels = {
+                'dashboard_open_activity_setup': '🎯 فتح إعداد النشاط في اللوحة',
+                'dashboard_close_activity_setup': '✕ إغلاق إعداد النشاط',
+                'dashboard_open_player_qr': '📱 كود كيار المتسابق معروض على الشاشة',
+                'dashboard_open_remote_qr': '🎤 كود كيار الريموت معروض على الشاشة',
+                'dashboard_close_qr': '✕ إغلاق كود QR على الشاشة',
+                'dashboard_open_leaders': '🎡 فتح واجهة العجلة ورؤساء الأفواج',
+                'dashboard_open_display': '📺 فتح شاشة العرض المباشر',
+                'dashboard_open_gallery': '👥 فتح صالة التحكيم',
+                'dashboard_open_db': '📊 فتح قاعدة بيانات المؤسسة',
+                'dashboard_close_db': '✕ إغلاق قاعدة بيانات المؤسسة',
+                'dashboard_reveal_word': '✨ كشف الكلمة الذهبية على اللوحة والشاشة',
+                'dashboard_announce_winners': '👑 تتويج الفائز النهائي بالمسابقة',
+                'dashboard_confetti': '🎉 إطلاق الزينة والاحتفال',
+                'ping_dashboard': '📡 فحص المزامنة مع لوحة المؤسسة'
+            };
+            if (labels[command]) {
+                showStageToast(labels[command]);
+            }
+        }
+
+        async function handleRemoteQuickStartRound() {
+            triggerHaptic();
+            const instName = localStorage.getItem('golden_institution_name') || '';
+            try {
+                const res = await fetch('/api/quotes/random?language=ar');
+                if (res.ok) {
+                    const qData = await res.json();
+                    if (qData && qData.text) {
+                        const roomRes = await fetch('/api/rooms', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                room_name: `جلسة سريعة: ${qData.text.substring(0, 20)}`,
+                                quote: qData.text,
+                                language: qData.language || 'ar',
+                                institution: instName
+                            })
+                        });
+                        const roomJson = await roomRes.json();
+                        if (roomJson.success && roomJson.room_code) {
+                            activeRoom = roomJson.room_code;
+                            localStorage.setItem('teacherRoomCode', activeRoom);
+                            if (activeRoomLabel) activeRoomLabel.innerText = activeRoom;
+                            socket.emit('join_game_room', { room_code: activeRoom, role: 'host' });
+                            sendDashboardCommand('dashboard_start_round', { room: roomJson });
+                            showStageToast(`🚀 انطلقت الجولة: ${activeRoom}`);
+                            handleStartRound();
+                            return;
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+            }
+            handleStartRound();
+        }
+
+        function initRemoteInstitutionContext() {
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const instName = urlParams.get('institution') || localStorage.getItem('golden_institution_name') || 'الكلمة الذهبية';
+                const instType = urlParams.get('type') || localStorage.getItem('golden_institution_type') || 'educational';
+                const rCode = urlParams.get('room') || urlParams.get('room_code') || localStorage.getItem('teacherRoomCode') || '';
+
+                if (rCode) {
+                    activeRoom = rCode;
+                    localStorage.setItem('teacherRoomCode', activeRoom);
+                    if (activeRoomLabel) activeRoomLabel.innerText = activeRoom;
+                }
+
+                const instNameEl = document.getElementById('remoteInstName');
+                const instTypeEl = document.getElementById('remoteInstType');
+                const instIconEl = document.getElementById('remoteInstIcon');
+
+                if (instNameEl) instNameEl.textContent = instName;
+                if (instTypeEl) instTypeEl.textContent = instType === 'cultural' ? 'مؤسسة ثقافية' : 'مؤسسة تعليمية';
+                if (instIconEl) instIconEl.textContent = instType === 'cultural' ? '🏛️' : '🏫';
+            } catch (e) {
+                console.warn(e);
+            }
         }
 
         function copyJoinUrl() {
@@ -2497,7 +2967,7 @@
             }
         }
 
-        let previousStageMode = 'game';
+        let previousStageMode = 'dashboard';
         function setStageMode(mode) {
             if (currentStageMode !== 'blackout' && mode !== 'blackout') {
                 previousStageMode = currentStageMode;
@@ -2505,7 +2975,7 @@
             currentStageMode = mode;
             sendStageCommand('set_mode', { mode });
 
-            ['game', 'leaders', 'gallery', 'blackout'].forEach(m => {
+            ['dashboard', 'game', 'leaders', 'gallery', 'blackout'].forEach(m => {
                 const btn = document.getElementById(`btnMode${m.charAt(0).toUpperCase() + m.slice(1)}`);
                 if (btn) {
                     if (m === mode) btn.classList.add('active');
@@ -2517,6 +2987,7 @@
             updateActiveRemotePanel(mode);
 
             const names = {
+                dashboard: '🏛️ لوحة المؤسسة',
                 game: '🎮 شاشة التحدي',
                 leaders: '👑 عجلة القادة',
                 gallery: '👥 صالة المعرض',
@@ -3566,11 +4037,29 @@
                         openEvaluationModalForPlayer(found, true);
                     }
                 }
+            } else if (cmd === 'dashboard_pong') {
+                const syncText = document.getElementById('remoteSyncDashText');
+                if (syncText) {
+                    syncText.innerText = 'اللوحة متصلة بنجاح 🟢';
+                    setTimeout(() => { syncText.innerText = 'متصل باللوحة 📡'; }, 3000);
+                }
+                showStageToast('✓ تم تأكيد اتصال ومزامنة لوحة المؤسسة');
+            }
+        });
+
+        socket.on('dashboard_control_command', (data) => {
+            if (data && data.command === 'dashboard_pong') {
+                const syncText = document.getElementById('remoteSyncDashText');
+                if (syncText) {
+                    syncText.innerText = 'اللوحة متصلة بنجاح 🟢';
+                    setTimeout(() => { syncText.innerText = 'متصل باللوحة 📡'; }, 3000);
+                }
             }
         });
 
         // Initialize on page load
-        updateActiveRemotePanel('game');
+        initRemoteInstitutionContext();
+        updateActiveRemotePanel('dashboard');
         autoLoadInitialRoom();
     </script>
 </body>

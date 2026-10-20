@@ -31,7 +31,7 @@ def register_socket_events(socketio):
         player_name = data.get('player_name', '').strip()
 
         if not room_code or room_code in ('GLOBAL', 'عام'):
-            if role in ('display', 'projector', 'host', 'teacher', 'gallery'):
+            if role in ('display', 'projector', 'host', 'teacher', 'gallery', 'dashboard', 'institution'):
                 join_room('global_projector_channel')
                 emit('room_joined_success', {'room_code': 'GLOBAL', 'role': role})
                 return
@@ -39,7 +39,7 @@ def register_socket_events(socketio):
             return
 
         join_room(room_code)
-        if role in ('display', 'projector', 'host', 'teacher', 'gallery'):
+        if role in ('display', 'projector', 'host', 'teacher', 'gallery', 'dashboard', 'institution'):
             join_room('global_projector_channel')
 
         # إذا كان المنضم لاعباً، نبلغ شاشة العرض ولوحة التحكم
@@ -235,7 +235,7 @@ def register_socket_events(socketio):
 
     @socketio.on('host_display_control')
     def handle_host_display_control(data):
-        """تحكم ريموت الأستاذ بما يعرض على شاشة المسرح والمسلاط Data Show مع ضمان البث الكامل"""
+        """تحكم ريموت الأستاذ بما يعرض على شاشة المسرح والمسلاط Data Show ولوحة المؤسسة مع ضمان البث الكامل"""
         room_code = str(data.get('room_code', '')).strip().upper()
         command = str(data.get('command') or data.get('action', '')).strip()
         payload = data.get('payload', {})
@@ -250,19 +250,55 @@ def register_socket_events(socketio):
             'timestamp': datetime.now(UTC).isoformat()
         }
 
-        print(f"📡 [ريموت الأستاذ] استلام أمر تحكم بالمسلاط: {command} | غرفة: {room_code} | تفاصيل: {payload}", flush=True)
+        print(f"📡 [ريموت الأستاذ] استلام أمر تحكم بالمسلاط واللوحة: {command} | غرفة: {room_code} | تفاصيل: {payload}", flush=True)
 
         # 1. إرسال إلى غرفة المسابقة المحددة
         if room_code and room_code != 'GLOBAL':
             emit('display_control_command', msg, to=room_code)
+            emit('dashboard_control_command', msg, to=room_code)
 
         # 2. إرسال إلى القناة العامة للمسلاط لضمان وصول الأمر حتى لو كانت الشاشة بدون كود محدد
         emit('display_control_command', msg, to='global_projector_channel')
+        emit('dashboard_control_command', msg, to='global_projector_channel')
 
-        # 3. بث عام لجميع شاشات العرض المتصلة بالخادم عبر emit
+        # 3. بث عام لجميع شاشات العرض ولوحات التحكم المتصلة بالخادم عبر emit
         emit('display_control_command', msg, broadcast=True)
+        emit('dashboard_control_command', msg, broadcast=True)
 
         # 4. بث شامل ومباشر عبر socketio.emit لضمان وصول الأمر لكافة المتصفحات المفتوحة
+        socketio.emit('display_control_command', msg)
+        socketio.emit('dashboard_control_command', msg)
+
+    @socketio.on('host_dashboard_control')
+    def handle_host_dashboard_control(data):
+        """تحكم ريموت الأستاذ المباشر في لوحة قيادة المسابقة الخاصة بالمؤسسة"""
+        room_code = str(data.get('room_code', '')).strip().upper()
+        command = str(data.get('command') or data.get('action', '')).strip()
+        payload = data.get('payload', {})
+
+        if not command:
+            return
+
+        msg = {
+            'command': command,
+            'payload': payload,
+            'room_code': room_code,
+            'timestamp': datetime.now(UTC).isoformat()
+        }
+
+        print(f"🏛️ [ريموت الأستاذ] أمر تسيير لوحة المؤسسة: {command} | غرفة: {room_code}", flush=True)
+
+        if room_code and room_code != 'GLOBAL':
+            emit('dashboard_control_command', msg, to=room_code)
+            emit('display_control_command', msg, to=room_code)
+
+        emit('dashboard_control_command', msg, to='global_projector_channel')
+        emit('display_control_command', msg, to='global_projector_channel')
+
+        emit('dashboard_control_command', msg, broadcast=True)
+        emit('display_control_command', msg, broadcast=True)
+
+        socketio.emit('dashboard_control_command', msg)
         socketio.emit('display_control_command', msg)
 
 
