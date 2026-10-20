@@ -2284,8 +2284,19 @@
                     break;
                 case 'spin_wheel':
                 case 'toggle_wheel':
-                    showDashboardRemoteToast('🎲 تدوير عجلة رؤساء الأفواج');
+                    showDashboardRemoteToast('🎡 تدوير عجلة رؤساء الأفواج');
                     triggerStudioSound('tick');
+                    break;
+                case 'stop_wheel':
+                    showDashboardRemoteToast('🛑 إيقاف عجلة رؤساء الأفواج وتحديد القائد');
+                    triggerStudioSound('tick');
+                    break;
+                case 'wheel_state_changed':
+                    if (payload && payload.winner) {
+                        showDashboardRemoteToast('👑 تم اختيار قائد الفوج رقم (' + payload.winner + ')!');
+                        triggerStudioSound('fanfare');
+                        if (typeof confetti === 'function') confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+                    }
                     break;
 
                 // 4. عرض النشاط وصالة التحكيم
