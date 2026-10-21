@@ -2348,6 +2348,299 @@
             gap: 8px;
             margin-bottom: 8px;
         }
+
+        /* ===================================================================== */
+        /* واجهة التحكم المبسطة والمركزة لريموت الأستاذ (Simplified Master Console) */
+        /* ===================================================================== */
+        .simplified-console-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 6px;
+        }
+
+        .remote-section-card {
+            background: linear-gradient(145deg, #0f172a 0%, #182236 100%);
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .remote-section-card.section-game {
+            border-color: rgba(16, 185, 129, 0.45);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(16, 185, 129, 0.12);
+        }
+
+        .remote-section-card.section-wheel {
+            border-color: rgba(236, 72, 153, 0.45);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(236, 72, 153, 0.12);
+        }
+
+        .remote-section-card.section-eval {
+            border-color: rgba(56, 189, 248, 0.45);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(56, 189, 248, 0.12);
+        }
+
+        .section-title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 8px;
+        }
+
+        .section-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-icon-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .section-heading {
+            font-family: 'Cairo', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin: 0;
+        }
+
+        .section-status-tag {
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* الأزرار العملاقة التفاعلية */
+        .btn-giant-toggle {
+            width: 100%;
+            border-radius: 16px;
+            padding: 16px 14px;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            border: 2px solid transparent;
+            text-align: right;
+        }
+
+        .btn-giant-toggle:active {
+            transform: scale(0.97);
+        }
+
+        .btn-toggle-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-toggle-icon {
+            font-size: 1.8rem;
+            line-height: 1;
+        }
+
+        .btn-toggle-texts {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .btn-toggle-main {
+            font-size: 1.12rem;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .btn-toggle-sub {
+            font-size: 0.78rem;
+            font-weight: 700;
+            opacity: 0.85;
+        }
+
+        .btn-toggle-state-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        /* حالات زر شاشة اللعبة */
+        .btn-game-open-mode {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: 0 6px 22px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-game-close-mode {
+            background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
+            border-color: #f87171;
+            color: #ffffff;
+            box-shadow: 0 6px 22px rgba(239, 68, 68, 0.45);
+            animation: pulseDanger 2s infinite;
+        }
+
+        /* شريط أزرار العجلة */
+        .wheel-nav-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-wheel-subnav {
+            padding: 12px 10px;
+            border-radius: 14px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-wheel-subnav:active {
+            transform: scale(0.96);
+        }
+
+        .btn-wheel-open-win {
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+            border: 1.5px solid #f472b6;
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+        }
+
+        .btn-wheel-close-win {
+            background: rgba(239, 68, 68, 0.16);
+            border: 1.5px solid #ef4444;
+            color: #fca5a5;
+        }
+
+        .btn-wheel-close-win:active {
+            background: rgba(239, 68, 68, 0.35);
+            color: #ffffff;
+        }
+
+        /* زر دوران العجلة الدوري: تدوير -> إيقاف -> توقيف */
+        .btn-wheel-cycle {
+            width: 100%;
+            border-radius: 16px;
+            padding: 16px 14px;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            border: 2px solid transparent;
+            text-align: right;
+        }
+
+        .btn-wheel-cycle:active {
+            transform: scale(0.97);
+        }
+
+        .btn-wheel-cycle.state-idle {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: 0 6px 24px rgba(16, 185, 129, 0.45);
+        }
+
+        .btn-wheel-cycle.state-spinning {
+            background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
+            border-color: #fca5a5;
+            color: #ffffff;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.7);
+            animation: pulseStopBtn 0.8s infinite alternate;
+        }
+
+        .btn-wheel-cycle.state-stopping {
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+            border-color: #fde047;
+            color: #0f172a;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.6);
+            cursor: wait;
+        }
+
+        .wheel-winner-banner {
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.85));
+            border: 2px solid var(--gold);
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25);
+            animation: goldGlow 1.8s infinite alternate;
+        }
+
+        /* حالات زر صالة التقييم */
+        .btn-eval-open-mode {
+            background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 6px 22px rgba(14, 165, 233, 0.4);
+        }
+
+        .btn-eval-close-mode {
+            background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
+            border-color: #f87171;
+            color: #ffffff;
+            box-shadow: 0 6px 22px rgba(239, 68, 68, 0.45);
+        }
+
+        /* زر تتويج الفائز النهائي الحصري */
+        .btn-giant-winner-coronation {
+            width: 100%;
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+            border: 2.5px solid #fde047;
+            border-radius: 16px;
+            padding: 16px 14px;
+            color: #ffffff;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.55);
+            animation: crownPulse 2.2s infinite;
+            transition: all 0.2s ease;
+            text-align: right;
+            margin-top: 6px;
+        }
+
+        .btn-giant-winner-coronation:active {
+            transform: scale(0.97);
+        }
     </style>
 
 </head>
@@ -2399,418 +2692,172 @@
             </button>
         </div>
 
-        <!-- شريط التبويب الثنائي فائق البساطة (Dual Core Navigation) -->
-        <div class="master-nav-bar">
-            <button type="button" class="master-nav-btn active" id="btnTabConductor" onclick="switchMainRemoteTab('conductor')" title="لوحة قيادة وتسيير المسابقة والمسرح">
-                <span style="font-size: 1.25rem;">🏛️</span>
-                <span>لوحة قيادة المسابقة</span>
-            </button>
-            <button type="button" class="master-nav-btn" id="btnTabEvaluation" onclick="switchMainRemoteTab('evaluation')" title="عرض وتقييم إجابات المتسابقين">
-                <span style="font-size: 1.25rem;">👥</span>
-                <span>تقييم إجابات الفرق</span>
-                <span class="master-nav-badge" id="navEvalCountBadge" style="display: none;">0</span>
+        <!-- 1. زر الطوارئ: إغلاق كافة النوافذ المفتوحة بالمسلاط والعودة للوحة -->
+        <div class="emergency-dismiss-bar" style="margin-top: 4px;">
+            <button type="button" class="btn-emergency-dismiss" onclick="sendUniversalDismissAll()" title="إغلاق فوري لكافة النوافذ المنبثقة على المسلاط والعودة للوحة القيادة">
+                <span style="font-size: 1.3rem;">🧹</span>
+                <strong style="font-size: 0.95rem;">إغلاق كافة النوافذ بالمسلاط والعودة للوحة</strong>
+                <span class="emergency-badge">إخلاء الشاشة ✕</span>
             </button>
         </div>
 
-        <!-- ============================================================= -->
-        <!-- الواجهة 1: مركز القيادة وتسيير المسابقة والمسرح (Competition Dashboard Remote) -->
-        <!-- ============================================================= -->
-        <div class="remote-panel active-panel" id="panelConductor">
+        <div class="simplified-console-wrap">
 
-            <!-- 1. زر الطوارئ: إغلاق كافة النوافذ المفتوحة بالمسلاط والعودة للوحة -->
-            <div class="emergency-dismiss-bar">
-                <button type="button" class="btn-emergency-dismiss" onclick="sendUniversalDismissAll()" title="إغلاق فوري لكافة النوافذ المنبثقة على المسلاط والعودة للوحة القيادة">
-                    <span style="font-size: 1.3rem;">🧹</span>
-                    <strong style="font-size: 0.95rem;">إغلاق كافة النوافذ بالمسلاط والعودة للوحة</strong>
-                    <span class="emergency-badge">إخلاء الشاشة ✕</span>
-                </button>
-            </div>
-
-            <!-- 2. بطاقة الجلسة النشطة (Active Session Hero Card) -->
-            <section class="hero-active-session-remote">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span class="live-dot-green"></span>
-                        <strong style="font-size: 0.88rem; color: #4ade80;">الجلسة النشطة حالياً</strong>
+            <!-- ============================================================= -->
+            <!-- 1. شاشة اللعبة والجولة (Game Display & Round Control) -->
+            <!-- ============================================================= -->
+            <section class="remote-section-card section-game" id="sectionGameControl">
+                <div class="section-title-bar">
+                    <div class="section-title-wrap">
+                        <div class="section-icon-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">🎮</div>
+                        <h2 class="section-heading">1. شاشة اللعبة والجولة</h2>
                     </div>
-                    <span class="room-pill" onclick="openRoomModal()" title="انقر لتغيير أو مزامنة الغرفة" style="margin: 0; padding: 4px 10px; font-size: 0.78rem;">
-                        🔑 <span id="heroRoomCode">----</span>
+                    <span class="section-status-tag" id="gameDisplayStatusTag" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);">
+                        جاهز للبث 🟢
                     </span>
                 </div>
 
-                <div class="hero-quote-box" id="heroQuotePreview" style="background: rgba(0,0,0,0.3); border-right: 3px solid var(--gold); border-radius: 10px; padding: 10px 14px; font-size: 0.95rem; font-weight: 700; color: #fff; line-height: 1.5; margin-bottom: 10px;">
-                    «في انتظار بدء الجولة أو تحميل المقولة...»
+                <!-- زر عرض اللعبة الذي يتحول تلقائياً إلى غلق عند فتحها -->
+                <button type="button" class="btn-giant-toggle btn-game-open-mode" id="btnToggleGameDisplay" onclick="handleToggleGameDisplay()" title="عرض شاشة اللعبة على المسلاط أو غلقها والعودة للوحة">
+                    <div class="btn-toggle-left">
+                        <span class="btn-toggle-icon" id="gameDisplayIcon">🎮</span>
+                        <div class="btn-toggle-texts">
+                            <strong class="btn-toggle-main" id="gameDisplayMainText">عرض شاشة اللعبة على المسلاط</strong>
+                            <span class="btn-toggle-sub" id="gameDisplaySubText">فتح شاشة التحدي المباشر والحروف للجمهور</span>
+                        </div>
+                    </div>
+                    <span class="btn-toggle-state-badge" id="gameDisplayBadge" style="background: rgba(255,255,255,0.2);">فتح 📺</span>
+                </button>
+
+                <!-- إدارة جولة ومؤقت شاشة اللعبة المصغر -->
+                <div style="background: rgba(0, 0, 0, 0.28); border-radius: 14px; padding: 12px 14px; border: 1px solid rgba(255, 255, 255, 0.06);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span style="font-size: 0.8rem; color: #94a3b8; font-weight: 700;">⏱️ مؤقت الجولة التنازلية:</span>
+                        <span class="stat-pill-val gold" id="targetWordLabel" onclick="toggleSecretPrivacy()" style="cursor: pointer; font-size: 0.95rem;" title="انقر لإخفاء/إظهار الكلمة">🎯 الكلمة: ---</span>
+                    </div>
+
+                    <div class="duration-presets" style="margin-bottom: 6px;">
+                        <button class="dur-pill" id="durPill30" onclick="setStageDuration(30)">30 ث</button>
+                        <button class="dur-pill active" id="durPill60" onclick="setStageDuration(60)">60 ث</button>
+                        <button class="dur-pill" id="durPill90" onclick="setStageDuration(90)">90 ث</button>
+                        <button class="dur-pill" id="durPill180" onclick="setStageDuration(180)">3 دقائق</button>
+                    </div>
+
+                    <div class="timer-display" id="timerValue" style="font-size: 2.6rem; margin: 0 0 6px 0;">01:00</div>
+
+                    <div class="timer-actions">
+                        <button class="btn-timer-cmd btn-start" id="btnStartRound" onclick="handleStartRound()">
+                            <span>▶️</span>
+                            <span id="startBtnText">بدء الجولة</span>
+                        </button>
+                        <button class="btn-timer-cmd btn-pause" id="btnPauseTimer" onclick="handlePauseResume()">
+                            <span>⏸️</span>
+                            <span id="pauseBtnText">إيقاف</span>
+                        </button>
+                        <button class="btn-timer-cmd btn-stop" id="btnStopTimer" onclick="handleStopTimer()">
+                            <span>⏹️</span>
+                            <span>إنهاء</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- إحصائيات الكلمة وسرها -->
-                <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; margin-bottom: 10px;">
-                    <div class="stat-pill" onclick="toggleSecretPrivacy()" style="cursor: pointer;" title="انقر لإخفاء/إظهار الكلمة">
-                        <span class="stat-pill-label">🎯 الكلمة</span>
-                        <span class="stat-pill-val gold" id="targetWordLabel">---</span>
+                <!-- إحصائيات سريعة للكلمة الحالية -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                    <div class="stat-pill">
+                        <span class="stat-pill-label">💰 سعر الكلمة المستهدفة</span>
+                        <span class="stat-pill-val green" id="targetPriceLabel">0 نقطة</span>
                     </div>
                     <div class="stat-pill">
-                        <span class="stat-pill-label">💰 السعر</span>
-                        <span class="stat-pill-val green" id="targetPriceLabel">0</span>
-                    </div>
-                    <div class="stat-pill">
-                        <span class="stat-pill-label">👥 المتسابقين</span>
+                        <span class="stat-pill-label">👥 المتسابقين المتصلين</span>
                         <span class="stat-pill-val blue" id="heroPlayerCount">0</span>
                     </div>
                 </div>
-
-                <!-- إدارة المؤقت والجولة المصغرة -->
-                <div class="duration-presets" style="margin-bottom: 8px;">
-                    <button class="dur-pill" id="durPill30" onclick="setStageDuration(30)">30 ث</button>
-                    <button class="dur-pill active" id="durPill60" onclick="setStageDuration(60)">60 ث</button>
-                    <button class="dur-pill" id="durPill90" onclick="setStageDuration(90)">90 ث</button>
-                    <button class="dur-pill" id="durPill180" onclick="setStageDuration(180)">3 دقائق</button>
-                </div>
-
-                <div class="timer-display" id="timerValue" style="font-size: 2.5rem; margin: 2px 0 8px 0;">01:00</div>
-
-                <div class="timer-actions">
-                    <button class="btn-timer-cmd btn-start" id="btnStartRound" onclick="handleStartRound()">
-                        <span>▶️</span>
-                        <span id="startBtnText">بدء الجولة</span>
-                    </button>
-                    <button class="btn-timer-cmd btn-pause" id="btnPauseTimer" onclick="handlePauseResume()">
-                        <span>⏸️</span>
-                        <span id="pauseBtnText">إيقاف</span>
-                    </button>
-                    <button class="btn-timer-cmd btn-stop" id="btnStopTimer" onclick="handleStopTimer()">
-                        <span>⏹️</span>
-                        <span>إنهاء</span>
-                    </button>
-                </div>
             </section>
 
-            <!-- 3. شبكة بطاقات القيادة السبعة المتطابقة مع لوحة المؤسسة -->
-            <div class="inst-cards-stack">
-
-                <!-- 1. إعداد النشاط -->
-                <div class="inst-card card-setup">
-                    <div class="inst-card-header">
-                        <div class="inst-card-icon" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff;">🎯</div>
-                        <div class="inst-card-info">
-                            <h3 class="inst-card-title">إعداد النشاط</h3>
-                            <p class="inst-card-desc">فتح واجهة إعداد وبدء نشاط مسابقة جديد من بنك المقولات أو مخصص</p>
-                        </div>
+            <!-- ============================================================= -->
+            <!-- 2. عجلة رؤساء الأفواج (Team Leaders Wheel Control) -->
+            <!-- ============================================================= -->
+            <section class="remote-section-card section-wheel" id="sectionWheelControl">
+                <div class="section-title-bar">
+                    <div class="section-title-wrap">
+                        <div class="section-icon-badge" style="background: rgba(236, 72, 153, 0.2); color: #f472b6;">🎡</div>
+                        <h2 class="section-heading">2. عجلة رؤساء الأفواج</h2>
                     </div>
-                    <div class="inst-card-btn-row">
-                        <button type="button" class="btn-card-open" style="background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);" onclick="handleRemoteOpenActivitySetup()" title="فتح نافذة إعداد وبدء النشاط في شاشة اللوحة">
-                            <span>🚀</span>
-                            <span>فتح إعداد النشاط</span>
-                        </button>
-                        <button type="button" class="btn-card-close" onclick="handleRemoteCloseActivitySetup()" title="إغلاق نافذة إعداد النشاط على الشاشة">
-                            <span>✕</span>
-                            <span>غلق الإعداد</span>
-                        </button>
-                    </div>
-                    <button type="button" class="btn-card-subaction" onclick="handleRemoteQuickStartRound()" title="بدء فوري لجولة جديدة بمقولة عشوائية">
-                        <span>🎲</span>
-                        <span>بدء جولة سريعة فورية بمقولة عشوائية</span>
-                    </button>
+                    <span class="section-status-tag" id="wheelStageTag" style="background: rgba(236, 72, 153, 0.15); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.4);">
+                        قرعة القادة 🎯
+                    </span>
                 </div>
 
-                <!-- 2. تعيين رؤساء الأفواج (العجلة) -->
-                <div class="inst-card card-wheel">
-                    <div class="inst-card-header">
-                        <div class="inst-card-icon" style="background: linear-gradient(135deg, #ec4899, #be185d); color: #fff;">🎡</div>
-                        <div class="inst-card-info">
-                            <h3 class="inst-card-title">تعيين رؤساء الأفواج (العجلة)</h3>
-                            <p class="inst-card-desc">فتح واجهة دوران العجلة التفاعلية لإجراء القرعة واختيار قادة المجموعات</p>
-                        </div>
-                    </div>
-                    <div class="inst-card-btn-row">
-                        <button type="button" class="btn-card-open" style="background: linear-gradient(135deg, #ec4899, #be185d); box-shadow: 0 4px 14px rgba(236, 72, 153, 0.4);" onclick="handleRemoteOpenWheel()" title="فتح واجهة العجلة بالمسلاط">
-                            <span>📺</span>
-                            <span>فتح واجهة العجلة</span>
-                        </button>
-                        <button type="button" class="btn-card-close" onclick="handleRemoteCloseWheel()" title="إغلاق واجهة العجلة بالمسلاط والعودة للوحة">
-                            <span>✕</span>
-                            <span>غلق العجلة</span>
-                        </button>
-                    </div>
-
-                    <!-- أزرار تدوير وإيقاف العجلة المباشرة -->
-                    <div class="wheel-action-row" style="margin-top: 8px;">
-                        <button type="button" class="btn-wheel-spin-pro" id="btnRemoteSpinWheel" onclick="handleRemoteSpinWheel()" title="بدء دوران عجلة القادة على الشاشة">
-                            <span class="cmd-icon" id="spinIconAnim" style="font-size: 1.6rem;">🎡</span>
-                            <strong style="font-size: 1rem;">تدوير العجلة</strong>
-                            <span style="font-size: 0.68rem; opacity: 0.9;">دوران فوري ⚡</span>
-                        </button>
-                        <button type="button" class="btn-wheel-stop-pro" id="btnRemoteStopWheel" onclick="handleRemoteStopWheel()" title="إيقاف العجلة تدريجياً وتحديد القائد الفائز">
-                            <span class="cmd-icon" style="font-size: 1.6rem;">🛑</span>
-                            <strong style="font-size: 1rem;">إيقاف العجلة</strong>
-                            <span style="font-size: 0.68rem; opacity: 0.9;">تحديد القائد 🎯</span>
-                        </button>
-                    </div>
-
-                    <div class="wheel-status-live" id="wheelStatusWrap" style="margin-top: 8px; padding: 9px 12px;">
-                        <span style="font-size: 0.78rem; color: #94a3b8;">القائد المختار:</span>
-                        <strong id="wheelCurrentWinner" style="font-family: 'Cairo', sans-serif; font-size: 1rem; color: #fde047;">في الانتظار...</strong>
-                    </div>
-
-                    <!-- عناصر مخفية للتوافق البرمجي -->
-                    <button id="btnToolWheel" onclick="handleWheelToggle()" style="display: none;"></button>
-                    <div id="wheelStatusCard" style="display: none;"></div>
-                </div>
-
-                <!-- 3. كود كيار المتسابق -->
-                <div class="inst-card card-player-qr">
-                    <div class="inst-card-header">
-                        <div class="inst-card-icon" style="background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff;">🎮</div>
-                        <div class="inst-card-info">
-                            <h3 class="inst-card-title">كود كيار المتسابق</h3>
-                            <p class="inst-card-desc">توليد وعرض رمز الـ QR لدخول المتسابقين بهواتفهم والانضمام للجلسة</p>
-                        </div>
-                    </div>
-                    <div class="inst-card-btn-row">
-                        <button type="button" class="btn-card-open" style="background: linear-gradient(135deg, #0ea5e9, #0284c7); box-shadow: 0 4px 14px rgba(14, 165, 233, 0.4);" onclick="handleRemoteOpenPlayerQR()" title="عرض كود كيار دخول المتسابقين بالمسلاط">
-                            <span>📱</span>
-                            <span>عرض كود كيار</span>
-                        </button>
-                        <button type="button" class="btn-card-close" onclick="handleRemoteCloseQR()" title="إغلاق نافذة كود كيار على الشاشة">
-                            <span>✕</span>
-                            <span>غلق كود كيار</span>
-                        </button>
-                    </div>
-                    <button type="button" class="btn-card-subaction" onclick="copyJoinUrl()" title="نسخ رابط دخول المتسابقين">
-                        <span>📋</span>
-                        <span id="copyUrlText">نسخ رابط انضمام الطلاب</span>
-                    </button>
-                </div>
-
-                <!-- 4. كود كيار المنشط -->
-                <div class="inst-card card-remote-qr">
-                    <div class="inst-card-header">
-                        <div class="inst-card-icon" style="background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff;">📱</div>
-                        <div class="inst-card-info">
-                            <h3 class="inst-card-title">كود كيار المنشط</h3>
-                            <p class="inst-card-desc">توليد وعرض رمز الـ QR لربط ريموت الأستاذ والمنشط بالهاتف المحمول</p>
-                        </div>
-                    </div>
-                    <div class="inst-card-btn-row">
-                        <button type="button" class="btn-card-open" style="background: linear-gradient(135deg, #6366f1, #4f46e5); box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);" onclick="handleRemoteOpenRemoteQR()" title="عرض كود كيار ريموت المنشط بالمسلاط">
-                            <span>🎤</span>
-                            <span>عرض كود المنشط</span>
-                        </button>
-                        <button type="button" class="btn-card-close" onclick="handleRemoteCloseQR()" title="إغلاق نافذة كود كيار المنشط على الشاشة">
-                            <span>✕</span>
-                            <span>غلق كود المنشط</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- 5. عرض النشاط -->
-                <div class="inst-card card-display">
-                    <div class="inst-card-header">
-                        <div class="inst-card-icon" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a;">📺</div>
-                        <div class="inst-card-info">
-                            <h3 class="inst-card-title">عرض النشاط (شاشة المسرح)</h3>
-                            <p class="inst-card-desc">فتح شاشة المسرح المباشر وجهاز العرض (Data Show) أمام الجمهور</p>
-                        </div>
-                    </div>
-                    <div class="inst-card-btn-row">
-                        <button type="button" class="btn-card-open" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);" onclick="handleRemoteOpenDisplay()" title="فتح شاشة المسرح المباشر والتحدي">
-                            <span>📺</span>
-                            <span>فتح شاشة العرض</span>
-                        </button>
-                        <button type="button" class="btn-card-close" onclick="handleRemoteCloseDisplay()" title="إغلاق شاشة العرض والعودة للوحة القيادة">
-                            <span>✕</span>
-                            <span>غلق والعودة للوحة</span>
-                        </button>
-                    </div>
-                    <button type="button" class="btn-card-subaction" onclick="toggleStageLetters()" title="إخفاء أو إظهار الحروف على المسلاط">
-                        <span id="lettersIcon">👁️</span>
-                        <span id="lettersText">إخفاء / إظهار الحروف بالمسلاط</span>
-                    </button>
-                </div>
-
-                <!-- 6. التقييم -->
-                <div class="inst-card card-gallery">
-                    <div class="inst-card-header">
-                        <div class="inst-card-icon" style="background: linear-gradient(135deg, #a855f7, #7e22ce); color: #fff;">👥</div>
-                        <div class="inst-card-info">
-                            <h3 class="inst-card-title">التقييم (صالة التحكيم)</h3>
-                            <p class="inst-card-desc">فتح صالة التقييم والتحكيم المباشر لمراجعة إجابات الأفواج واعتمادها</p>
-                        </div>
-                    </div>
-                    <div class="inst-card-btn-row">
-                        <button type="button" class="btn-card-open" style="background: linear-gradient(135deg, #a855f7, #7e22ce); box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);" onclick="handleRemoteOpenGallery()" title="فتح صالة التقييم بالمسلاط">
-                            <span>👥</span>
-                            <span>فتح صالة التقييم</span>
-                        </button>
-                        <button type="button" class="btn-card-close" onclick="handleRemoteCloseGallery()" title="إغلاق صالة التقييم بالمسلاط والعودة للوحة">
-                            <span>✕</span>
-                            <span>غلق صالة التقييم</span>
-                        </button>
-                    </div>
-                    <button type="button" class="btn-card-subaction" style="background: rgba(168, 85, 247, 0.2); border-color: rgba(168, 85, 247, 0.5); color: #f3e8ff;" onclick="switchMainRemoteTab('evaluation')" title="الانتقال لتقييم إجابات الفرق بهذا الريموت">
-                        <span>✍️</span>
-                        <span>تحكيم وتقييم إجابات الفرق (بهذا الريموت)</span>
-                    </button>
-                </div>
-
-                <!-- 7. إدارة قاعدة بيانات المؤسسة -->
-                <div class="inst-card card-inst-db">
-                    <div class="inst-card-header">
-                        <div class="inst-card-icon" style="background: linear-gradient(135deg, #ffd700, #f59e0b); color: #0f172a;">🗄️</div>
-                        <div class="inst-card-info">
-                            <h3 class="inst-card-title" style="color: #ffd700;">إدارة قاعدة بيانات المؤسسة</h3>
-                            <p class="inst-card-desc">إدارة شاملة لبيانات المؤسسة: سجل المتسابقين • سجل الغرف • سجل المقولات</p>
-                        </div>
-                    </div>
-                    <div class="inst-card-btn-row">
-                        <button type="button" class="btn-card-open" style="background: linear-gradient(135deg, #ffd700, #f59e0b); color: #0f172a; box-shadow: 0 4px 14px rgba(255, 215, 0, 0.4);" onclick="handleRemoteOpenDB('players')" title="فتح نافذة قاعدة بيانات المؤسسة بالمسلاط">
-                            <span>🗄️</span>
-                            <span>فتح قاعدة البيانات</span>
-                        </button>
-                        <button type="button" class="btn-card-close" onclick="handleRemoteCloseDB()" title="إغلاق نافذة قاعدة البيانات بالمسلاط">
-                            <span>✕</span>
-                            <span>غلق قاعدة البيانات</span>
-                        </button>
-                    </div>
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px;">
-                        <button type="button" class="btn-card-subaction" style="margin: 0; font-size: 0.76rem;" onclick="handleRemoteOpenDB('players')" title="تبويب المتسابقين">👥 المتسابقين</button>
-                        <button type="button" class="btn-card-subaction" style="margin: 0; font-size: 0.76rem;" onclick="handleRemoteOpenDB('rooms')" title="تبويب الغرف">🔑 الغرف</button>
-                        <button type="button" class="btn-card-subaction" style="margin: 0; font-size: 0.76rem;" onclick="handleRemoteOpenDB('quotes')" title="تبويب المقولات">📜 المقولات</button>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- 4. لحظة الحسم والتتويج الاحتفالي -->
-            <section class="climax-card">
-                <div class="card-header-bar" style="margin-bottom: 10px;">
-                    <div class="card-title">
-                        <span>🏆</span>
-                        <span>لحظة الحسم والتتويج الاحتفالي</span>
-                    </div>
-                    <span class="stage-badge" style="color: #a855f7; border-color: #a855f7;">المرحلة النهائية 🌟</span>
-                </div>
-
-                <!-- كشف الكلمة الذهبية وإخفاؤها -->
-                <div class="climax-split-row">
-                    <button type="button" class="btn-card-open" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a;" onclick="handleRemoteRevealTargetWord()" title="كشف الكلمة الذهبية على الشاشة">
-                        <span>✨</span>
-                        <span>كشف الكلمة الذهبية</span>
-                    </button>
-                    <button type="button" class="btn-card-close" onclick="handleRemoteHideReveal()" title="إخفاء كشف الكلمة الذهبية">
-                        <span>✕</span>
-                        <span>إخفاء الكشف</span>
-                    </button>
-                </div>
-
-                <!-- تتويج الفائز النهائي وإغلاق التتويج -->
-                <div class="climax-split-row">
-                    <button type="button" class="btn-card-open" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);" onclick="handleRemoteDetermineWinner()" title="تتويج الفائز النهائي بالمسابقة على الشاشة">
-                        <span>👑</span>
-                        <span>تتويج الفائز النهائي</span>
-                    </button>
-                    <button type="button" class="btn-card-close" onclick="handleRemoteCloseWinner()" title="إغلاق نافذة التتويج على الشاشة">
-                        <span>✕</span>
-                        <span>إغلاق التتويج</span>
-                    </button>
-                </div>
-
-                <!-- زر مفرقعات الزينة والاحتفال -->
-                <button type="button" class="btn-card-open" style="width: 100%; background: linear-gradient(135deg, #10b981, #059669); margin-top: 4px;" onclick="sendDashboardCommand('dashboard_confetti')" title="إطلاق مفرقعات الزينة">
-                    <span>🎉</span>
-                    <span>إطلاق مفرقعات الزينة والاحتفال (Confetti)</span>
-                </button>
-            </section>
-
-            <!-- 5. استوديو المؤثرات الصوتية السريعة -->
-            <section class="control-card">
-                <div class="card-header-bar">
-                    <div class="card-title">
-                        <span>🔔</span>
-                        <span>استوديو المؤثرات الصوتية</span>
-                    </div>
-                    <span class="stage-badge" style="color: #f59e0b; border-color: #f59e0b;">صوت المسرح 🔊</span>
-                </div>
-
-                <div class="dashboard-cmd-grid">
-                    <button type="button" class="btn-inst-cmd" onclick="sendDashboardCommand('trigger_sound', {sound_type: 'correct'})" title="تصفيق حار">
-                        <span class="cmd-icon">👏</span>
-                        <span class="cmd-label">تصفيق حار</span>
-                    </button>
-                    <button type="button" class="btn-inst-cmd" onclick="sendDashboardCommand('trigger_sound', {sound_type: 'fanfare'})" title="نغمة الفوز">
-                        <span class="cmd-icon">🎺</span>
-                        <span class="cmd-label">نغمة الفوز</span>
-                    </button>
-                    <button type="button" class="btn-inst-cmd" onclick="sendDashboardCommand('trigger_sound', {sound_type: 'tick'})" title="دقات التفكير">
-                        <span class="cmd-icon">⏱️</span>
-                        <span class="cmd-label">دقات المؤقت</span>
-                    </button>
-                    <button type="button" class="btn-inst-cmd" onclick="sendDashboardCommand('trigger_sound', {sound_type: 'roundStart'})" title="جرس الانطلاق">
-                        <span class="cmd-icon">🔔</span>
-                        <span class="cmd-label">جرس الانطلاق</span>
-                    </button>
-                </div>
-            </section>
-
-            <!-- 6. توجيه شاشة المسلاط المباشر السريع -->
-            <section class="control-card stage-router-card">
-                <div class="card-header-bar">
-                    <div class="card-title">
+                <!-- زرا عرض العجلة وغلق نافذة العجلة -->
+                <div class="wheel-nav-row">
+                    <button type="button" class="btn-wheel-subnav btn-wheel-open-win" id="btnOpenWheelWin" onclick="handleOpenWheelDisplay()" title="عرض نافذة العجلة على المسلاط">
                         <span>📺</span>
-                        <span>توجيه شاشة المسلاط السريع</span>
-                    </div>
-                    <div class="stage-live-status">
-                        <span class="live-dot-green"></span>
-                        <span id="stageModeBadge">🏛️ لوحة المؤسسة</span>
-                    </div>
+                        <span>عرض العجلة بالمسلاط</span>
+                    </button>
+                    <button type="button" class="btn-wheel-subnav btn-wheel-close-win" id="btnCloseWheelWin" onclick="handleCloseWheelDisplay()" title="غلق نافذة العجلة والعودة للوحة">
+                        <span>✕</span>
+                        <span>غلق نافذة العجلة</span>
+                    </button>
                 </div>
 
-                <div class="stage-segmented-bar" style="margin-top: 6px;">
-                    <button class="stage-seg-btn active" id="btnModeDashboard" onclick="setStageMode('dashboard')" title="لوحة قيادة المسابقة الخاصة بالمؤسسة">
-                        <span class="seg-icon">🏛️</span>
-                        <span class="seg-text">اللوحة</span>
-                    </button>
-                    <button class="stage-seg-btn" id="btnModeGame" onclick="setStageMode('game')" title="شاشة التحدي الرئيسية: الحروف والمؤقت">
-                        <span class="seg-icon">🎮</span>
-                        <span class="seg-text">التحدي</span>
-                    </button>
-                    <button class="stage-seg-btn" id="btnModeLeaders" onclick="setStageMode('leaders')" title="عجلة قادة الفرق والقرعة التفاعلية">
-                        <span class="seg-icon">👑</span>
-                        <span class="seg-text">العجلة</span>
-                    </button>
-                    <button class="stage-seg-btn" id="btnModeGallery" onclick="setStageMode('gallery')" title="صالة عرض المتسابقين وإجابات الأفواج المباشرة">
-                        <span class="seg-icon">👥</span>
-                        <span class="seg-text">المعرض</span>
+                <!-- زر دوران العجلة الدوري: تدوير -> إيقاف -> توقيف -->
+                <button type="button" class="btn-wheel-cycle state-idle" id="btnWheelCycle" onclick="handleWheelCycleClick()" title="تدوير العجلة / إيقافها">
+                    <div class="btn-toggle-left">
+                        <span class="btn-toggle-icon" id="wheelCycleIcon">🎡</span>
+                        <div class="btn-toggle-texts">
+                            <strong class="btn-toggle-main" id="wheelCycleMainText">تدوير العجلة</strong>
+                            <span class="btn-toggle-sub" id="wheelCycleSubText">انقر لبدء دوران القرعة على الشاشة</span>
+                        </div>
+                    </div>
+                    <span class="btn-toggle-state-badge" id="wheelCycleBadge" style="background: rgba(255,255,255,0.2);">تدوير ⚡</span>
+                </button>
+
+                <!-- شريط نتيجة القائد المختار -->
+                <div class="wheel-winner-banner" id="wheelWinnerBanner" style="display: none;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 1.6rem;">👑</span>
+                        <div>
+                            <span style="font-size: 0.72rem; color: #94a3b8; font-weight: 700;">القائد الفائز بالقرعة:</span>
+                            <strong id="wheelCurrentWinner" style="font-family: 'Cairo', sans-serif; font-size: 1.05rem; color: #fde047; display: block;">في الانتظار...</strong>
+                        </div>
+                    </div>
+                    <button type="button" onclick="sendDashboardCommand('dashboard_confetti')" style="background: rgba(245, 158, 11, 0.25); border: 1px solid var(--gold); color: #fff; padding: 6px 12px; border-radius: 10px; font-weight: 800; cursor: pointer;">
+                        🎉 احتفال
                     </button>
                 </div>
             </section>
 
-            <!-- عناصر مخفية للحفاظ على التوافق التام مع دوال جافاسكريبت -->
-            <div id="panelDashboard" style="display: none;"></div>
-            <div id="panelGame" style="display: none;"></div>
-            <div id="panelLeaders" style="display: none;"></div>
-            <button id="btnToggleLetters" onclick="toggleStageLetters()" style="display: none;"></button>
-            <button id="btnModeBlackout" onclick="toggleBlackoutMode()" style="display: none;"></button>
-
-        </div>
-
-        <!-- ============================================================= -->
-        <!-- الواجهة 2: صالة المعرض والمتسابقين والتحكيم المباشر الشامل (Gallery Hub Panel) -->
-        <!-- ============================================================= -->
-        <div class="remote-panel" id="panelGallery" style="display: none;">
-            <section class="control-card eval-hub-card" id="evaluationHubCard">
-                <div class="card-header-bar">
-                    <div class="card-title">
-                        <span>👥</span>
-                        <span>المتسابقون والتحكيم المباشر الشامل</span>
+            <!-- ============================================================= -->
+            <!-- 3. تقييم اللاعبين وتحديد الفائز فقط (Players Evaluation & Final Champion) -->
+            <!-- ============================================================= -->
+            <section class="remote-section-card section-eval" id="sectionEvalControl">
+                <div class="section-title-bar">
+                    <div class="section-title-wrap">
+                        <div class="section-icon-badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">👥</div>
+                        <h2 class="section-heading">3. تقييم اللاعبين وتحديد الفائز فقط</h2>
                     </div>
-                    <span class="stage-badge" id="evalSyncBadge" style="color: #38bdf8; border-color: #38bdf8; background: rgba(14, 165, 233, 0.15);">تحكيم لحظي ⚡</span>
+                    <span class="section-status-tag" id="evalCountTag" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4);">
+                        المتسابقين: <span id="statTotalPlayers">0</span>
+                    </span>
                 </div>
 
-                <!-- إحصائيات المتسابقين والتقييم -->
+                <!-- زر عرض صالة التقييم الذي يتحول إلى غلق عند فتحها -->
+                <button type="button" class="btn-giant-toggle btn-eval-open-mode" id="btnToggleGalleryDisplay" onclick="handleToggleGalleryDisplay()" title="عرض صالة تقييم اللاعبين على المسلاط أو غلقها">
+                    <div class="btn-toggle-left">
+                        <span class="btn-toggle-icon" id="evalDisplayIcon">👥</span>
+                        <div class="btn-toggle-texts">
+                            <strong class="btn-toggle-main" id="evalDisplayMainText">عرض صالة تقييم اللاعبين على المسلاط</strong>
+                            <span class="btn-toggle-sub" id="evalDisplaySubText">فتح صالة التقييم والتحكيم المباشر على الشاشة الكبرى</span>
+                        </div>
+                    </div>
+                    <span class="btn-toggle-state-badge" id="evalDisplayBadge" style="background: rgba(255,255,255,0.2);">عرض 📺</span>
+                </button>
+
+                <!-- إحصائيات سريعة للتقييم -->
                 <div class="eval-stats-row">
                     <div class="stat-pill">
                         <span class="stat-pill-label">المتسابقون</span>
-                        <span class="stat-pill-val blue" id="statTotalPlayers">0</span>
+                        <span class="stat-pill-val blue" id="statHeroPlayers">0</span>
                     </div>
                     <div class="stat-pill">
                         <span class="stat-pill-label">تم تقييمهم</span>
@@ -2822,67 +2869,54 @@
                     </div>
                 </div>
 
-                <!-- أزرار الإجراءات الرئيسية والتتويج -->
-                <div class="eval-actions-bar" style="grid-template-columns: 1.3fr 1fr;">
-                    <button class="btn-crowning-hero" onclick="openPodiumModal()" title="كشف النتائج النهائية وتتويج الأبطال على المسلاط" style="grid-column: span 1; padding: 11px;">
-                        <span>👑</span>
-                        <span>تتويج الأبطال</span>
-                    </button>
-                    <button class="btn-eval-aux" onclick="fetchGalleryPlayers(activeRoom)" title="تحديث قائمة المتسابقين" style="font-size: 0.92rem; font-weight: 800; padding: 11px;">
-                        <span>🔄</span>
-                        <span>تحديث القائمة</span>
-                    </button>
-                </div>
-
-                <div class="eval-guide-hint">
-                    💡 اضغط على أي متسابق للتقييم المباشر
-                </div>
-
-                <!-- قائمة بطاقات المتسابقين التفاعلية للتقييم -->
-                <div class="players-eval-stream" id="playersEvaluationList">
-                    <div class="empty-eval-box" id="emptyPlayersNotice">
-                        <span style="font-size: 2rem;">⏳</span>
-                        <span>في انتظار وصول إجابات المتسابقين عبر هواتفهم...</span>
+                <!-- زر تحديد وتتويج الفائز النهائي بالمسابقة فقط -->
+                <button type="button" class="btn-giant-winner-coronation" id="btnDeclareFinalWinnerDirect" onclick="handleDeclareFinalWinnerOnly()" title="تحديد الفائز النهائي وإعلان التتويج على الشاشة الكبرى">
+                    <span style="font-size: 2.2rem; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));">👑</span>
+                    <div style="flex: 1;">
+                        <strong style="font-size: 1.15rem; font-weight: 900; line-height: 1.2; display: block; color: #fff;">تحديد وتتويج الفائز النهائي بالمسابقة</strong>
+                        <span style="font-size: 0.8rem; font-weight: 700; color: #fef08a;">إعلان بطل المسابقة بالصوت والمؤثرات الاحتفالية على الشاشة</span>
                     </div>
-                </div>
+                    <span style="background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: 900;">تتويج 🏆</span>
+                </button>
 
-                <!-- واجهة ختام الجولة والاحتفال (تظهر تلقائياً بعد اكتمال تقييم جميع اللاعبين) -->
-                <div class="eval-all-completed-deck" id="evalCompletedDeck" style="display: none;">
-                    <div class="eval-completed-banner">
-                        <span style="font-size: 2.2rem;">🎉</span>
-                        <div>
-                            <h3 style="font-family: 'Cairo', sans-serif; font-size: 1.15rem; color: #4ade80; margin: 0; font-weight: 900;">اكتمل تقييم جميع المتسابقين!</h3>
-                            <p style="font-size: 0.8rem; color: #cbd5e1; margin: 4px 0 0 0;">يمكنك الآن كشف الكلمة المستهدفة وتحديد الفائز على المسلاط</p>
+                <!-- متابعة التقييم: قائمة بطاقات المتسابقين للتحكيم المباشر -->
+                <div style="margin-top: 4px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span style="font-size: 0.82rem; color: #94a3b8; font-weight: 800;">📝 متابعة تقييم إجابات الفرق (اضغط للتحكيم):</span>
+                        <button type="button" onclick="fetchGalleryPlayers(activeRoom)" style="background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #cbd5e1; padding: 3px 8px; border-radius: 8px; font-size: 0.74rem; cursor: pointer;">
+                            🔄 تحديث
+                        </button>
+                    </div>
+
+                    <div class="players-eval-stream" id="playersEvaluationList">
+                        <div class="empty-eval-box" id="emptyPlayersNotice">
+                            <span style="font-size: 2rem;">⏳</span>
+                            <span>في انتظار إرسال المتسابقين لإجاباتهم عبر هواتفهم...</span>
                         </div>
                     </div>
-
-                    <!-- زري كشف الكلمة وتحديد الفائز في جو احتفالي على المسلاط -->
-                    <div class="finale-actions-grid">
-                        <button class="btn-finale-hero btn-reveal-target" id="btnFinaleRevealTarget" onclick="handleRemoteRevealTargetWord()" title="عرض واجهة الكلمة المستهدفة وسعرها على المسلاط">
-                            <span class="finale-icon">🎯</span>
-                            <div class="finale-texts">
-                                <strong class="finale-title">كشف الكلمة المستهدفة</strong>
-                                <span class="finale-sub">عرض واجهة الكلمة وسعرها على الشاشة 📺</span>
-                            </div>
-                        </button>
-
-                        <button class="btn-finale-hero btn-crown-winner" id="btnFinaleDetermineWinner" onclick="handleRemoteDetermineWinner()" title="تحديد الفائز وتتويج الأبطال على المسلاط">
-                            <span class="finale-icon">👑</span>
-                            <div class="finale-texts">
-                                <strong class="finale-title">تحديد الفائز وتتويج الأبطال</strong>
-                                <span class="finale-sub">عرض واجهة الفائز والتتويج في جو احتفالي 🎉</span>
-                            </div>
-                        </button>
-                    </div>
-
-                    <!-- زر مراجعة المتسابقين المقيمين كخيار مرن -->
-                    <button class="btn-toggle-evaluated-view" id="btnToggleEvaluatedList" onclick="toggleEvaluatedCardsList()">
-                        <span id="toggleEvaluatedIcon">👥</span>
-                        <span id="toggleEvaluatedText">عرض قائمة المتسابقين المقيمين</span>
-                    </button>
                 </div>
             </section>
+
         </div>
+
+        <!-- عناصر مخفية للحفاظ على التوافق البرمجي التام -->
+        <div id="panelConductor" style="display: none;"></div>
+        <div id="panelGallery" style="display: none;"></div>
+        <div id="btnTabConductor" style="display: none;"></div>
+        <div id="btnTabEvaluation" style="display: none;"></div>
+        <div id="navEvalCountBadge" style="display: none;"></div>
+        <div id="heroRoomCode" style="display: none;"></div>
+        <div id="heroQuotePreview" style="display: none;"></div>
+        <div id="wheelStatusWrap" style="display: none;"></div>
+        <div id="evalCompletedDeck" style="display: none;"></div>
+        <button id="btnRemoteSpinWheel" style="display: none;"></button>
+        <button id="btnRemoteStopWheel" style="display: none;"></button>
+        <button id="btnToolWheel" style="display: none;"></button>
+        <button id="btnToggleLetters" style="display: none;"></button>
+        <button id="btnModeBlackout" style="display: none;"></button>
+        <button id="btnFinaleRevealTarget" style="display: none;"></button>
+        <button id="btnFinaleDetermineWinner" style="display: none;"></button>
+        <button id="btnToggleEvaluatedList" style="display: none;"></button>
 
     </main>
 
@@ -3149,15 +3183,102 @@
         }
 
         // =====================================================================
-        // إدارة دوران وتوقيف العجلة بأزرار واضحة ومستقلة مع التزامن التام
+        // 1. التحكم المباشر بشاشة اللعبة والجولة (زر العرض الذي يتحول لغلق)
+        // =====================================================================
+        let isGameDisplayOpen = false;
+
+        function handleToggleGameDisplay() {
+            triggerHaptic();
+            isGameDisplayOpen = !isGameDisplayOpen;
+            updateGameDisplayUI();
+
+            if (isGameDisplayOpen) {
+                isGalleryDisplayOpen = false;
+                updateGalleryDisplayUI();
+                setStageMode('game');
+                sendDashboardCommand('dashboard_open_display');
+                showStageToast('🎮 تم عرض شاشة اللعبة على المسلاط');
+            } else {
+                setStageMode('dashboard');
+                sendDashboardCommand('dashboard_close_display');
+                showStageToast('✕ تم إغلاق شاشة اللعبة والعودة للوحة القيادة');
+            }
+        }
+
+        function updateGameDisplayUI() {
+            const btn = document.getElementById('btnToggleGameDisplay');
+            const icon = document.getElementById('gameDisplayIcon');
+            const mainText = document.getElementById('gameDisplayMainText');
+            const subText = document.getElementById('gameDisplaySubText');
+            const badge = document.getElementById('gameDisplayBadge');
+            const statusTag = document.getElementById('gameDisplayStatusTag');
+
+            if (!btn) return;
+
+            if (isGameDisplayOpen) {
+                btn.className = 'btn-giant-toggle btn-game-close-mode';
+                if (icon) icon.textContent = '✕';
+                if (mainText) mainText.textContent = 'غلق شاشة اللعبة والعودة للوحة';
+                if (subText) subText.textContent = 'معروضة حالياً على المسلاط — انقر للإغلاق والرجوع للوحة القيادة';
+                if (badge) badge.textContent = 'معروضة 📺 (انقر للغلق)';
+                if (statusTag) {
+                    statusTag.textContent = 'معروضة بالمسلاط 📺';
+                    statusTag.style.background = 'rgba(239, 68, 68, 0.15)';
+                    statusTag.style.color = '#f87171';
+                    statusTag.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+                }
+            } else {
+                btn.className = 'btn-giant-toggle btn-game-open-mode';
+                if (icon) icon.textContent = '🎮';
+                if (mainText) mainText.textContent = 'عرض شاشة اللعبة على المسلاط';
+                if (subText) subText.textContent = 'فتح شاشة التحدي المباشر والحروف للجمهور';
+                if (badge) badge.textContent = 'فتح 📺';
+                if (statusTag) {
+                    statusTag.textContent = 'جاهز للبث 🟢';
+                    statusTag.style.background = 'rgba(16, 185, 129, 0.15)';
+                    statusTag.style.color = '#34d399';
+                    statusTag.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+                }
+            }
+        }
+
+        // =====================================================================
+        // 2. التحكم بعجلة رؤساء الأفواج (عرض / غلق ودوران دوري: تدوير -> إيقاف -> توقيف)
         // =====================================================================
         let isWheelStopping = false;
+        let wheelCycleState = 'idle'; // 'idle' | 'spinning' | 'stopping'
+
+        function handleOpenWheelDisplay() {
+            triggerHaptic();
+            setStageMode('leaders');
+            sendDashboardCommand('dashboard_open_leaders');
+            showStageToast('🎡 تم عرض نافذة العجلة على المسلاط');
+        }
+
+        function handleCloseWheelDisplay() {
+            triggerHaptic();
+            setStageMode('dashboard');
+            sendDashboardCommand('dashboard_close_leaders');
+            showStageToast('✕ تم إغلاق نافذة العجلة والعودة للوحة');
+        }
+
+        function handleWheelCycleClick() {
+            triggerHaptic();
+            if (wheelCycleState === 'idle') {
+                handleRemoteSpinWheel();
+            } else if (wheelCycleState === 'spinning') {
+                handleRemoteStopWheel();
+            } else if (wheelCycleState === 'stopping') {
+                showStageToast('⏳ جاري التوقيف وتحديد القائد الفائز، يرجى الانتظار...');
+            }
+        }
 
         function handleRemoteSpinWheel() {
             triggerHaptic();
+            wheelCycleState = 'spinning';
             isWheelSpinning = true;
             isWheelStopping = false;
-            updateWheelButtonsState(true, false);
+            updateWheelCycleUI();
 
             sendStageCommand('spin_wheel');
             sendDashboardCommand('spin_wheel');
@@ -3168,9 +3289,10 @@
 
         function handleRemoteStopWheel() {
             triggerHaptic();
+            wheelCycleState = 'stopping';
             isWheelSpinning = false;
             isWheelStopping = true;
-            updateWheelButtonsState(false, true);
+            updateWheelCycleUI();
 
             sendStageCommand('stop_wheel');
             sendDashboardCommand('stop_wheel');
@@ -3180,10 +3302,47 @@
         }
 
         function handleWheelToggle() {
-            if (!isWheelSpinning) {
-                handleRemoteSpinWheel();
+            handleWheelCycleClick();
+        }
+
+        function updateWheelCycleUI(winner = null) {
+            const btn = document.getElementById('btnWheelCycle');
+            const icon = document.getElementById('wheelCycleIcon');
+            const mainText = document.getElementById('wheelCycleMainText');
+            const subText = document.getElementById('wheelCycleSubText');
+            const badge = document.getElementById('wheelCycleBadge');
+            const banner = document.getElementById('wheelWinnerBanner');
+            const winnerEl = document.getElementById('wheelCurrentWinner');
+
+            if (!btn) return;
+
+            if (wheelCycleState === 'spinning') {
+                btn.className = 'btn-wheel-cycle state-spinning';
+                if (icon) icon.textContent = '🛑';
+                if (mainText) mainText.textContent = 'إيقاف العجلة';
+                if (subText) subText.textContent = 'انقر الآن لإيقاف دوران العجلة وتحديد القائد الفائز';
+                if (badge) badge.textContent = 'إيقاف 🛑';
+                if (banner) banner.style.display = 'none';
+            } else if (wheelCycleState === 'stopping') {
+                btn.className = 'btn-wheel-cycle state-stopping';
+                if (icon) icon.textContent = '⏳';
+                if (mainText) mainText.textContent = 'جاري التوقيف وتحديد الفائز...';
+                if (subText) subText.textContent = 'العجلة تتباطأ لتحديد قائد الفوج المختار';
+                if (badge) badge.textContent = 'توقيف ⏳';
             } else {
-                handleRemoteStopWheel();
+                btn.className = 'btn-wheel-cycle state-idle';
+                if (icon) icon.textContent = '🎡';
+                if (mainText) mainText.textContent = winner ? 'تدوير العجلة مجدداً' : 'تدوير العجلة';
+                if (subText) subText.textContent = 'انقر لبدء دوران قرعة قادة الأفواج';
+                if (badge) badge.textContent = 'تدوير ⚡';
+            }
+
+            if (winner) {
+                if (winnerEl) winnerEl.textContent = `قائد الفوج رقم (${winner})`;
+                if (banner) banner.style.display = 'flex';
+                if (sound) sound.playWinnerFanfare();
+                showStageToast(`👑 تم اختيار قائد الفوج رقم (${winner})!`);
+                if (navigator.vibrate) navigator.vibrate([40, 60, 100]);
             }
         }
 
@@ -3191,40 +3350,79 @@
             isWheelSpinning = !!spinning;
             isWheelStopping = !!stopping;
 
-            const spinBtn = document.getElementById('btnRemoteSpinWheel');
-            const stopBtn = document.getElementById('btnRemoteStopWheel');
-            const winnerEl = document.getElementById('wheelCurrentWinner');
-            const statusWrap = document.getElementById('wheelStatusWrap');
-            const spinIcon = document.getElementById('spinIconAnim');
-
             if (spinning) {
-                if (spinBtn) spinBtn.classList.add('spinning');
-                if (stopBtn) stopBtn.classList.remove('stopping');
-                if (spinIcon) spinIcon.style.animation = 'spin 0.6s linear infinite';
-                if (winnerEl) winnerEl.innerText = 'العجلة تدور الآن بسرعة... ⚡';
-                if (statusWrap) statusWrap.classList.remove('has-winner');
+                wheelCycleState = 'spinning';
             } else if (stopping) {
-                if (spinBtn) spinBtn.classList.remove('spinning');
-                if (stopBtn) stopBtn.classList.add('stopping');
-                if (spinIcon) spinIcon.style.animation = 'none';
-                if (winnerEl) winnerEl.innerText = 'العجلة تتباطأ لتحديد القائد... ⏳';
+                wheelCycleState = 'stopping';
             } else {
-                if (spinBtn) spinBtn.classList.remove('spinning');
-                if (stopBtn) stopBtn.classList.remove('stopping');
-                if (spinIcon) spinIcon.style.animation = 'none';
+                wheelCycleState = 'idle';
             }
 
-            if (winner) {
-                if (winnerEl) winnerEl.innerText = `👑 قائد الفوج رقم (${winner})`;
-                if (statusWrap) statusWrap.classList.add('has-winner');
-                showStageToast(`👑 الفائز المختار: قائد الفوج رقم (${winner})`);
-                if (sound) sound.playWinnerFanfare();
-                if (navigator.vibrate) navigator.vibrate([40, 60, 100]);
-            }
+            updateWheelCycleUI(winner);
         }
 
         function updateWheelButtonUI(spinning, winner = null) {
             updateWheelButtonsState(spinning, false, winner);
+        }
+
+        // =====================================================================
+        // 3. تقييم اللاعبين وتحديد الفائز فقط
+        // =====================================================================
+        let isGalleryDisplayOpen = false;
+
+        function handleToggleGalleryDisplay() {
+            triggerHaptic();
+            isGalleryDisplayOpen = !isGalleryDisplayOpen;
+            updateGalleryDisplayUI();
+
+            if (isGalleryDisplayOpen) {
+                isGameDisplayOpen = false;
+                updateGameDisplayUI();
+                setStageMode('gallery');
+                sendDashboardCommand('dashboard_open_gallery');
+                if (activeRoom) fetchGalleryPlayers(activeRoom);
+                showStageToast('👥 تم عرض صالة تقييم المتسابقين على المسلاط');
+            } else {
+                setStageMode('dashboard');
+                sendDashboardCommand('dashboard_close_gallery');
+                showStageToast('✕ تم إغلاق صالة التقييم والعودة للوحة القيادة');
+            }
+        }
+
+        function updateGalleryDisplayUI() {
+            const btn = document.getElementById('btnToggleGalleryDisplay');
+            const icon = document.getElementById('evalDisplayIcon');
+            const mainText = document.getElementById('evalDisplayMainText');
+            const subText = document.getElementById('evalDisplaySubText');
+            const badge = document.getElementById('evalDisplayBadge');
+
+            if (!btn) return;
+
+            if (isGalleryDisplayOpen) {
+                btn.className = 'btn-giant-toggle btn-eval-close-mode';
+                if (icon) icon.textContent = '✕';
+                if (mainText) mainText.textContent = 'غلق صالة التقييم والعودة للوحة';
+                if (subText) subText.textContent = 'صالة التقييم معروضة على المسلاط — انقر للإغلاق والرجوع للوحة';
+                if (badge) badge.textContent = 'معروضة 📺 (انقر للغلق)';
+            } else {
+                btn.className = 'btn-giant-toggle btn-eval-open-mode';
+                if (icon) icon.textContent = '👥';
+                if (mainText) mainText.textContent = 'عرض صالة تقييم اللاعبين على المسلاط';
+                if (subText) subText.textContent = 'فتح صالة التقييم والتحكيم المباشر على الشاشة الكبرى';
+                if (badge) badge.textContent = 'عرض 📺';
+            }
+        }
+
+        function handleDeclareFinalWinnerOnly() {
+            triggerHaptic();
+            openPodiumModal();
+            sendStageCommand('announce_winners', { room_code: activeRoom });
+            sendDashboardCommand('dashboard_announce_winners', { room_code: activeRoom });
+            sendStageCommand('gallery_declare_final_winner', { room_code: activeRoom });
+            sendDashboardCommand('dashboard_confetti', { room_code: activeRoom });
+            sendStageCommand('confetti', { room_code: activeRoom });
+            if (sound) sound.playWinnerFanfare();
+            showStageToast('👑 تم تحديد وتتويج الفائز النهائي بالمسابقة وإعلانه بالمسلاط!');
         }
 
         // =====================================================================
@@ -3548,6 +3746,19 @@
             sendStageCommand('set_mode', { mode: mode, room_code: activeRoom });
             sendDashboardCommand('set_mode', { mode: mode, room_code: activeRoom });
 
+            if (mode === 'game') {
+                isGameDisplayOpen = true;
+                isGalleryDisplayOpen = false;
+            } else if (mode === 'gallery') {
+                isGalleryDisplayOpen = true;
+                isGameDisplayOpen = false;
+            } else if (mode === 'dashboard') {
+                isGameDisplayOpen = false;
+                isGalleryDisplayOpen = false;
+            }
+            updateGameDisplayUI();
+            updateGalleryDisplayUI();
+
             ['dashboard', 'game', 'leaders', 'gallery', 'blackout'].forEach(m => {
                 const btn = document.getElementById(`btnMode${m.charAt(0).toUpperCase() + m.slice(1)}`);
                 if (btn) {
@@ -3859,6 +4070,8 @@
 
             const pendingCount = players.length - evaluatedCount;
             if (statTotal) statTotal.textContent = players.length;
+            const statHero = document.getElementById('statHeroPlayers');
+            if (statHero) statHero.textContent = players.length;
             if (statEval) statEval.textContent = evaluatedCount;
             if (statPending) statPending.textContent = pendingCount;
 
@@ -3872,24 +4085,8 @@
                 }
             }
 
-            const allEvaluated = (players.length > 0 && pendingCount === 0);
-            if (allEvaluated) {
-                // اختفاء قائمة بطاقات المتسابقين لفسح المجال لزري الختام والاحتفال
-                container.style.display = isEvaluatedListVisible ? 'flex' : 'none';
-                if (guideHint) guideHint.style.display = 'none';
-                if (actionsBar) actionsBar.style.display = 'none';
-                if (completedDeck) completedDeck.style.display = 'flex';
-            } else {
-                container.style.display = 'flex';
-                if (guideHint) guideHint.style.display = 'block';
-                if (actionsBar) actionsBar.style.display = 'grid';
-                if (completedDeck) completedDeck.style.display = 'none';
-                isEvaluatedListVisible = false;
-                const icon = document.getElementById('toggleEvaluatedIcon');
-                const text = document.getElementById('toggleEvaluatedText');
-                if (icon) icon.innerText = '👥';
-                if (text) text.innerText = 'عرض قائمة المتسابقين المقيمين';
-            }
+            container.style.display = 'flex';
+            if (completedDeck) completedDeck.style.display = 'none';
         }
 
         function handleRemoteRevealTargetWord() {
@@ -4586,6 +4783,31 @@
 
             if (cmd === 'wheel_state_changed') {
                 updateWheelButtonsState(payload.spinning, payload.stopping, payload.winner);
+            } else if (cmd === 'set_mode') {
+                if (payload.mode === 'game') {
+                    isGameDisplayOpen = true;
+                    isGalleryDisplayOpen = false;
+                } else if (payload.mode === 'gallery') {
+                    isGalleryDisplayOpen = true;
+                    isGameDisplayOpen = false;
+                } else if (payload.mode === 'dashboard') {
+                    isGameDisplayOpen = false;
+                    isGalleryDisplayOpen = false;
+                }
+                updateGameDisplayUI();
+                updateGalleryDisplayUI();
+            } else if (cmd === 'dashboard_open_display') {
+                isGameDisplayOpen = true;
+                updateGameDisplayUI();
+            } else if (cmd === 'dashboard_close_display') {
+                isGameDisplayOpen = false;
+                updateGameDisplayUI();
+            } else if (cmd === 'dashboard_open_gallery') {
+                isGalleryDisplayOpen = true;
+                updateGalleryDisplayUI();
+            } else if (cmd === 'dashboard_close_gallery') {
+                isGalleryDisplayOpen = false;
+                updateGalleryDisplayUI();
             } else if (cmd === 'gallery_eval_state') {
                 if (payload.step === 'revealed') {
                     if (evalStep === 'scrambled') {
@@ -4679,6 +4901,9 @@
         // Initialize on page load
         initRemoteInstitutionContext();
         updateActiveRemotePanel('dashboard');
+        updateGameDisplayUI();
+        updateWheelCycleUI();
+        updateGalleryDisplayUI();
         autoLoadInitialRoom();
     </script>
 </body>
