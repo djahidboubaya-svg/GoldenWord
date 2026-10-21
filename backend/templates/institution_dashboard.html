@@ -2262,7 +2262,22 @@
                         window.location.href = rCode ? `/players-gallery?room=${encodeURIComponent(rCode)}` : '/players-gallery';
                     } else if (destMode === 'dashboard' || destMode === 'institution') {
                         showDashboardRemoteToast('🏛️ لوحة قيادة المؤسسة نشطة على الشاشة');
+                        closePlatformDirectorModal();
+                        closeInstitutionDatabaseModal();
+                        closeActivitySetupModal();
+                        closeQRModal();
                     }
+                    break;
+                // إغلاق شامل لكافة النوافذ والمودالات باللوحة
+                case 'dismiss_all_overlays':
+                case 'dismiss_overlays':
+                    closePlatformDirectorModal();
+                    closeInstitutionDatabaseModal();
+                    closeActivitySetupModal();
+                    closeQRModal();
+                    const wTarget = document.getElementById('heroTargetWord');
+                    if (wTarget) wTarget.classList.remove('word-reveal-celebrate');
+                    showDashboardRemoteToast('🧹 تم إغلاق كافة النوافذ باللوحة والعودة للوضع الرئيسي');
                     break;
                 // 1. إعداد النشاط
                 case 'dashboard_open_activity_setup':
@@ -2299,6 +2314,10 @@
                     showDashboardRemoteToast('🎡 فتح واجهة تعيين رؤساء الأفواج');
                     setTimeout(() => openTeamLeadersPage(), 400);
                     break;
+                case 'dashboard_close_leaders':
+                case 'close_leaders':
+                    showDashboardRemoteToast('✕ إغلاق واجهة العجلة والعودة للوحة القيادة');
+                    break;
                 case 'spin_wheel':
                 case 'toggle_wheel':
                     showDashboardRemoteToast('🎡 تدوير عجلة رؤساء الأفواج');
@@ -2322,10 +2341,18 @@
                     showDashboardRemoteToast('📺 فتح شاشة العرض المباشر');
                     setTimeout(() => openStageDisplay(), 400);
                     break;
+                case 'dashboard_close_display':
+                case 'close_display':
+                    showDashboardRemoteToast('✕ إغلاق شاشة العرض والعودة للوحة القيادة');
+                    break;
                 case 'dashboard_open_gallery':
                 case 'open_gallery':
                     showDashboardRemoteToast('👥 فتح صالة التحكيم والتقييم');
                     setTimeout(() => openPlayersGallery(), 400);
+                    break;
+                case 'dashboard_close_gallery':
+                case 'close_gallery':
+                    showDashboardRemoteToast('✕ إغلاق صالة التحكيم والعودة للوحة القيادة');
                     break;
 
                 // 5. إدارة قاعدة بيانات المؤسسة
@@ -2355,6 +2382,12 @@
                 case 'gallery_reveal_all_letters':
                     handleRemoteRevealWord();
                     break;
+                case 'dashboard_hide_reveal':
+                case 'hide_reveal':
+                    const wTargetEl = document.getElementById('heroTargetWord');
+                    if (wTargetEl) wTargetEl.classList.remove('word-reveal-celebrate');
+                    showDashboardRemoteToast('✕ تم إخفاء كشف الكلمة الذهبية');
+                    break;
                 case 'confetti':
                 case 'dashboard_confetti':
                     triggerCelebrationConfetti();
@@ -2366,6 +2399,10 @@
                 case 'gallery_declare_final_winner':
                 case 'gallery_determine_winner':
                     handleRemoteAnnounceWinners(payload.winners || [payload.winner]);
+                    break;
+                case 'dashboard_close_winner':
+                case 'close_winner':
+                    showDashboardRemoteToast('✕ تم إغلاق تتويج الفائز');
                     break;
 
                 // 7. المؤثرات الصوتية

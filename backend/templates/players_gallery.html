@@ -3041,7 +3041,7 @@
                     window.location.href = '/display' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
                 } else if (cmd === 'dashboard_open_leaders') {
                     window.location.href = '/team-leaders' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
-                } else if (cmd === 'dashboard_open_activity_setup' || cmd === 'dashboard_open_db') {
+                } else if (cmd === 'dashboard_close_gallery' || cmd === 'close_gallery' || cmd === 'dismiss_all_overlays' || cmd === 'dismiss_overlays' || cmd === 'dashboard_open_activity_setup' || cmd === 'dashboard_open_db') {
                     window.location.href = '/institution' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
                 } else if (cmd === 'redirect' && payload.url) {
                     window.location.href = payload.url;

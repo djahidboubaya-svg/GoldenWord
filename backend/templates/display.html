@@ -932,18 +932,39 @@
                 case 'open_leaders':
                     setStageDisplayMode('leaders');
                     break;
+                case 'dashboard_close_leaders':
+                case 'close_leaders':
+                    setStageDisplayMode('dashboard');
+                    break;
                 case 'dashboard_open_gallery':
                 case 'open_gallery':
                     setStageDisplayMode('gallery');
+                    break;
+                case 'dashboard_close_gallery':
+                case 'close_gallery':
+                    setStageDisplayMode('dashboard');
                     break;
                 case 'dashboard_open_display':
                 case 'open_display':
                     setStageDisplayMode('game');
                     break;
+                case 'dashboard_close_display':
+                case 'close_display':
+                    setStageDisplayMode('dashboard');
+                    break;
                 case 'dashboard_open_activity_setup':
                 case 'open_activity_setup':
                 case 'dashboard_open_db':
                 case 'open_db':
+                    setStageDisplayMode('dashboard');
+                    break;
+                case 'dashboard_close_activity_setup':
+                case 'close_activity_setup':
+                case 'dashboard_close_db':
+                case 'close_db':
+                case 'dashboard_close_qr':
+                case 'close_qr':
+                    closeStageQrOverlay();
                     setStageDisplayMode('dashboard');
                     break;
                 case 'redirect':
@@ -960,6 +981,7 @@
                     triggerStageWordReveal();
                     break;
                 case 'hide_reveal':
+                case 'dashboard_hide_reveal':
                     closeRevealBanner();
                     break;
                 case 'announce_winners':
@@ -967,8 +989,14 @@
                 case 'gallery_declare_final_winner':
                     triggerStageWinnerCelebration();
                     break;
+                case 'dashboard_close_winner':
+                case 'close_winner':
+                    closeWinnerOverlay();
+                    break;
+                case 'dismiss_all_overlays':
                 case 'dismiss_overlays':
-                    returnToGameStage();
+                    dismissAllStageOverlays(false);
+                    setStageDisplayMode('dashboard');
                     break;
                 case 'confetti':
                 case 'dashboard_confetti':
