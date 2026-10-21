@@ -915,12 +915,11 @@
         // =====================================================================
         // 5. استقبال أوامر التحكم المباشرة من ريموت الأستاذ في شاشة المسلاط
         // =====================================================================
-        socket.on('display_control_command', (data) => {
+        function handleStageIncomingCommand(data) {
             console.log("📺 أمر تحكم مباشر من ريموت الأستاذ للمسلاط:", data);
             const cmd = data.command;
             const payload = data.payload || {};
 
-            // إذا أرسل الريموت كود غرفة ونحن في الوضع العام، نعتمد كود الغرفة فوراً
             if (data.room_code && (!roomCode || roomCode === 'عام' || roomCode !== data.room_code)) {
                 syncRoomData(data.room_code);
             }
@@ -928,6 +927,24 @@
             switch (cmd) {
                 case 'set_mode':
                     setStageDisplayMode(payload.mode);
+                    break;
+                case 'dashboard_open_leaders':
+                case 'open_leaders':
+                    setStageDisplayMode('leaders');
+                    break;
+                case 'dashboard_open_gallery':
+                case 'open_gallery':
+                    setStageDisplayMode('gallery');
+                    break;
+                case 'dashboard_open_display':
+                case 'open_display':
+                    setStageDisplayMode('game');
+                    break;
+                case 'dashboard_open_activity_setup':
+                case 'open_activity_setup':
+                case 'dashboard_open_db':
+                case 'open_db':
+                    setStageDisplayMode('dashboard');
                     break;
                 case 'redirect':
                     if (payload.url) {
@@ -938,18 +955,23 @@
                     toggleStageLettersVisibility(payload.visible);
                     break;
                 case 'reveal_word':
+                case 'dashboard_reveal_word':
+                case 'gallery_reveal_word':
                     triggerStageWordReveal();
                     break;
                 case 'hide_reveal':
                     closeRevealBanner();
                     break;
                 case 'announce_winners':
+                case 'dashboard_announce_winners':
+                case 'gallery_declare_final_winner':
                     triggerStageWinnerCelebration();
                     break;
                 case 'dismiss_overlays':
                     returnToGameStage();
                     break;
                 case 'confetti':
+                case 'dashboard_confetti':
                     fireStageConfettiCannon();
                     break;
                 case 'set_timer_duration':
@@ -1016,7 +1038,10 @@
                     if (window.gameSound) window.gameSound.stopAmbientMusic();
                     break;
             }
-        });
+        }
+
+        socket.on('display_control_command', handleStageIncomingCommand);
+        socket.on('dashboard_control_command', handleStageIncomingCommand);
 
         // دوال التحكم بأوضاع العرض على المسلاط
         let stageQrCodeInstance = null;
@@ -1063,6 +1088,10 @@
             } else if (mode === 'home') {
                 const targetUrl = '/' + (roomCode && roomCode !== 'عام' ? '?room=' + encodeURIComponent(roomCode) : '');
                 openStageInterfaceView(targetUrl, 'شاشة البداية واللوحة الشاملة للمسابقة', '🏠');
+                if (window.gameSound) window.gameSound.playRoundStart();
+            } else if (mode === 'dashboard' || mode === 'institution') {
+                const targetUrl = '/institution' + (roomCode && roomCode !== 'عام' ? '?room=' + encodeURIComponent(roomCode) : '');
+                openStageInterfaceView(targetUrl, 'لوحة قيادة المسابقة الخاصة بالمؤسسة', '🏛️');
                 if (window.gameSound) window.gameSound.playRoundStart();
             } else if (mode === 'qr') {
                 document.getElementById('stageQrOverlay').style.display = 'flex';

@@ -2230,7 +2230,7 @@
                         <span class="cmd-label">بدء جولة سريعة</span>
                         <span class="cmd-badge">مقولة عشوائية فورية</span>
                     </button>
-                    <button type="button" class="btn-inst-cmd btn-inst-cmd-sky" onclick="sendDashboardCommand('dashboard_open_activity_setup', {tab: 'bank'})" title="فتح نافذة اختيار النشاط في اللوحة">
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-sky" onclick="handleRemoteOpenActivitySetup()" title="فتح نافذة اختيار النشاط في اللوحة">
                         <span class="cmd-icon">🎯</span>
                         <span class="cmd-label">إعداد النشاط</span>
                         <span class="cmd-badge">فتح باللوحة</span>
@@ -2298,7 +2298,7 @@
 
                 <!-- أزرار مساعدة للعجلة -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;">
-                    <button type="button" class="btn-inst-cmd btn-inst-cmd-purple" style="padding: 10px;" onclick="sendStageCommand('set_mode', {mode: 'leaders'})" title="عرض صفحة العجلة على المسلاط والشاشة">
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-purple" style="padding: 10px;" onclick="setStageMode('leaders')" title="عرض صفحة العجلة على المسلاط والشاشة">
                         <span style="font-size: 1.1rem;">📺</span>
                         <span style="font-size: 0.82rem;">عرض العجلة بالمسلاط</span>
                     </button>
@@ -2330,7 +2330,7 @@
                 </div>
 
                 <div class="dashboard-cmd-grid single-col">
-                    <button type="button" class="btn-inst-cmd btn-inst-cmd-gold" style="padding: 15px;" onclick="sendDashboardCommand('dashboard_reveal_word')" title="كشف الكلمة الذهبية على الشاشة واللوحة">
+                    <button type="button" class="btn-inst-cmd btn-inst-cmd-gold" style="padding: 15px;" onclick="handleRemoteRevealTargetWord()" title="كشف الكلمة الذهبية على الشاشة واللوحة">
                         <span class="cmd-icon">✨</span>
                         <strong style="font-size: 1rem;">كشف الكلمة الذهبية على الشاشة</strong>
                         <span class="cmd-badge">إظهار الكلمة + السعر الحقيقي 🔤</span>
@@ -3075,11 +3075,13 @@
 
         let previousStageMode = 'dashboard';
         function setStageMode(mode) {
+            triggerHaptic();
             if (currentStageMode !== 'blackout' && mode !== 'blackout') {
                 previousStageMode = currentStageMode;
             }
             currentStageMode = mode;
-            sendStageCommand('set_mode', { mode });
+            sendStageCommand('set_mode', { mode: mode, room_code: activeRoom });
+            sendDashboardCommand('set_mode', { mode: mode, room_code: activeRoom });
 
             ['dashboard', 'game', 'leaders', 'gallery', 'blackout'].forEach(m => {
                 const btn = document.getElementById(`btnMode${m.charAt(0).toUpperCase() + m.slice(1)}`);
@@ -3427,14 +3429,21 @@
 
         function handleRemoteRevealTargetWord() {
             triggerHaptic();
-            sendStageCommand('gallery_reveal_word');
-            showStageToast('🎯 تم كشف الكلمة المستهدفة وسعرها على المسلاط!');
+            sendStageCommand('reveal_word', { room_code: activeRoom });
+            sendDashboardCommand('dashboard_reveal_word', { room_code: activeRoom });
+            sendStageCommand('gallery_reveal_word', { room_code: activeRoom });
+            showStageToast('🎯 تم كشف الكلمة الذهبية وسعرها على المسلاط والشاشة!');
         }
 
         function handleRemoteDetermineWinner() {
             triggerHaptic();
             openPodiumModal();
-            showStageToast('👑 تم فتح منصة التتويج والنتائج على المسلاط!');
+            sendStageCommand('announce_winners', { room_code: activeRoom });
+            sendDashboardCommand('dashboard_announce_winners', { room_code: activeRoom });
+            sendStageCommand('gallery_declare_final_winner', { room_code: activeRoom });
+            sendDashboardCommand('dashboard_confetti', { room_code: activeRoom });
+            sendStageCommand('confetti', { room_code: activeRoom });
+            showStageToast('👑 تم إطلاق تتويج الفائز النهائي والاحتفالية على الشاشة!');
         }
 
         function toggleEvaluatedCardsList() {

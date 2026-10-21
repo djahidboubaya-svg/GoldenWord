@@ -3020,7 +3020,7 @@
                 }
             }
 
-            gallerySocket.on('display_control_command', (data) => {
+            function handleGalleryRemoteNav(data) {
                 const cmd = data.command;
                 const payload = data.payload || {};
                 const rCode = data.room_code || roomCodeParam;
@@ -3030,17 +3030,27 @@
                         window.location.href = '/display' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
                     } else if (payload.mode === 'leaders') {
                         window.location.href = '/team-leaders' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
+                    } else if (payload.mode === 'dashboard' || payload.mode === 'institution') {
+                        window.location.href = '/institution' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
                     } else if (payload.mode === 'home') {
                         window.location.href = '/';
                     } else {
                         window.location.href = '/display' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
                     }
+                } else if (cmd === 'dashboard_open_display') {
+                    window.location.href = '/display' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
+                } else if (cmd === 'dashboard_open_leaders') {
+                    window.location.href = '/team-leaders' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
+                } else if (cmd === 'dashboard_open_activity_setup' || cmd === 'dashboard_open_db') {
+                    window.location.href = '/institution' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
                 } else if (cmd === 'redirect' && payload.url) {
                     window.location.href = payload.url;
                 } else {
                     handleGalleryCommand(cmd, payload);
                 }
-            });
+            }
+            gallerySocket.on('display_control_command', handleGalleryRemoteNav);
+            gallerySocket.on('dashboard_control_command', handleGalleryRemoteNav);
 
             window.addEventListener('message', (event) => {
                 if (event.data && event.data.type === 'stage_command') {

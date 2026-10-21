@@ -1546,7 +1546,7 @@
         function openTeamLeadersPage() {
             const code = currentActiveRoom.room_code;
             const url = code ? `/team-leaders?room=${encodeURIComponent(code)}` : '/team-leaders';
-            window.open(url, '_blank', 'width=1400,height=800,resizable=yes,scrollbars=yes');
+            window.location.href = url;
         }
 
         // 3 و 4. كود كيار المتسابق والمنشط
@@ -1636,7 +1636,7 @@
         function openStageDisplay() {
             const code = currentActiveRoom.room_code;
             const url = code ? `/display?room=${encodeURIComponent(code)}` : '/display';
-            window.open(url, '_blank', 'width=1400,height=900,resizable=yes,scrollbars=yes');
+            window.location.href = url;
         }
 
         // 6. التقييم
@@ -2243,10 +2243,27 @@
             if (!data) return;
             const cmd = (data.command || data.action || '').trim();
             const payload = data.payload || {};
+            const rCode = data.room_code || (currentActiveRoom && currentActiveRoom.room_code) || '';
 
             console.log('🏛️ [لوحة المؤسسة] استلام أمر تحكم من ريموت الأستاذ:', cmd, payload);
 
             switch (cmd) {
+                // وضع العرض والتنقل بين واجهات المسابقة على الشاشة
+                case 'set_mode':
+                    const destMode = payload.mode || '';
+                    if (destMode === 'game') {
+                        showDashboardRemoteToast('🎮 جاري فتح شاشة التحدي على المسلاط...');
+                        window.location.href = rCode ? `/display?room=${encodeURIComponent(rCode)}` : '/display';
+                    } else if (destMode === 'leaders') {
+                        showDashboardRemoteToast('🎡 جاري فتح عجلة قادة الأفواج...');
+                        window.location.href = rCode ? `/team-leaders?room=${encodeURIComponent(rCode)}` : '/team-leaders';
+                    } else if (destMode === 'gallery') {
+                        showDashboardRemoteToast('👥 جاري فتح صالة التحكيم...');
+                        window.location.href = rCode ? `/players-gallery?room=${encodeURIComponent(rCode)}` : '/players-gallery';
+                    } else if (destMode === 'dashboard' || destMode === 'institution') {
+                        showDashboardRemoteToast('🏛️ لوحة قيادة المؤسسة نشطة على الشاشة');
+                    }
+                    break;
                 // 1. إعداد النشاط
                 case 'dashboard_open_activity_setup':
                 case 'open_activity_setup':

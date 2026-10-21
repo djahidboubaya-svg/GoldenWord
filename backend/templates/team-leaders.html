@@ -444,7 +444,7 @@
 
     // الاستماع لأوامر تحكم ريموت الأستاذ للتنقل بين الواجهات
     if (socket) {
-        socket.on('display_control_command', (data) => {
+        function handleLeadersRemoteNav(data) {
             const cmd = data.command;
             const payload = data.payload || {};
             const rCode = data.room_code || roomCode;
@@ -454,17 +454,27 @@
                     window.location.href = '/display' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
                 } else if (payload.mode === 'gallery') {
                     window.location.href = '/players-gallery' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
+                } else if (payload.mode === 'dashboard' || payload.mode === 'institution') {
+                    window.location.href = '/institution' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
                 } else if (payload.mode === 'home') {
                     window.location.href = '/';
                 } else {
                     window.location.href = '/display' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
                 }
+            } else if (cmd === 'dashboard_open_display') {
+                window.location.href = '/display' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
+            } else if (cmd === 'dashboard_open_gallery') {
+                window.location.href = '/players-gallery' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
+            } else if (cmd === 'dashboard_open_activity_setup' || cmd === 'dashboard_open_db') {
+                window.location.href = '/institution' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
             } else if (cmd === 'redirect' && payload.url) {
                 window.location.href = payload.url;
             } else {
                 handleWheelCommand(cmd);
             }
-        });
+        }
+        socket.on('display_control_command', handleLeadersRemoteNav);
+        socket.on('dashboard_control_command', handleLeadersRemoteNav);
     }
 
     // استقبال الأوامر إذا كانت الصفحة معروضة داخل إطار المسلاط (Iframe)
