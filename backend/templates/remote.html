@@ -2350,562 +2350,709 @@
         }
 
         /* ===================================================================== */
-        /* واجهة التحكم المبسطة والمركزة لريموت الأستاذ (Simplified Master Console) */
+        /* تصميم ريموت كونترول واقعي واحترافي مثل ريموت التلفاز (Authentic TV Remote) */
         /* ===================================================================== */
-        .simplified-console-wrap {
+        .tv-remote-wrapper {
             display: flex;
-            flex-direction: column;
-            gap: 16px;
-            margin-top: 6px;
+            justify-content: center;
+            width: 100%;
+            padding: 8px 6px 36px 6px;
         }
 
-        .remote-section-card {
-            background: linear-gradient(145deg, #0f172a 0%, #182236 100%);
-            border: 1.5px solid var(--border);
-            border-radius: 20px;
-            padding: 16px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        .tv-remote-chassis {
+            width: 100%;
+            max-width: 350px;
+            background: linear-gradient(175deg, #182236 0%, #0d1527 45%, #060a14 100%);
+            border: 2px solid #283750;
+            border-radius: 46px;
+            padding: 22px 14px 26px 14px;
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.9),
+                0 6px 18px rgba(0, 0, 0, 0.6),
+                inset 0 1px 1px rgba(255, 255, 255, 0.22),
+                inset 0 -3px 4px rgba(0, 0, 0, 0.8);
+            position: relative;
             display: flex;
             flex-direction: column;
             gap: 12px;
-            position: relative;
-            overflow: hidden;
+            user-select: none;
         }
 
-        .remote-section-card.section-game {
-            border-color: rgba(16, 185, 129, 0.45);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(16, 185, 129, 0.12);
-        }
-
-        .remote-section-card.section-wheel {
-            border-color: rgba(236, 72, 153, 0.45);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(236, 72, 153, 0.12);
-        }
-
-        .remote-section-card.section-eval {
-            border-color: rgba(56, 189, 248, 0.45);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 16px rgba(56, 189, 248, 0.12);
-        }
-
-        .section-title-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            padding-bottom: 8px;
-        }
-
-        .section-title-wrap {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .section-icon-badge {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
+        /* لمبة الأشعة تحت الحمراء في رأس الريموت (IR Blaster) */
+        .tv-ir-dome {
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 34px;
+            height: 10px;
+            background: #1e293b;
+            border-top: 1.5px solid #475569;
+            border-radius: 12px 12px 0 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
+            box-shadow: 0 -2px 6px rgba(0, 0, 0, 0.5);
         }
 
-        .section-heading {
+        .tv-ir-led {
+            width: 14px;
+            height: 4px;
+            background: #ef4444;
+            border-radius: 3px;
+            box-shadow: 0 0 6px #ef4444;
+            transition: all 0.15s ease;
+        }
+
+        .tv-ir-led.flashing {
+            background: #38bdf8;
+            box-shadow: 0 0 16px #38bdf8, 0 0 24px #38bdf8;
+        }
+
+        /* العلامة التجارية أعلى الريموت */
+        .tv-remote-brand {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 6px;
+            margin-top: -4px;
+        }
+
+        .tv-brand-title {
             font-family: 'Cairo', sans-serif;
-            font-size: 1.05rem;
+            font-size: 0.72rem;
+            font-weight: 900;
+            color: #64748b;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+
+        .tv-remote-label {
+            font-size: 0.68rem;
+            color: var(--gold-light);
+            font-weight: 800;
+            background: rgba(245, 158, 11, 0.15);
+            padding: 2px 7px;
+            border-radius: 8px;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        /* شاشة العرض الرقمية المدمجة في الريموت (Integrated OLED Screen) */
+        .tv-oled-screen {
+            background: #020617;
+            border: 1.5px solid #1e293b;
+            border-radius: 16px;
+            padding: 9px 12px;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .oled-line-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+            color: #94a3b8;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+            padding-bottom: 3px;
+        }
+
+        .oled-room-code {
+            color: #38bdf8;
+            font-weight: 800;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+        }
+
+        .oled-line-mid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 0;
+        }
+
+        .oled-timer-digits {
+            font-family: 'Cairo', sans-serif;
+            font-size: 2.1rem;
             font-weight: 900;
             color: #ffffff;
-            margin: 0;
+            line-height: 1;
+            letter-spacing: 2px;
+            text-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
         }
 
-        .section-status-tag {
+        .oled-timer-digits.danger {
+            color: #ef4444;
+            text-shadow: 0 0 16px rgba(239, 68, 68, 0.8);
+            animation: pulseDanger 1s infinite;
+        }
+
+        .oled-target-box {
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .oled-target-word {
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 900;
+            color: var(--gold-light);
+        }
+
+        .oled-line-bot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.68rem;
+            color: #64748b;
+            padding-top: 2px;
+        }
+
+        .oled-status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            display: inline-block;
+            box-shadow: 0 0 8px #10b981;
+        }
+
+        /* أنماط أزرار ريموت التلفاز التكتيكية والمضغوطة (TV Remote Keys) */
+        .tv-keypad-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .tv-keypad-row.two-col {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .tv-keypad-row.four-col {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .tv-btn {
+            background: linear-gradient(180deg, #2a3a55 0%, #17243c 100%);
+            border: 1px solid #3c4f72;
+            border-bottom: 3.5px solid #0d1626;
+            border-radius: 14px;
+            color: #f8fafc;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 800;
+            padding: 10px 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            transition: all 0.1s ease;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .tv-btn:active {
+            transform: translateY(2.5px);
+            border-bottom-width: 1px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        }
+
+        /* زر الطاقة الدائري المميز (Power Key) */
+        .tv-btn-power {
+            background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+            border-color: #f87171;
+            border-bottom-color: #5c0f0f;
+            color: #ffffff;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            font-size: 1.25rem;
+            margin: 0 auto;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-style: solid;
+            border-width: 1px 1px 3.5px 1px;
+            transition: all 0.1s ease;
+        }
+
+        .tv-btn-power:active {
+            transform: translateY(2.5px);
+            border-bottom-width: 1px;
+            box-shadow: 0 1px 4px rgba(220, 38, 38, 0.6);
+        }
+
+        .tv-top-control-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 4px;
+        }
+
+        .tv-btn-aux {
+            background: linear-gradient(180deg, #24324a 0%, #131d2e 100%);
+            border: 1px solid #364868;
+            border-bottom: 2.5px solid #090e17;
+            border-radius: 18px;
+            padding: 6px 12px;
             font-size: 0.74rem;
             font-weight: 800;
-            padding: 3px 10px;
-            border-radius: 20px;
+            color: #cbd5e1;
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 5px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
         }
 
-        /* الأزرار العملاقة التفاعلية */
-        .btn-giant-toggle {
-            width: 100%;
-            border-radius: 16px;
-            padding: 16px 14px;
-            font-family: 'Cairo', sans-serif;
-            cursor: pointer;
+        .tv-btn-aux:active {
+            transform: translateY(1.5px);
+        }
+
+        .tv-btn-aux.active {
+            background: linear-gradient(180deg, #059669 0%, #047857 100%);
+            border-color: #34d399;
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        /* عنوان قسم تكتيكي صغير في الريموت */
+        .tv-section-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-            border: 2px solid transparent;
-            text-align: right;
+            gap: 6px;
+            margin: 2px 2px 0 2px;
         }
 
-        .btn-giant-toggle:active {
-            transform: scale(0.97);
+        .tv-section-label::before, .tv-section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.08);
         }
 
-        .btn-toggle-left {
+        /* أزرار أوضاع الشاشة (Screen Modes) */
+        .tv-btn-mode {
+            padding: 10px 4px;
+            font-size: 0.82rem;
             display: flex;
-            align-items: center;
-            gap: 12px;
+            flex-direction: column;
+            gap: 3px;
         }
 
-        .btn-toggle-icon {
-            font-size: 1.8rem;
+        .tv-btn-mode .mode-icon {
+            font-size: 1.15rem;
             line-height: 1;
         }
 
-        .btn-toggle-texts {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
+        .tv-btn-mode .mode-led {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #64748b;
+            margin: 0 auto;
         }
 
-        .btn-toggle-main {
-            font-size: 1.12rem;
-            font-weight: 900;
-            line-height: 1.2;
-        }
-
-        .btn-toggle-sub {
-            font-size: 0.78rem;
-            font-weight: 700;
-            opacity: 0.85;
-        }
-
-        .btn-toggle-state-badge {
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 0.75rem;
-            font-weight: 900;
-            white-space: nowrap;
-        }
-
-        /* حالات زر شاشة اللعبة */
-        .btn-game-open-mode {
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        .tv-btn-mode.is-active {
+            background: linear-gradient(180deg, #10b981 0%, #047857 100%);
             border-color: #34d399;
             color: #ffffff;
-            box-shadow: 0 6px 22px rgba(16, 185, 129, 0.4);
+            box-shadow: 0 0 14px rgba(16, 185, 129, 0.5);
         }
 
-        .btn-game-close-mode {
-            background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
+        .tv-btn-mode.is-active .mode-led {
+            background: #fde047;
+            box-shadow: 0 0 8px #fde047;
+        }
+
+        .tv-btn-mode.is-open-close {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
             border-color: #f87171;
             color: #ffffff;
-            box-shadow: 0 6px 22px rgba(239, 68, 68, 0.45);
-            animation: pulseDanger 2s infinite;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.5);
         }
 
-        /* شريط أزرار العجلة */
-        .wheel-nav-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
+        .tv-btn-mode.is-open-close .mode-led {
+            background: #fca5a5;
+            box-shadow: 0 0 8px #ef4444;
         }
 
-        .btn-wheel-subnav {
+        /* زر دوران العجلة الدوري التكتيكي */
+        .tv-btn-wheel-spin {
+            background: linear-gradient(180deg, #059669 0%, #047857 100%);
+            border-color: #34d399;
+            border-bottom-color: #022c22;
+            color: #ffffff;
             padding: 12px 10px;
-            border-radius: 14px;
-            font-family: 'Cairo', sans-serif;
-            font-size: 0.92rem;
+            font-size: 0.95rem;
+            border-radius: 16px;
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        .tv-btn-wheel-spin.state-spinning {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+            border-color: #f87171;
+            border-bottom-color: #5c0f0f;
+            box-shadow: 0 0 22px rgba(239, 68, 68, 0.7);
+            animation: pulseStopBtn 0.8s infinite alternate;
+        }
+
+        .tv-btn-wheel-spin.state-stopping {
+            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+            border-color: #fde047;
+            border-bottom-color: #451a03;
+            color: #0f172a;
+            box-shadow: 0 0 18px rgba(245, 158, 11, 0.6);
+            cursor: wait;
+        }
+
+        /* شريط نتيجة الفائز بالعجلة */
+        .tv-wheel-winner-box {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1.5px solid var(--gold);
+            border-radius: 12px;
+            padding: 7px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 0.78rem;
+            animation: goldGlow 1.8s infinite alternate;
+        }
+
+        /* أزرار تشغيل الوسائط / المؤقت (Media Playback Bar) */
+        .tv-dur-pill {
+            background: #17243c;
+            border: 1px solid #334155;
+            color: #94a3b8;
+            border-radius: 8px;
+            padding: 5px 2px;
+            font-size: 0.74rem;
             font-weight: 800;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: center;
+        }
+
+        .tv-dur-pill.active {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #34d399;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+        }
+
+        .tv-btn-play {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            border-color: #34d399;
+            border-bottom-color: #022c22;
+            color: #fff;
+        }
+
+        .tv-btn-pause {
+            background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+            border-color: #fbbf24;
+            border-bottom-color: #451a03;
+            color: #0f172a;
+        }
+
+        .tv-btn-stop {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+            border-color: #f87171;
+            border-bottom-color: #5c0f0f;
+            color: #fff;
+        }
+
+        /* الزر الخاص المميز: تتويج بطل المسابقة (VIP Coronation Key) */
+        .tv-btn-crown-vip {
+            background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+            border: 2px solid #fde047;
+            border-bottom: 4px solid #451a03;
+            border-radius: 16px;
+            color: #ffffff;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.96rem;
+            font-weight: 900;
+            padding: 13px 12px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            transition: all 0.2s ease;
-        }
-
-        .btn-wheel-subnav:active {
-            transform: scale(0.96);
-        }
-
-        .btn-wheel-open-win {
-            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
-            border: 1.5px solid #f472b6;
-            color: #ffffff;
-            box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
-        }
-
-        .btn-wheel-close-win {
-            background: rgba(239, 68, 68, 0.16);
-            border: 1.5px solid #ef4444;
-            color: #fca5a5;
-        }
-
-        .btn-wheel-close-win:active {
-            background: rgba(239, 68, 68, 0.35);
-            color: #ffffff;
-        }
-
-        /* زر دوران العجلة الدوري: تدوير -> إيقاف -> توقيف */
-        .btn-wheel-cycle {
-            width: 100%;
-            border-radius: 16px;
-            padding: 16px 14px;
-            font-family: 'Cairo', sans-serif;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-            border: 2px solid transparent;
-            text-align: right;
-        }
-
-        .btn-wheel-cycle:active {
-            transform: scale(0.97);
-        }
-
-        .btn-wheel-cycle.state-idle {
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-            border-color: #34d399;
-            color: #ffffff;
-            box-shadow: 0 6px 24px rgba(16, 185, 129, 0.45);
-        }
-
-        .btn-wheel-cycle.state-spinning {
-            background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
-            border-color: #fca5a5;
-            color: #ffffff;
-            box-shadow: 0 0 30px rgba(239, 68, 68, 0.7);
-            animation: pulseStopBtn 0.8s infinite alternate;
-        }
-
-        .btn-wheel-cycle.state-stopping {
-            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
-            border-color: #fde047;
-            color: #0f172a;
-            box-shadow: 0 0 25px rgba(245, 158, 11, 0.6);
-            cursor: wait;
-        }
-
-        .wheel-winner-banner {
-            background: linear-gradient(145deg, rgba(245, 158, 11, 0.18), rgba(15, 23, 42, 0.85));
-            border: 2px solid var(--gold);
-            border-radius: 14px;
-            padding: 12px 14px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
             gap: 10px;
-            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.25);
-            animation: goldGlow 1.8s infinite alternate;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            animation: crownPulse 2.4s infinite;
+            transition: all 0.15s ease;
         }
 
-        /* حالات زر صالة التقييم */
-        .btn-eval-open-mode {
-            background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
-            border-color: #38bdf8;
-            color: #ffffff;
-            box-shadow: 0 6px 22px rgba(14, 165, 233, 0.4);
+        .tv-btn-crown-vip:active {
+            transform: translateY(3px);
+            border-bottom-width: 1px;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.5);
         }
 
-        .btn-eval-close-mode {
-            background: linear-gradient(135deg, #b91c1c 0%, #ef4444 100%);
-            border-color: #f87171;
-            color: #ffffff;
-            box-shadow: 0 6px 22px rgba(239, 68, 68, 0.45);
-        }
-
-        /* زر تتويج الفائز النهائي الحصري */
-        .btn-giant-winner-coronation {
-            width: 100%;
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
-            border: 2.5px solid #fde047;
+        /* صندوق متابعة تقييم المتسابقين في أسفل الريموت */
+        .tv-eval-tray {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
-            padding: 16px 14px;
-            color: #ffffff;
-            font-family: 'Cairo', sans-serif;
-            cursor: pointer;
+            padding: 10px;
             display: flex;
-            align-items: center;
-            gap: 14px;
-            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.55);
-            animation: crownPulse 2.2s infinite;
-            transition: all 0.2s ease;
-            text-align: right;
-            margin-top: 6px;
+            flex-direction: column;
+            gap: 8px;
         }
 
-        .btn-giant-winner-coronation:active {
+        .tv-eval-tray-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #94a3b8;
+            padding: 0 2px;
+        }
+
+        .tv-eval-stream {
+            max-height: 220px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-right: 2px;
+        }
+
+        .tv-eval-player-card {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 7px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .tv-eval-player-card:active {
             transform: scale(0.97);
+        }
+
+        .tv-eval-player-card.evaluated {
+            border-color: rgba(16, 185, 129, 0.5);
+            background: rgba(16, 185, 129, 0.08);
+        }
+
+        .tv-eval-player-card.pending {
+            border-color: rgba(245, 158, 11, 0.5);
         }
     </style>
 
 </head>
 <body>
 
-    <!-- Header -->
-    <header class="remote-header">
-        <div class="header-brand">
-            <span class="live-dot"></span>
-            <h1>🏆 لوحة قيادة المسابقة — ريموت الأستاذ</h1>
-        </div>
-
-        <div class="header-actions">
-            <!-- Ambient Music Button -->
-            <button class="btn-ambient-music" id="btnAmbientMusic" onclick="toggleAmbientMusicRemote()" title="تشغيل / كتم الموسيقى الهادئة للمسرح">
-                <span id="musicIcon">🎵</span>
-                <span id="musicText">موسيقى هادئة</span>
-                <div class="music-bars">
-                    <span class="music-bar"></span>
-                    <span class="music-bar"></span>
-                    <span class="music-bar"></span>
-                </div>
-            </button>
-
-            <!-- Room Badge -->
-            <div class="room-pill" id="btnOpenRoomModal" onclick="openRoomModal()" title="تغيير أو مزامنة الغرفة">
-                <span>🔑</span>
-                <span id="activeRoomCode">---</span>
-            </div>
-        </div>
-    </header>
-
     <!-- Floating Toast -->
     <div id="remoteToast">📡 تم إرسال الأمر للمسلاط!</div>
 
-        <!-- Main Content -->
+    <!-- Main Content: ريموت كونترول الأستاذ على شكل ريموت تلفاز -->
     <main class="container">
 
-        <!-- شريط هوية المؤسسة والاتصال بلوحة القيادة -->
-        <div class="remote-inst-bar" id="remoteInstBar">
-            <div class="remote-inst-info">
-                <span class="remote-inst-icon" id="remoteInstIcon">🏫</span>
-                <span class="remote-inst-type" id="remoteInstType">مؤسسة تعليمية</span>
-                <strong class="remote-inst-name" id="remoteInstName">الكلمة الذهبية</strong>
-            </div>
-            <button type="button" class="btn-sync-dashboard" onclick="sendDashboardCommand('ping_dashboard')" title="فحص المزامنة والاتصال مع لوحة المؤسسة">
-                <span class="sync-dot-live"></span>
-                <span id="remoteSyncDashText">متصل باللوحة 📡</span>
-            </button>
-        </div>
+        <div class="tv-remote-wrapper">
+            <div class="tv-remote-chassis">
 
-        <!-- 1. زر الطوارئ: إغلاق كافة النوافذ المفتوحة بالمسلاط والعودة للوحة -->
-        <div class="emergency-dismiss-bar" style="margin-top: 4px;">
-            <button type="button" class="btn-emergency-dismiss" onclick="sendUniversalDismissAll()" title="إغلاق فوري لكافة النوافذ المنبثقة على المسلاط والعودة للوحة القيادة">
-                <span style="font-size: 1.3rem;">🧹</span>
-                <strong style="font-size: 0.95rem;">إغلاق كافة النوافذ بالمسلاط والعودة للوحة</strong>
-                <span class="emergency-badge">إخلاء الشاشة ✕</span>
-            </button>
-        </div>
-
-        <div class="simplified-console-wrap">
-
-            <!-- ============================================================= -->
-            <!-- 1. شاشة اللعبة والجولة (Game Display & Round Control) -->
-            <!-- ============================================================= -->
-            <section class="remote-section-card section-game" id="sectionGameControl">
-                <div class="section-title-bar">
-                    <div class="section-title-wrap">
-                        <div class="section-icon-badge" style="background: rgba(16, 185, 129, 0.2); color: #34d399;">🎮</div>
-                        <h2 class="section-heading">1. شاشة اللعبة والجولة</h2>
-                    </div>
-                    <span class="section-status-tag" id="gameDisplayStatusTag" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4);">
-                        جاهز للبث 🟢
-                    </span>
+                <!-- 1. لمبة الأشعة تحت الحمراء في رأس الريموت (IR Blaster) -->
+                <div class="tv-ir-dome">
+                    <span class="tv-ir-led" id="tvIrLed"></span>
                 </div>
 
-                <!-- زر عرض اللعبة الذي يتحول تلقائياً إلى غلق عند فتحها -->
-                <button type="button" class="btn-giant-toggle btn-game-open-mode" id="btnToggleGameDisplay" onclick="handleToggleGameDisplay()" title="عرض شاشة اللعبة على المسلاط أو غلقها والعودة للوحة">
-                    <div class="btn-toggle-left">
-                        <span class="btn-toggle-icon" id="gameDisplayIcon">🎮</span>
-                        <div class="btn-toggle-texts">
-                            <strong class="btn-toggle-main" id="gameDisplayMainText">عرض شاشة اللعبة على المسلاط</strong>
-                            <span class="btn-toggle-sub" id="gameDisplaySubText">فتح شاشة التحدي المباشر والحروف للجمهور</span>
+                <!-- 2. شعار وهوية ريموت التلفاز -->
+                <div class="tv-remote-brand">
+                    <span class="tv-brand-title">GOLDEN WORD</span>
+                    <span class="tv-remote-label">TV REMOTE</span>
+                </div>
+
+                <!-- 3. الصف العلوي للريموت: زر الطاقة ⏻ والموسيقى ورمز الغرفة -->
+                <div class="tv-top-control-row">
+                    <button type="button" class="tv-btn-aux" id="btnAmbientMusic" onclick="toggleAmbientMusicRemote()" title="تشغيل / كتم الموسيقى الهادئة">
+                        <span id="musicIcon">🎵</span>
+                        <span id="musicText">موسيقى</span>
+                        <div class="music-bars" style="display: none;">
+                            <span class="music-bar"></span>
+                            <span class="music-bar"></span>
+                            <span class="music-bar"></span>
                         </div>
-                    </div>
-                    <span class="btn-toggle-state-badge" id="gameDisplayBadge" style="background: rgba(255,255,255,0.2);">فتح 📺</span>
-                </button>
-
-                <!-- إدارة جولة ومؤقت شاشة اللعبة المصغر -->
-                <div style="background: rgba(0, 0, 0, 0.28); border-radius: 14px; padding: 12px 14px; border: 1px solid rgba(255, 255, 255, 0.06);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <span style="font-size: 0.8rem; color: #94a3b8; font-weight: 700;">⏱️ مؤقت الجولة التنازلية:</span>
-                        <span class="stat-pill-val gold" id="targetWordLabel" onclick="toggleSecretPrivacy()" style="cursor: pointer; font-size: 0.95rem;" title="انقر لإخفاء/إظهار الكلمة">🎯 الكلمة: ---</span>
-                    </div>
-
-                    <div class="duration-presets" style="margin-bottom: 6px;">
-                        <button class="dur-pill" id="durPill30" onclick="setStageDuration(30)">30 ث</button>
-                        <button class="dur-pill active" id="durPill60" onclick="setStageDuration(60)">60 ث</button>
-                        <button class="dur-pill" id="durPill90" onclick="setStageDuration(90)">90 ث</button>
-                        <button class="dur-pill" id="durPill180" onclick="setStageDuration(180)">3 دقائق</button>
-                    </div>
-
-                    <div class="timer-display" id="timerValue" style="font-size: 2.6rem; margin: 0 0 6px 0;">01:00</div>
-
-                    <div class="timer-actions">
-                        <button class="btn-timer-cmd btn-start" id="btnStartRound" onclick="handleStartRound()">
-                            <span>▶️</span>
-                            <span id="startBtnText">بدء الجولة</span>
-                        </button>
-                        <button class="btn-timer-cmd btn-pause" id="btnPauseTimer" onclick="handlePauseResume()">
-                            <span>⏸️</span>
-                            <span id="pauseBtnText">إيقاف</span>
-                        </button>
-                        <button class="btn-timer-cmd btn-stop" id="btnStopTimer" onclick="handleStopTimer()">
-                            <span>⏹️</span>
-                            <span>إنهاء</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- إحصائيات سريعة للكلمة الحالية -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-                    <div class="stat-pill">
-                        <span class="stat-pill-label">💰 سعر الكلمة المستهدفة</span>
-                        <span class="stat-pill-val green" id="targetPriceLabel">0 نقطة</span>
-                    </div>
-                    <div class="stat-pill">
-                        <span class="stat-pill-label">👥 المتسابقين المتصلين</span>
-                        <span class="stat-pill-val blue" id="heroPlayerCount">0</span>
-                    </div>
-                </div>
-            </section>
-
-            <!-- ============================================================= -->
-            <!-- 2. عجلة رؤساء الأفواج (Team Leaders Wheel Control) -->
-            <!-- ============================================================= -->
-            <section class="remote-section-card section-wheel" id="sectionWheelControl">
-                <div class="section-title-bar">
-                    <div class="section-title-wrap">
-                        <div class="section-icon-badge" style="background: rgba(236, 72, 153, 0.2); color: #f472b6;">🎡</div>
-                        <h2 class="section-heading">2. عجلة رؤساء الأفواج</h2>
-                    </div>
-                    <span class="section-status-tag" id="wheelStageTag" style="background: rgba(236, 72, 153, 0.15); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.4);">
-                        قرعة القادة 🎯
-                    </span>
-                </div>
-
-                <!-- زرا عرض العجلة وغلق نافذة العجلة -->
-                <div class="wheel-nav-row">
-                    <button type="button" class="btn-wheel-subnav btn-wheel-open-win" id="btnOpenWheelWin" onclick="handleOpenWheelDisplay()" title="عرض نافذة العجلة على المسلاط">
-                        <span>📺</span>
-                        <span>عرض العجلة بالمسلاط</span>
                     </button>
-                    <button type="button" class="btn-wheel-subnav btn-wheel-close-win" id="btnCloseWheelWin" onclick="handleCloseWheelDisplay()" title="غلق نافذة العجلة والعودة للوحة">
-                        <span>✕</span>
-                        <span>غلق نافذة العجلة</span>
+
+                    <!-- زر الطاقة الدائري: إخلاء كافة النوافذ بالمسلاط والعودة للوحة -->
+                    <button type="button" class="tv-btn-power" onclick="sendUniversalDismissAll()" title="إخلاء كافة النوافذ بالمسلاط والعودة للوحة القيادة ⏻">
+                        ⏻
+                    </button>
+
+                    <!-- زر رمز الغرفة -->
+                    <button type="button" class="tv-btn-aux" id="btnOpenRoomModal" onclick="openRoomModal()" title="تغيير أو مزامنة الغرفة">
+                        <span>🔑</span>
+                        <span id="activeRoomCode">---</span>
                     </button>
                 </div>
 
-                <!-- زر دوران العجلة الدوري: تدوير -> إيقاف -> توقيف -->
-                <button type="button" class="btn-wheel-cycle state-idle" id="btnWheelCycle" onclick="handleWheelCycleClick()" title="تدوير العجلة / إيقافها">
-                    <div class="btn-toggle-left">
-                        <span class="btn-toggle-icon" id="wheelCycleIcon">🎡</span>
-                        <div class="btn-toggle-texts">
-                            <strong class="btn-toggle-main" id="wheelCycleMainText">تدوير العجلة</strong>
-                            <span class="btn-toggle-sub" id="wheelCycleSubText">انقر لبدء دوران القرعة على الشاشة</span>
-                        </div>
+                <!-- 4. شاشة OLED الرقمية المدمجة في الريموت -->
+                <div class="tv-oled-screen">
+                    <div class="oled-line-top">
+                        <span class="oled-room-code" onclick="openRoomModal()">🔑 <span id="heroRoomCode">----</span></span>
+                        <span id="remoteInstName" style="color: #cbd5e1; font-weight: 700;">الكلمة الذهبية</span>
+                        <span class="oled-status-dot" id="remoteSyncDot" title="متصل باللوحة"></span>
                     </div>
-                    <span class="btn-toggle-state-badge" id="wheelCycleBadge" style="background: rgba(255,255,255,0.2);">تدوير ⚡</span>
-                </button>
 
-                <!-- شريط نتيجة القائد المختار -->
-                <div class="wheel-winner-banner" id="wheelWinnerBanner" style="display: none;">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <span style="font-size: 1.6rem;">👑</span>
-                        <div>
-                            <span style="font-size: 0.72rem; color: #94a3b8; font-weight: 700;">القائد الفائز بالقرعة:</span>
-                            <strong id="wheelCurrentWinner" style="font-family: 'Cairo', sans-serif; font-size: 1.05rem; color: #fde047; display: block;">في الانتظار...</strong>
+                    <div class="oled-line-mid">
+                        <div class="oled-timer-digits" id="timerValue">01:00</div>
+                        <div class="oled-target-box" onclick="toggleSecretPrivacy()" title="انقر لإخفاء / إظهار الكلمة">
+                            <span style="font-size: 0.65rem; color: #94a3b8; font-weight: 700;">🎯 الكلمة:</span>
+                            <strong class="oled-target-word" id="targetWordLabel">---</strong>
                         </div>
                     </div>
-                    <button type="button" onclick="sendDashboardCommand('dashboard_confetti')" style="background: rgba(245, 158, 11, 0.25); border: 1px solid var(--gold); color: #fff; padding: 6px 12px; border-radius: 10px; font-weight: 800; cursor: pointer;">
-                        🎉 احتفال
+
+                    <div class="oled-line-bot">
+                        <span id="stageModeBadge" style="color: #38bdf8; font-weight: 800;">🏛️ لوحة المؤسسة</span>
+                        <span>👥 <span id="heroPlayerCount">0</span> متسابق</span>
+                        <span id="targetPriceLabel" style="color: #34d399; font-weight: 800;">0 نقطة</span>
+                    </div>
+                </div>
+
+                <!-- 5. قسم شاشات العرض (Screen Source Keys) -->
+                <div class="tv-section-label">شاشات العرض</div>
+                <div class="tv-keypad-row">
+                    <!-- زر شاشة اللعبة (عرض ↔ غلق) -->
+                    <button type="button" class="tv-btn tv-btn-mode" id="btnToggleGameDisplay" onclick="handleToggleGameDisplay()" title="عرض شاشة اللعبة أو غلقها والعودة للوحة">
+                        <span class="mode-icon" id="gameDisplayIcon">🎮</span>
+                        <span id="gameDisplayMainText">شاشة اللعبة</span>
+                        <span class="mode-led" id="gameDisplayBadge"></span>
+                    </button>
+
+                    <!-- زر عرض العجلة بالمسلاط -->
+                    <button type="button" class="tv-btn tv-btn-mode" id="btnOpenWheelWin" onclick="handleOpenWheelDisplay()" title="عرض نافذة العجلة بالمسلاط">
+                        <span class="mode-icon">🎡</span>
+                        <span>عرض العجلة</span>
+                        <span class="mode-led"></span>
+                    </button>
+
+                    <!-- زر صالة التقييم (عرض ↔ غلق) -->
+                    <button type="button" class="tv-btn tv-btn-mode" id="btnToggleGalleryDisplay" onclick="handleToggleGalleryDisplay()" title="عرض صالة التقييم أو غلقها">
+                        <span class="mode-icon" id="evalDisplayIcon">👥</span>
+                        <span id="evalDisplayMainText">صالة التقييم</span>
+                        <span class="mode-led" id="evalDisplayBadge"></span>
                     </button>
                 </div>
-            </section>
 
-            <!-- ============================================================= -->
-            <!-- 3. تقييم اللاعبين وتحديد الفائز فقط (Players Evaluation & Final Champion) -->
-            <!-- ============================================================= -->
-            <section class="remote-section-card section-eval" id="sectionEvalControl">
-                <div class="section-title-bar">
-                    <div class="section-title-wrap">
-                        <div class="section-icon-badge" style="background: rgba(56, 189, 248, 0.2); color: #38bdf8;">👥</div>
-                        <h2 class="section-heading">3. تقييم اللاعبين وتحديد الفائز فقط</h2>
+                <!-- 6. قسم عجلة رؤساء الأفواج (Wheel Controls) -->
+                <div class="tv-section-label">عجلة رؤساء الأفواج</div>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 6px;">
+                        <!-- زر دوران العجلة الدوري (تدوير -> إيقاف -> توقيف) -->
+                        <button type="button" class="tv-btn tv-btn-wheel-spin" id="btnWheelCycle" onclick="handleWheelCycleClick()" title="تدوير / إيقاف العجلة">
+                            <span id="wheelCycleIcon">🎡</span>
+                            <span id="wheelCycleMainText">تدوير العجلة</span>
+                        </button>
+
+                        <!-- زر غلق نافذة العجلة -->
+                        <button type="button" class="tv-btn tv-btn-stop" id="btnCloseWheelWin" onclick="handleCloseWheelDisplay()" title="غلق نافذة العجلة والعودة للوحة">
+                            <span>✕</span>
+                            <span>غلق العجلة</span>
+                        </button>
                     </div>
-                    <span class="section-status-tag" id="evalCountTag" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4);">
-                        المتسابقين: <span id="statTotalPlayers">0</span>
-                    </span>
-                </div>
 
-                <!-- زر عرض صالة التقييم الذي يتحول إلى غلق عند فتحها -->
-                <button type="button" class="btn-giant-toggle btn-eval-open-mode" id="btnToggleGalleryDisplay" onclick="handleToggleGalleryDisplay()" title="عرض صالة تقييم اللاعبين على المسلاط أو غلقها">
-                    <div class="btn-toggle-left">
-                        <span class="btn-toggle-icon" id="evalDisplayIcon">👥</span>
-                        <div class="btn-toggle-texts">
-                            <strong class="btn-toggle-main" id="evalDisplayMainText">عرض صالة تقييم اللاعبين على المسلاط</strong>
-                            <span class="btn-toggle-sub" id="evalDisplaySubText">فتح صالة التقييم والتحكيم المباشر على الشاشة الكبرى</span>
+                    <!-- شريط إعلان القائد الفائز عند التوقف -->
+                    <div class="tv-wheel-winner-box" id="wheelWinnerBanner" style="display: none;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span>👑</span>
+                            <strong id="wheelCurrentWinner" style="color: #fde047;">في الانتظار...</strong>
                         </div>
-                    </div>
-                    <span class="btn-toggle-state-badge" id="evalDisplayBadge" style="background: rgba(255,255,255,0.2);">عرض 📺</span>
-                </button>
-
-                <!-- إحصائيات سريعة للتقييم -->
-                <div class="eval-stats-row">
-                    <div class="stat-pill">
-                        <span class="stat-pill-label">المتسابقون</span>
-                        <span class="stat-pill-val blue" id="statHeroPlayers">0</span>
-                    </div>
-                    <div class="stat-pill">
-                        <span class="stat-pill-label">تم تقييمهم</span>
-                        <span class="stat-pill-val green" id="statEvaluatedPlayers">0</span>
-                    </div>
-                    <div class="stat-pill">
-                        <span class="stat-pill-label">في الانتظار</span>
-                        <span class="stat-pill-val gold" id="statPendingPlayers">0</span>
+                        <button type="button" onclick="sendDashboardCommand('dashboard_confetti')" style="background: rgba(245, 158, 11, 0.3); border: 1px solid var(--gold); color: #fff; padding: 2px 7px; border-radius: 6px; font-size: 0.72rem; cursor: pointer;">
+                            🎉 احتفال
+                        </button>
                     </div>
                 </div>
 
-                <!-- زر تحديد وتتويج الفائز النهائي بالمسابقة فقط -->
-                <button type="button" class="btn-giant-winner-coronation" id="btnDeclareFinalWinnerDirect" onclick="handleDeclareFinalWinnerOnly()" title="تحديد الفائز النهائي وإعلان التتويج على الشاشة الكبرى">
-                    <span style="font-size: 2.2rem; filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));">👑</span>
-                    <div style="flex: 1;">
-                        <strong style="font-size: 1.15rem; font-weight: 900; line-height: 1.2; display: block; color: #fff;">تحديد وتتويج الفائز النهائي بالمسابقة</strong>
-                        <span style="font-size: 0.8rem; font-weight: 700; color: #fef08a;">إعلان بطل المسابقة بالصوت والمؤثرات الاحتفالية على الشاشة</span>
-                    </div>
-                    <span style="background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 12px; font-size: 0.76rem; font-weight: 900;">تتويج 🏆</span>
+                <!-- 7. قسم المؤقت والتحكم في الجولة (Media Playback Bar) -->
+                <div class="tv-section-label">المؤقت والجولة</div>
+                <div class="tv-keypad-row four-col">
+                    <button class="tv-dur-pill" id="durPill30" onclick="setStageDuration(30)">30ث</button>
+                    <button class="tv-dur-pill active" id="durPill60" onclick="setStageDuration(60)">60ث</button>
+                    <button class="tv-dur-pill" id="durPill90" onclick="setStageDuration(90)">90ث</button>
+                    <button class="tv-dur-pill" id="durPill180" onclick="setStageDuration(180)">3د</button>
+                </div>
+
+                <div class="tv-keypad-row">
+                    <button type="button" class="tv-btn tv-btn-play" id="btnStartRound" onclick="handleStartRound()" title="بدء الجولة">
+                        <span>▶</span>
+                        <span id="startBtnText">بدء</span>
+                    </button>
+                    <button type="button" class="tv-btn tv-btn-pause" id="btnPauseTimer" onclick="handlePauseResume()" title="إيقاف مؤقت">
+                        <span>⏸</span>
+                        <span id="pauseBtnText">إيقاف</span>
+                    </button>
+                    <button type="button" class="tv-btn tv-btn-stop" id="btnStopTimer" onclick="handleStopTimer()" title="إنهاء الجولة">
+                        <span>⏹</span>
+                        <span>إنهاء</span>
+                    </button>
+                </div>
+
+                <!-- 8. زر الحسم والتتويج الذهبي (VIP Coronation Key) -->
+                <button type="button" class="tv-btn-crown-vip" id="btnDeclareFinalWinnerDirect" onclick="handleDeclareFinalWinnerOnly()" title="تحديد الفائز النهائي وتتويجه بالمسلاط">
+                    <span style="font-size: 1.35rem;">👑</span>
+                    <span>تتويج الفائز النهائي بالمسابقة</span>
                 </button>
 
-                <!-- متابعة التقييم: قائمة بطاقات المتسابقين للتحكيم المباشر -->
-                <div style="margin-top: 4px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <span style="font-size: 0.82rem; color: #94a3b8; font-weight: 800;">📝 متابعة تقييم إجابات الفرق (اضغط للتحكيم):</span>
-                        <button type="button" onclick="fetchGalleryPlayers(activeRoom)" style="background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #cbd5e1; padding: 3px 8px; border-radius: 8px; font-size: 0.74rem; cursor: pointer;">
+                <!-- 9. درج متابعة تقييم المتسابقين (Evaluation Tray) -->
+                <div class="tv-eval-tray">
+                    <div class="tv-eval-tray-header">
+                        <span>📝 تقييم الفرق (اضغط للتحكيم):</span>
+                        <button type="button" onclick="fetchGalleryPlayers(activeRoom)" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; cursor: pointer;">
                             🔄 تحديث
                         </button>
                     </div>
 
-                    <div class="players-eval-stream" id="playersEvaluationList">
-                        <div class="empty-eval-box" id="emptyPlayersNotice">
-                            <span style="font-size: 2rem;">⏳</span>
-                            <span>في انتظار إرسال المتسابقين لإجاباتهم عبر هواتفهم...</span>
+                    <div class="tv-eval-stream" id="playersEvaluationList">
+                        <div class="empty-eval-box" id="emptyPlayersNotice" style="padding: 12px; font-size: 0.78rem;">
+                            <span>⏳ في انتظار إرسال إجابات المتسابقين...</span>
                         </div>
                     </div>
                 </div>
-            </section>
 
+            </div>
         </div>
 
-        <!-- عناصر مخفية للحفاظ على التوافق البرمجي التام -->
+        <!-- عناصر مخفية للحفاظ على التوافق البرمجي التام مع باقي الوظائف -->
+        <span id="statTotalPlayers" style="display: none;">0</span>
+        <span id="statHeroPlayers" style="display: none;">0</span>
+        <span id="statEvaluatedPlayers" style="display: none;">0</span>
+        <span id="statPendingPlayers" style="display: none;">0</span>
+        <span id="gameDisplaySubText" style="display: none;"></span>
+        <span id="gameDisplayStatusTag" style="display: none;"></span>
+        <span id="evalDisplaySubText" style="display: none;"></span>
+        <span id="wheelCycleSubText" style="display: none;"></span>
+        <span id="wheelCycleBadge" style="display: none;"></span>
+        <div id="remoteInstBar" style="display: none;">
+            <span id="remoteInstIcon">🏫</span>
+            <span id="remoteInstType">مؤسسة تعليمية</span>
+            <span id="remoteSyncDashText">متصل باللوحة 📡</span>
+        </div>
         <div id="panelConductor" style="display: none;"></div>
         <div id="panelGallery" style="display: none;"></div>
         <div id="btnTabConductor" style="display: none;"></div>
         <div id="btnTabEvaluation" style="display: none;"></div>
         <div id="navEvalCountBadge" style="display: none;"></div>
-        <div id="heroRoomCode" style="display: none;"></div>
         <div id="heroQuotePreview" style="display: none;"></div>
         <div id="wheelStatusWrap" style="display: none;"></div>
         <div id="evalCompletedDeck" style="display: none;"></div>
@@ -3169,6 +3316,11 @@
 
         function triggerHaptic() {
             if (navigator.vibrate) navigator.vibrate([22]);
+            const led = document.getElementById('tvIrLed');
+            if (led) {
+                led.classList.add('flashing');
+                setTimeout(() => led.classList.remove('flashing'), 180);
+            }
         }
 
         function showStageToast(msg) {
@@ -3209,36 +3361,18 @@
             const btn = document.getElementById('btnToggleGameDisplay');
             const icon = document.getElementById('gameDisplayIcon');
             const mainText = document.getElementById('gameDisplayMainText');
-            const subText = document.getElementById('gameDisplaySubText');
-            const badge = document.getElementById('gameDisplayBadge');
-            const statusTag = document.getElementById('gameDisplayStatusTag');
 
             if (!btn) return;
 
             if (isGameDisplayOpen) {
-                btn.className = 'btn-giant-toggle btn-game-close-mode';
+                btn.classList.add('is-open-close');
+                btn.classList.remove('is-active');
                 if (icon) icon.textContent = '✕';
-                if (mainText) mainText.textContent = 'غلق شاشة اللعبة والعودة للوحة';
-                if (subText) subText.textContent = 'معروضة حالياً على المسلاط — انقر للإغلاق والرجوع للوحة القيادة';
-                if (badge) badge.textContent = 'معروضة 📺 (انقر للغلق)';
-                if (statusTag) {
-                    statusTag.textContent = 'معروضة بالمسلاط 📺';
-                    statusTag.style.background = 'rgba(239, 68, 68, 0.15)';
-                    statusTag.style.color = '#f87171';
-                    statusTag.style.borderColor = 'rgba(239, 68, 68, 0.4)';
-                }
+                if (mainText) mainText.textContent = 'غلق اللعبة';
             } else {
-                btn.className = 'btn-giant-toggle btn-game-open-mode';
+                btn.classList.remove('is-open-close', 'is-active');
                 if (icon) icon.textContent = '🎮';
-                if (mainText) mainText.textContent = 'عرض شاشة اللعبة على المسلاط';
-                if (subText) subText.textContent = 'فتح شاشة التحدي المباشر والحروف للجمهور';
-                if (badge) badge.textContent = 'فتح 📺';
-                if (statusTag) {
-                    statusTag.textContent = 'جاهز للبث 🟢';
-                    statusTag.style.background = 'rgba(16, 185, 129, 0.15)';
-                    statusTag.style.color = '#34d399';
-                    statusTag.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-                }
+                if (mainText) mainText.textContent = 'شاشة اللعبة';
             }
         }
 
@@ -3309,36 +3443,28 @@
             const btn = document.getElementById('btnWheelCycle');
             const icon = document.getElementById('wheelCycleIcon');
             const mainText = document.getElementById('wheelCycleMainText');
-            const subText = document.getElementById('wheelCycleSubText');
-            const badge = document.getElementById('wheelCycleBadge');
             const banner = document.getElementById('wheelWinnerBanner');
             const winnerEl = document.getElementById('wheelCurrentWinner');
 
             if (!btn) return;
 
             if (wheelCycleState === 'spinning') {
-                btn.className = 'btn-wheel-cycle state-spinning';
+                btn.className = 'tv-btn tv-btn-wheel-spin state-spinning';
                 if (icon) icon.textContent = '🛑';
                 if (mainText) mainText.textContent = 'إيقاف العجلة';
-                if (subText) subText.textContent = 'انقر الآن لإيقاف دوران العجلة وتحديد القائد الفائز';
-                if (badge) badge.textContent = 'إيقاف 🛑';
                 if (banner) banner.style.display = 'none';
             } else if (wheelCycleState === 'stopping') {
-                btn.className = 'btn-wheel-cycle state-stopping';
+                btn.className = 'tv-btn tv-btn-wheel-spin state-stopping';
                 if (icon) icon.textContent = '⏳';
-                if (mainText) mainText.textContent = 'جاري التوقيف وتحديد الفائز...';
-                if (subText) subText.textContent = 'العجلة تتباطأ لتحديد قائد الفوج المختار';
-                if (badge) badge.textContent = 'توقيف ⏳';
+                if (mainText) mainText.textContent = 'توقيف...';
             } else {
-                btn.className = 'btn-wheel-cycle state-idle';
+                btn.className = 'tv-btn tv-btn-wheel-spin';
                 if (icon) icon.textContent = '🎡';
-                if (mainText) mainText.textContent = winner ? 'تدوير العجلة مجدداً' : 'تدوير العجلة';
-                if (subText) subText.textContent = 'انقر لبدء دوران قرعة قادة الأفواج';
-                if (badge) badge.textContent = 'تدوير ⚡';
+                if (mainText) mainText.textContent = winner ? 'تدوير مجدداً' : 'تدوير العجلة';
             }
 
             if (winner) {
-                if (winnerEl) winnerEl.textContent = `قائد الفوج رقم (${winner})`;
+                if (winnerEl) winnerEl.textContent = `قائد الفوج (${winner})`;
                 if (banner) banner.style.display = 'flex';
                 if (sound) sound.playWinnerFanfare();
                 showStageToast(`👑 تم اختيار قائد الفوج رقم (${winner})!`);
@@ -3393,23 +3519,18 @@
             const btn = document.getElementById('btnToggleGalleryDisplay');
             const icon = document.getElementById('evalDisplayIcon');
             const mainText = document.getElementById('evalDisplayMainText');
-            const subText = document.getElementById('evalDisplaySubText');
-            const badge = document.getElementById('evalDisplayBadge');
 
             if (!btn) return;
 
             if (isGalleryDisplayOpen) {
-                btn.className = 'btn-giant-toggle btn-eval-close-mode';
+                btn.classList.add('is-open-close');
+                btn.classList.remove('is-active');
                 if (icon) icon.textContent = '✕';
-                if (mainText) mainText.textContent = 'غلق صالة التقييم والعودة للوحة';
-                if (subText) subText.textContent = 'صالة التقييم معروضة على المسلاط — انقر للإغلاق والرجوع للوحة';
-                if (badge) badge.textContent = 'معروضة 📺 (انقر للغلق)';
+                if (mainText) mainText.textContent = 'غلق التقييم';
             } else {
-                btn.className = 'btn-giant-toggle btn-eval-open-mode';
+                btn.classList.remove('is-open-close', 'is-active');
                 if (icon) icon.textContent = '👥';
-                if (mainText) mainText.textContent = 'عرض صالة تقييم اللاعبين على المسلاط';
-                if (subText) subText.textContent = 'فتح صالة التقييم والتحكيم المباشر على الشاشة الكبرى';
-                if (badge) badge.textContent = 'عرض 📺';
+                if (mainText) mainText.textContent = 'صالة التقييم';
             }
         }
 
@@ -4038,31 +4159,24 @@
                 if (isEval) evaluatedCount++;
 
                 const card = document.createElement('div');
-                card.className = `player-eval-item ${isEval ? 'evaluated' : 'pending'}`;
+                card.className = `tv-eval-player-card ${isEval ? 'evaluated' : 'pending'}`;
                 card.onclick = () => openEvaluationModalForPlayer(p);
 
                 const avatar = getPlayerAvatar(p.player_name);
                 const statusBadge = isEval
-                    ? `<span class="item-badge-status badge-evaluated">✅ تم التقييم: +${p.final_score || 0} نقطة</span>`
-                    : `<span class="item-badge-status badge-pending">⏳ اضغط للتحكيم 👆</span>`;
+                    ? `<span style="color: #4ade80; background: rgba(16,185,129,0.18); padding: 2px 7px; border-radius: 6px;">✅ +${p.final_score || 0}ن</span>`
+                    : `<span style="color: #fde047; background: rgba(245,158,11,0.18); padding: 2px 7px; border-radius: 6px;">⏳ تحكيم 👆</span>`;
 
                 card.innerHTML = `
-                    <div class="item-top-row">
-                        <div class="item-player-info">
-                            <span class="item-avatar">${avatar}</span>
-                            <span class="item-name">${p.player_name}</span>
+                    <div style="display: flex; align-items: center; gap: 7px; overflow: hidden;">
+                        <span style="font-size: 1.15rem; flex-shrink: 0;">${avatar}</span>
+                        <div style="display: flex; flex-direction: column; overflow: hidden; text-align: right;">
+                            <strong style="font-size: 0.85rem; color: #fff; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;">${p.player_name}</strong>
+                            <span style="font-size: 0.7rem; color: #94a3b8;">${p.submitted_word || '---'} • ${p.suggested_price || 0}ن</span>
                         </div>
-                        ${statusBadge}
                     </div>
-                    <div class="item-body-row">
-                        <div class="item-metric-col">
-                            <span class="item-metric-lbl">الكلمة المقترحة:</span>
-                            <span class="item-metric-val">${p.submitted_word || '---'}</span>
-                        </div>
-                        <div class="item-metric-col">
-                            <span class="item-metric-lbl">السعر المقترح:</span>
-                            <span class="item-metric-val">${p.suggested_price || 0} نقطة</span>
-                        </div>
+                    <div style="flex-shrink: 0; font-size: 0.72rem; font-weight: 800;">
+                        ${statusBadge}
                     </div>
                 `;
                 container.appendChild(card);
