@@ -2891,6 +2891,51 @@
             color: #fff;
         }
 
+        /* شريط عرض الكلمة المستهدفة المخصص لواجهة كشف الكلمة */
+        .tv-target-word-banner {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid rgba(245, 158, 11, 0.45);
+            border-radius: 14px;
+            padding: 9px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6);
+            margin: 2px 0;
+        }
+
+        .tv-btn-target-reveal {
+            background: linear-gradient(180deg, #d97706 0%, #b45309 100%);
+            border: 1.5px solid #fde047;
+            border-bottom: 4px solid #451a03;
+            color: #ffffff;
+            font-family: 'Cairo', sans-serif;
+            font-size: 1rem;
+            font-weight: 900;
+            padding: 13px 12px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 5px 16px rgba(217, 119, 6, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tv-btn-target-reveal:active {
+            transform: translateY(2.5px);
+            border-bottom-width: 1.5px;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.5);
+        }
+
+        .tv-btn-target-reveal.is-revealed {
+            background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+            border-color: #f87171;
+            border-bottom-color: #5c0f0f;
+            box-shadow: 0 0 18px rgba(220, 38, 38, 0.6);
+        }
+
         /* الزر الخاص المميز: تتويج بطل المسابقة (VIP Coronation Key) */
         .tv-btn-crown-vip {
             background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
@@ -3031,9 +3076,9 @@
 
                     <div class="oled-line-mid">
                         <div class="oled-timer-digits" id="timerValue">01:00</div>
-                        <div class="oled-target-box" onclick="toggleSecretPrivacy()" title="انقر لإخفاء / إظهار الكلمة">
+                        <div class="oled-target-box" onclick="toggleSecretPrivacy()" title="الكلمة المستهدفة (تظهر فقط في واجهة كشف الكلمة)">
                             <span style="font-size: 0.65rem; color: #94a3b8; font-weight: 700;">🎯 الكلمة:</span>
-                            <strong class="oled-target-word" id="targetWordLabel">---</strong>
+                            <strong class="oled-target-word" id="targetWordLabel">••••••</strong>
                         </div>
                     </div>
 
@@ -3068,25 +3113,12 @@
                     </button>
                 </div>
 
-                <!-- 6. لوحة عرض اللعبة: تظهر عند الضغط على زر عرض اللعبة (كشف الحروف - إخفاء الحروف - بدء المسابقة) -->
+                <!-- 6. لوحة عرض اللعبة: تظهر عند الضغط على زر عرض اللعبة (بدء المسابقة -> الحروف -> كشف الكلمة المستهدفة) -->
                 <div class="tv-subpanel" id="subpanelGame">
-                    <div class="tv-section-label">التحكم في اللعبة والجولة</div>
+                    <div class="tv-section-label">1. بدء المسابقة والجولة</div>
 
-                    <!-- زري كشف الحروف وإخفاء الحروف -->
-                    <div class="tv-keypad-row two-col">
-                        <button type="button" class="tv-btn tv-btn-reveal" id="btnRevealLetters" onclick="handleRevealLetters()" title="كشف الحروف للمتسابقين على الشاشة">
-                            <span style="font-size: 1.15rem;">👁️</span>
-                            <span>كشف الحروف</span>
-                        </button>
-
-                        <button type="button" class="tv-btn tv-btn-hide" id="btnHideLetters" onclick="handleHideLetters()" title="إخفاء الحروف عن المتسابقين على الشاشة">
-                            <span style="font-size: 1.15rem;">🙈</span>
-                            <span>إخفاء الحروف</span>
-                        </button>
-                    </div>
-
-                    <!-- زر بدء المسابقة -->
-                    <button type="button" class="tv-btn-start-comp" id="btnStartCompetition" onclick="handleStartCompetition()" title="بدء المسابقة وتشغيل العداد التنازلي">
+                    <!-- 1. زر بدء المسابقة وتشغيل العداد التنازلي -->
+                    <button type="button" class="tv-btn tv-btn-start-comp" id="btnStartCompetition" onclick="handleStartCompetition()" title="بدء المسابقة وتشغيل العداد التنازلي">
                         <span style="font-size: 1.3rem;">▶</span>
                         <span id="startCompText">بدء المسابقة</span>
                     </button>
@@ -3110,6 +3142,35 @@
                             <span>إنهاء</span>
                         </button>
                     </div>
+
+                    <div class="tv-section-label">2. حروف الجولة للمتسابقين</div>
+
+                    <!-- 2. زري كشف الحروف وإخفاء الحروف المشوشة -->
+                    <div class="tv-keypad-row two-col">
+                        <button type="button" class="tv-btn tv-btn-reveal" id="btnRevealLetters" onclick="handleRevealLetters()" title="كشف الحروف للمتسابقين على الشاشة">
+                            <span style="font-size: 1.15rem;">👁️</span>
+                            <span>كشف الحروف</span>
+                        </button>
+
+                        <button type="button" class="tv-btn tv-btn-hide" id="btnHideLetters" onclick="handleHideLetters()" title="إخفاء الحروف عن المتسابقين على الشاشة">
+                            <span style="font-size: 1.15rem;">🙈</span>
+                            <span>إخفاء الحروف</span>
+                        </button>
+                    </div>
+
+                    <div class="tv-section-label">3. كشف الكلمة المستهدفة بالمسلاط</div>
+
+                    <!-- شريط عرض الكلمة المستهدفة المخصص لهذه الواجهة فقط -->
+                    <div class="tv-target-word-banner">
+                        <span style="font-size: 0.72rem; color: #94a3b8; font-weight: 800;">🎯 الكلمة المستهدفة:</span>
+                        <strong id="gameTargetWordPreview" style="color: #fde047; font-size: 1.05rem; font-weight: 900;">••••••</strong>
+                    </div>
+
+                    <!-- 3. زر كشف الكلمة المستهدفة على شاشة العرض والمسلاط -->
+                    <button type="button" class="tv-btn tv-btn-target-reveal" id="btnRevealTargetWord" onclick="handleToggleRevealTargetWord()" title="كشف الكلمة المستهدفة على شاشة العرض والمسلاط">
+                        <span id="revealTargetWordIcon" style="font-size: 1.25rem;">🎯</span>
+                        <span id="revealTargetWordText">كشف الكلمة المستهدفة</span>
+                    </button>
                 </div>
 
                 <!-- 7. لوحة العجلة: تظهر عند الضغط على العجلة (تختفي أزرار العرض وتظهر زري تدوير العجلة وتوقيف العجلة) -->
@@ -3147,8 +3208,9 @@
                     </button>
                 </div>
 
-                <!-- 8. لوحة التقييم: تظهر عند الضغط على زر التقييم (تختفي أزرار العجلة ويظهر المتسابقين ومراحل التقييم حتى الفائز) -->
+                <!-- 8. لوحة التقييم: تظهر عند الضغط على زر التقييم (أزرار التقييم ثم تعيين الفائز النهائي) -->
                 <div class="tv-subpanel" id="subpanelEval" style="display: none;">
+                    <div class="tv-section-label">1. أزرار تقييم المتسابقين</div>
                     <div class="tv-eval-tray">
                         <div class="tv-eval-tray-header">
                             <span>👥 المتسابقين (انقر للتحكيم والمراحل):</span>
@@ -3165,10 +3227,12 @@
                         </div>
                     </div>
 
-                    <!-- زر تتويج الفائز النهائي بالمسابقة -->
-                    <button type="button" class="tv-btn-crown-vip" id="btnDeclareFinalWinnerDirect" onclick="handleDeclareFinalWinnerOnly()" title="تحديد وتتويج الفائز النهائي بالمسابقة">
+                    <div class="tv-section-label">2. تعيين وتتويج الفائز النهائي</div>
+
+                    <!-- زر تعيين وتتويج الفائز النهائي بالمسابقة -->
+                    <button type="button" class="tv-btn-crown-vip" id="btnDeclareFinalWinnerDirect" onclick="handleRemoteDetermineWinner()" title="تعيين وتتويج الفائز النهائي بالمسابقة بالمسلاط">
                         <span style="font-size: 1.35rem;">👑</span>
-                        <span>تتويج الفائز النهائي بالمسابقة</span>
+                        <span>تعيين وتتويج الفائز النهائي</span>
                     </button>
                 </div>
 
@@ -3478,13 +3542,32 @@
 
         // =====================================================================
         // الهيكل التنظيمي لريموت الأستاذ (3 أزرار رئيسية دائمة + لوحات فرعية متبادلة)
-        // 1. عرض اللعبة -> (كشف الحروف، إخفاء الحروف، بدء المسابقة)
+        // 1. عرض اللعبة -> (بدء المسابقة، كشف الحروف، كشف الكلمة المستهدفة)
         // 2. العجلة -> (تدوير العجلة، توقيف العجلة)
-        // 3. التقييم -> (المتسابقين، مراحل التقييم، تتويج الفائز)
+        // 3. التقييم -> (المتسابقين، مراحل التقييم، تعيين الفائز النهائي)
         // =====================================================================
         let currentRemoteSection = 'game'; // 'game' | 'wheel' | 'evaluation'
         let isGameDisplayOpen = true;
         let isGalleryDisplayOpen = false;
+        let actualTargetWord = '---';
+        let isTargetWordRevealedOnStage = false;
+
+        function updateTargetWordDisplay() {
+            const targetLabel = document.getElementById('targetWordLabel');
+            const previewEl = document.getElementById('gameTargetWordPreview');
+
+            // الكلمة المستهدفة لا تعرض إلا عند عرض الواجهة التي بها زر كشف الكلمة المستهدفة (عرض اللعبة)
+            const isRevealInterfaceActive = (currentRemoteSection === 'game');
+
+            if (isRevealInterfaceActive && !isSecretHidden) {
+                const wordToShow = (actualTargetWord && actualTargetWord !== '---') ? actualTargetWord : '---';
+                if (targetLabel) targetLabel.textContent = wordToShow;
+                if (previewEl) previewEl.textContent = wordToShow;
+            } else {
+                if (targetLabel) targetLabel.textContent = (actualTargetWord && actualTargetWord !== '---') ? '••••••' : '---';
+                if (previewEl) previewEl.textContent = isSecretHidden ? '••••••' : (actualTargetWord || '---');
+            }
+        }
 
         function selectRemoteSection(section) {
             triggerHaptic();
@@ -3508,7 +3591,10 @@
             if (subWheel) subWheel.style.display = (section === 'wheel') ? 'flex' : 'none';
             if (subEval) subEval.style.display = (section === 'evaluation') ? 'flex' : 'none';
 
-            // 3. إرسال الأوامر للمسلاط ولوحة القيادة
+            // 3. تحديث عرض الكلمة المستهدفة (لا تعرض إلا عند عرض واجهة كشف الكلمة المستهدفة)
+            updateTargetWordDisplay();
+
+            // 4. إرسال الأوامر للمسلاط ولوحة القيادة
             if (section === 'game') {
                 isGameDisplayOpen = true;
                 isGalleryDisplayOpen = false;
@@ -3532,15 +3618,19 @@
         }
 
         // =====================================================================
-        // 1. التحكم في شاشة اللعبة (كشف الحروف - إخفاء الحروف - بدء المسابقة)
+        // 1. التحكم في شاشة اللعبة (تسلسل العمليات: بدء المسابقة -> الحروف -> كشف الكلمة)
         // =====================================================================
+        function handleStartCompetition() {
+            triggerHaptic();
+            handleStartRound();
+            showStageToast('🚀 بدأت المسابقة والعداد التنازلي الآن!');
+        }
+
         function handleRevealLetters() {
             triggerHaptic();
             isStageLettersVisible = true;
             sendStageCommand('toggle_letters', { visible: true });
             sendDashboardCommand('dashboard_reveal_letters');
-            sendDashboardCommand('dashboard_reveal_word');
-            sendStageCommand('reveal_word');
             if (sound && sound.playDramaticReveal) sound.playDramaticReveal();
             showStageToast('👁️ تم كشف حروف الكلمة على الشاشة');
         }
@@ -3550,16 +3640,44 @@
             isStageLettersVisible = false;
             sendStageCommand('toggle_letters', { visible: false });
             sendDashboardCommand('dashboard_hide_letters');
-            sendDashboardCommand('dashboard_hide_reveal');
-            sendStageCommand('hide_reveal');
             if (sound && sound.playClick) sound.playClick();
             showStageToast('🙈 تم إخفاء حروف الكلمة على الشاشة');
         }
 
-        function handleStartCompetition() {
+        function handleToggleRevealTargetWord() {
             triggerHaptic();
-            handleStartRound();
-            showStageToast('🚀 بدأت المسابقة والعداد التنازلي الآن!');
+            isTargetWordRevealedOnStage = !isTargetWordRevealedOnStage;
+            updateRevealTargetWordUI();
+
+            if (isTargetWordRevealedOnStage) {
+                sendStageCommand('reveal_word', { room_code: activeRoom });
+                sendDashboardCommand('dashboard_reveal_word', { room_code: activeRoom });
+                sendStageCommand('gallery_reveal_word', { room_code: activeRoom });
+                if (sound && sound.playDramaticReveal) sound.playDramaticReveal();
+                showStageToast('🎯 تم كشف الكلمة الذهبية على المسلاط!');
+            } else {
+                sendStageCommand('hide_reveal', { room_code: activeRoom });
+                sendDashboardCommand('dashboard_hide_reveal', { room_code: activeRoom });
+                if (sound && sound.playClick) sound.playClick();
+                showStageToast('✕ تم إخفاء كشف الكلمة الذهبية');
+            }
+        }
+
+        function updateRevealTargetWordUI() {
+            const btn = document.getElementById('btnRevealTargetWord');
+            const icon = document.getElementById('revealTargetWordIcon');
+            const text = document.getElementById('revealTargetWordText');
+            if (!btn) return;
+
+            if (isTargetWordRevealedOnStage) {
+                btn.classList.add('is-revealed');
+                if (icon) icon.textContent = '✕';
+                if (text) text.textContent = 'إخفاء الكلمة المستهدفة';
+            } else {
+                btn.classList.remove('is-revealed');
+                if (icon) icon.textContent = '🎯';
+                if (text) text.textContent = 'كشف الكلمة المستهدفة';
+            }
         }
 
         function handleToggleGameDisplay() {
@@ -3755,6 +3873,8 @@
         // =====================================================================
         function sendUniversalDismissAll() {
             triggerHaptic();
+            isTargetWordRevealedOnStage = false;
+            updateRevealTargetWordUI();
             sendDashboardCommand('dismiss_all_overlays');
             sendStageCommand('dismiss_all_overlays');
             setStageMode('dashboard');
@@ -4208,13 +4328,20 @@
 
         function toggleSecretPrivacy() {
             triggerHaptic();
+            if (currentRemoteSection !== 'game') {
+                showStageToast('🔒 الكلمة المستهدفة تظهر فقط عند فتح واجهة كشف الكلمة');
+                return;
+            }
             isSecretHidden = !isSecretHidden;
+            updateTargetWordDisplay();
             if (isSecretHidden) {
                 targetWordLabel.style.filter = 'blur(6px)';
-                targetPriceLabel.style.filter = 'blur(6px)';
+                if (targetPriceLabel) targetPriceLabel.style.filter = 'blur(6px)';
+                showStageToast('🔒 تم تمويه الكلمة المستهدفة');
             } else {
                 targetWordLabel.style.filter = 'none';
-                targetPriceLabel.style.filter = 'none';
+                if (targetPriceLabel) targetPriceLabel.style.filter = 'none';
+                showStageToast('👁️ تم إظهار الكلمة المستهدفة');
             }
         }
 
@@ -4974,7 +5101,8 @@
                     const data = await res.json();
                     const room = data.room || data;
                     if (room.target_word) {
-                        if (targetWordLabel) targetWordLabel.innerText = room.target_word;
+                        actualTargetWord = room.target_word;
+                        updateTargetWordDisplay();
                         const price = calculateWordScore(room.target_word, room.language || 'ar');
                         if (targetPriceLabel) targetPriceLabel.innerText = price + ' نقطة';
                     }
