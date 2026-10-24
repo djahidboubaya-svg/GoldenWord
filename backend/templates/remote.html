@@ -1257,24 +1257,50 @@
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
-            gap: 8px;
-            padding: 6px 0;
+            gap: 12px;
+            padding: 10px 0;
+            margin: 10px 0;
         }
 
         .scrambled-chip {
-            width: 48px;
-            height: 52px;
+            min-width: 52px;
+            padding: 8px 10px;
             background: rgba(251, 191, 36, 0.12);
-            border: 1.5px solid rgba(251, 191, 36, 0.4);
-            border-radius: 10px;
+            border: 2px solid rgba(251, 191, 36, 0.45);
+            border-radius: 12px;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             font-family: 'Cairo', sans-serif;
-            font-size: 1.8rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .scrambled-chip:hover {
+            transform: translateY(-2px);
+            border-color: #fbbf24;
+            background: rgba(251, 191, 36, 0.2);
+        }
+
+        .scrambled-chip-char {
+            font-size: 2.2rem;
             font-weight: 900;
             color: #fbbf24;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+            line-height: 1.1;
+            text-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+        }
+
+        .scrambled-chip-order {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #ffffff;
+            background: rgba(251, 191, 36, 0.25);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            padding: 2px 8px;
+            border-radius: 6px;
+            margin-top: 4px;
         }
 
         .btn-reveal-word-stage {
@@ -2468,9 +2494,9 @@
 
         .oled-line-mid {
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
-            padding: 2px 0;
+            padding: 4px 0;
         }
 
         .oled-timer-digits {
@@ -3076,10 +3102,6 @@
 
                     <div class="oled-line-mid">
                         <div class="oled-timer-digits" id="timerValue">01:00</div>
-                        <div class="oled-target-box" onclick="toggleSecretPrivacy()" title="الكلمة المستهدفة (تظهر فقط في واجهة كشف الكلمة)">
-                            <span style="font-size: 0.65rem; color: #94a3b8; font-weight: 700;">🎯 الكلمة:</span>
-                            <strong class="oled-target-word" id="targetWordLabel">••••••</strong>
-                        </div>
                     </div>
 
                     <div class="oled-line-bot">
@@ -3157,20 +3179,6 @@
                             <span>إخفاء الحروف</span>
                         </button>
                     </div>
-
-                    <div class="tv-section-label">3. كشف الكلمة المستهدفة بالمسلاط</div>
-
-                    <!-- شريط عرض الكلمة المستهدفة المخصص لهذه الواجهة فقط -->
-                    <div class="tv-target-word-banner">
-                        <span style="font-size: 0.72rem; color: #94a3b8; font-weight: 800;">🎯 الكلمة المستهدفة:</span>
-                        <strong id="gameTargetWordPreview" style="color: #fde047; font-size: 1.05rem; font-weight: 900;">••••••</strong>
-                    </div>
-
-                    <!-- 3. زر كشف الكلمة المستهدفة على شاشة العرض والمسلاط -->
-                    <button type="button" class="tv-btn tv-btn-target-reveal" id="btnRevealTargetWord" onclick="handleToggleRevealTargetWord()" title="كشف الكلمة المستهدفة على شاشة العرض والمسلاط">
-                        <span id="revealTargetWordIcon" style="font-size: 1.25rem;">🎯</span>
-                        <span id="revealTargetWordText">كشف الكلمة المستهدفة</span>
-                    </button>
                 </div>
 
                 <!-- 7. لوحة العجلة: تظهر عند الضغط على العجلة (تختفي أزرار العرض وتظهر زري تدوير العجلة وتوقيف العجلة) -->
@@ -3208,9 +3216,9 @@
                     </button>
                 </div>
 
-                <!-- 8. لوحة التقييم: تظهر عند الضغط على زر التقييم (أزرار التقييم ثم تعيين الفائز النهائي) -->
+                <!-- 8. لوحة التقييم: تظهر عند الضغط على زر التقييم -->
                 <div class="tv-subpanel" id="subpanelEval" style="display: none;">
-                    <div class="tv-section-label">1. أزرار تقييم المتسابقين</div>
+                    <div class="tv-section-label">تقييم المتسابقين</div>
                     <div class="tv-eval-tray">
                         <div class="tv-eval-tray-header">
                             <span>👥 المتسابقين (انقر للتحكيم والمراحل):</span>
@@ -3226,14 +3234,6 @@
                             </div>
                         </div>
                     </div>
-
-                    <div class="tv-section-label">2. تعيين وتتويج الفائز النهائي</div>
-
-                    <!-- زر تعيين وتتويج الفائز النهائي بالمسابقة -->
-                    <button type="button" class="tv-btn-crown-vip" id="btnDeclareFinalWinnerDirect" onclick="handleRemoteDetermineWinner()" title="تعيين وتتويج الفائز النهائي بالمسابقة بالمسلاط">
-                        <span style="font-size: 1.35rem;">👑</span>
-                        <span>تعيين وتتويج الفائز النهائي</span>
-                    </button>
                 </div>
 
             </div>
@@ -3270,6 +3270,10 @@
         <button id="btnFinaleRevealTarget" style="display: none;"></button>
         <button id="btnFinaleDetermineWinner" style="display: none;"></button>
         <button id="btnToggleEvaluatedList" style="display: none;"></button>
+        <span id="targetWordLabel" style="display: none;"></span>
+        <span id="gameTargetWordPreview" style="display: none;"></span>
+        <button id="btnRevealTargetWord" style="display: none;"></button>
+        <button id="btnDeclareFinalWinnerDirect" style="display: none;"></button>
 
     </main>
 
@@ -3289,7 +3293,7 @@
             </div>
 
             <!-- شريط متابعة مراحل التقييم التلفزيوني التفاعلي -->
-            <div class="eval-stepper-bar">
+            <div class="eval-stepper-bar" id="evalStepperBar" style="display: none;">
                 <div class="eval-step-pill active" id="stepPill1">
                     <span class="step-num">1</span>
                     <span class="step-label">المشوشة</span>
@@ -3312,7 +3316,7 @@
             </div>
 
             <!-- بطاقة إجابة المتسابق والمطابقة -->
-            <div class="smart-compare-ribbon">
+            <div class="smart-compare-ribbon" id="evalCompareRibbon" style="display: none;">
                 <div class="smart-compare-item">
                     <span class="smart-compare-lbl">📝 الكلمة:</span>
                     <span class="smart-compare-val cyan" id="modalSubmittedWord">---</span>
@@ -4578,6 +4582,8 @@
             const decisionSec = document.getElementById('evalDecisionSection');
             const calcBtnSec = document.getElementById('evalCalcFinalStep');
             const finalScoreCard = document.getElementById('modalFinalScoreCard');
+            const stepperBar = document.getElementById('evalStepperBar');
+            const compareRibbon = document.getElementById('evalCompareRibbon');
 
             if (phase === 'scrambled') {
                 if (phaseScrambled) phaseScrambled.style.display = 'flex';
@@ -4585,6 +4591,9 @@
                 if (decisionSec) decisionSec.style.display = 'none';
                 if (calcBtnSec) calcBtnSec.style.display = 'none';
                 if (finalScoreCard) finalScoreCard.style.display = 'none';
+                // في مرحلة الكلمة المشوشة، نخفي بطاقة المقارنة وشريط الخطوات لضمان التطابق التام مع واجهة البرنامج
+                if (stepperBar) stepperBar.style.display = 'none';
+                if (compareRibbon) compareRibbon.style.display = 'none';
                 updateEvalStepper(1);
             } else if (phase === 'revealed') {
                 if (phaseScrambled) phaseScrambled.style.display = 'none';
@@ -4592,6 +4601,9 @@
                 if (decisionSec) decisionSec.style.display = 'flex';
                 if (calcBtnSec) calcBtnSec.style.display = currentWordDecision ? 'block' : 'none';
                 if (finalScoreCard) finalScoreCard.style.display = 'none';
+                // إظهار شريط الخطوات وبطاقة تفاصيل الكلمة عند كشف الكلمة
+                if (stepperBar) stepperBar.style.display = 'flex';
+                if (compareRibbon) compareRibbon.style.display = 'flex';
                 updateEvalStepper(currentWordDecision ? 3 : 2);
             } else if (phase === 'final_score') {
                 if (phaseScrambled) phaseScrambled.style.display = 'none';
@@ -4599,6 +4611,8 @@
                 if (decisionSec) decisionSec.style.display = 'flex';
                 if (calcBtnSec) calcBtnSec.style.display = 'none';
                 if (finalScoreCard) finalScoreCard.style.display = 'flex';
+                if (stepperBar) stepperBar.style.display = 'flex';
+                if (compareRibbon) compareRibbon.style.display = 'flex';
                 updateEvalStepper(4);
             }
         }
@@ -4611,7 +4625,13 @@
             letters.forEach(char => {
                 const chip = document.createElement('div');
                 chip.className = 'scrambled-chip';
-                chip.textContent = char;
+                chip.title = `حرف (${char}) - انقر أو اضغط زر كشف الكلمة`;
+                chip.onclick = () => handleModalRevealWord();
+                const order = getCharAlphabetOrder(char, currentRoomLanguage);
+                chip.innerHTML = `
+                    <div class="scrambled-chip-char">${char}</div>
+                    <div class="scrambled-chip-order">${order}</div>
+                `;
                 container.appendChild(chip);
             });
         }
@@ -4671,12 +4691,8 @@
             // تحديث أزرار القرار
             updateDecisionButtonsUI(currentWordDecision);
 
-            // ضبط المرحلة: إذا كان مقيماً مسبقاً يعرض النتيجة، وإلا يبدأ بالمشوشة تماماً كما في الشاشة
-            if (player.evaluated) {
-                handleModalCalculateScore(true); // silent
-            } else {
-                setEvalPhase('scrambled');
-            }
+            // البدء دائماً بواجهة الكلمة المشوشة المطابقة تماماً لشاشة البرنامج
+            setEvalPhase('scrambled');
 
             // فتح النافذة
             document.getElementById('playerEvalModal').style.display = 'flex';
@@ -4911,6 +4927,7 @@
                     target.final_score = currentFinalScore;
                     target.evaluated = true;
                     target.word_decision = currentWordDecision;
+                    target.is_word_accepted = (currentWordDecision === 'accepted');
                 }
 
                 // تعميم الحفظ والعودة للمسلاط
@@ -4919,6 +4936,17 @@
                 showStageToast(`💾 تم اعتماد وحفظ نتيجة ${currentEvalPlayer.player_name} (+${currentFinalScore} نقطة)`);
                 closeEvaluationModal();
                 renderPlayersList(answersData);
+
+                // فحص هل هذا هو آخر لاعب تم تقييمه لإعلان وتتويج الفائز النهائي تلقائياً وبشكل متطابق
+                const totalPlayers = answersData.length;
+                const evaluatedCount = answersData.filter(p => !!(p.evaluated || (p.is_word_accepted !== null && p.is_word_accepted !== undefined) || (p.final_score !== null && p.final_score !== undefined && (p.is_word_accepted !== undefined || p.final_score > 0)))).length;
+
+                if (totalPlayers > 0 && evaluatedCount >= totalPlayers) {
+                    showStageToast('🏆 اكتمل تقييم جميع المتسابقين! جاري تتويج وإعلان الفائز النهائي...');
+                    setTimeout(() => {
+                        handleRemoteDetermineWinner();
+                    }, 500);
+                }
 
             } catch (e) {
                 console.error('Error saving score:', e);
