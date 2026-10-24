@@ -403,65 +403,161 @@
             display: flex;
         }
 
-        /* زر الدخول الرئيسي */
+        /* أزرار الإجراءات المزدوجة (دخول / تسجيل) */
         .submit-btn-wrap {
-            margin-top: 10px;
+            margin-top: 14px;
         }
 
-        .enter-game-btn {
-            width: 100%;
-            background: linear-gradient(135deg, #ffd700 0%, #f59e0b 60%, #d97706 100%);
-            color: #0f172a;
-            border: none;
+        .dual-actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 640px) {
+            .dual-actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .action-btn {
             border-radius: 18px;
-            padding: 18px 30px;
-            font-size: 1.45rem;
-            font-weight: 900;
+            padding: 16px 22px;
             cursor: pointer;
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
             gap: 12px;
-            box-shadow: 0 12px 35px rgba(245, 158, 11, 0.4), 0 0 25px rgba(255, 215, 0, 0.3);
             transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             position: relative;
             overflow: hidden;
+            border: none;
+            text-decoration: none;
+            font-family: inherit;
         }
 
-        .enter-game-btn::before {
+        .action-btn::before {
             content: '';
             position: absolute;
             top: 0;
             left: -100%;
             width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
             transition: 0.6s;
         }
 
-        .enter-game-btn:hover {
+        .action-btn:hover {
             transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 18px 45px rgba(245, 158, 11, 0.55), 0 0 35px rgba(255, 215, 0, 0.45);
         }
 
-        .enter-game-btn:hover::before {
+        .action-btn:hover::before {
             left: 100%;
         }
 
-        .enter-game-btn:active {
+        .action-btn:active {
             transform: translateY(1px) scale(0.99);
         }
 
-        .enter-game-btn.loading {
+        .action-btn.loading {
             pointer-events: none;
-            opacity: 0.9;
+            opacity: 0.85;
+        }
+
+        /* زر الدخول */
+        .btn-login {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 2px solid #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 10px 25px rgba(56, 189, 248, 0.25);
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            border-color: #7dd3fc;
+            box-shadow: 0 14px 35px rgba(14, 165, 233, 0.45);
+        }
+
+        /* زر التسجيل */
+        .btn-register {
+            background: linear-gradient(135deg, #ffd700 0%, #f59e0b 60%, #d97706 100%);
+            color: #0f172a;
+            box-shadow: 0 12px 35px rgba(245, 158, 11, 0.4), 0 0 25px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-register:hover {
+            box-shadow: 0 18px 45px rgba(245, 158, 11, 0.55), 0 0 35px rgba(255, 215, 0, 0.45);
+        }
+
+        .action-btn .btn-icon {
+            font-size: 1.8rem;
+            flex-shrink: 0;
+        }
+
+        .action-btn .btn-text-wrap {
+            display: flex;
+            flex-direction: column;
+            text-align: right;
+            flex-grow: 1;
+        }
+
+        .action-btn .btn-main-title {
+            font-size: 1.4rem;
+            font-weight: 900;
+            line-height: 1.2;
+        }
+
+        .action-btn .btn-sub-title {
+            font-size: 0.8rem;
+            opacity: 0.85;
+            font-weight: 600;
+        }
+
+        .action-btn .action-arrow {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+
+        .action-btn:hover .action-arrow {
+            transform: translateX(-4px);
+        }
+
+        .pwd-toggle-btn {
+            position: absolute;
+            left: 14px;
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease;
+            z-index: 2;
+        }
+
+        .pwd-toggle-btn:hover {
+            color: var(--gold-primary);
         }
 
         .btn-sub-note {
             text-align: center;
             color: var(--text-muted);
             font-size: 0.85rem;
+            margin-top: 10px;
+        }
+
+        .auth-success-msg {
+            color: #4ade80;
+            font-size: 0.92rem;
+            font-weight: 700;
             margin-top: 8px;
+            display: none;
+            align-items: center;
+            gap: 6px;
         }
 
         /* روابط سريعة في الأسفل */
@@ -821,7 +917,7 @@
                     </div>
                 </div>
 
-                <!-- 3. صف حقل اسم المستخدم وحقل البريد الإلكتروني -->
+                <!-- 3. صف حقل اسم المستخدم وحقل كلمة المرور -->
                 <div class="two-cols-row">
                     <!-- اسم المستخدم -->
                     <div class="field-group">
@@ -837,7 +933,7 @@
                                 name="userName"
                                 class="styled-input"
                                 placeholder="مثال: أ. بن سالم أحمد"
-                                autocomplete="name"
+                                autocomplete="username"
                                 required
                             >
                             <i class="fas fa-user input-icon"></i>
@@ -848,33 +944,62 @@
                         </div>
                     </div>
 
-                    <!-- البريد الإلكتروني -->
+                    <!-- كلمة المرور -->
                     <div class="field-group">
-                        <label class="field-label" for="userEmail">
-                            <i class="fas fa-envelope"></i>
-                            <span>البريد الإلكتروني</span>
+                        <label class="field-label" for="userPassword">
+                            <i class="fas fa-lock"></i>
+                            <span>كلمة المرور</span>
                             <span class="required-star">*</span>
                         </label>
                         <div class="input-control-wrap">
                             <input
-                                type="email"
-                                id="userEmail"
-                                name="userEmail"
+                                type="password"
+                                id="userPassword"
+                                name="userPassword"
                                 class="styled-input"
-                                placeholder="example@institution.dz"
-                                autocomplete="email"
+                                placeholder="كلمة المرور (4 أحرف/أرقام على الأقل)"
+                                autocomplete="new-password"
                                 required
+                                style="padding-left: 45px;"
                             >
-                            <i class="fas fa-at input-icon"></i>
+                            <i class="fas fa-key input-icon"></i>
+                            <button type="button" class="pwd-toggle-btn" onclick="togglePasswordVisibility('userPassword', 'regPwdEyeIcon')" title="إظهار / إخفاء كلمة المرور">
+                                <i class="fas fa-eye" id="regPwdEyeIcon"></i>
+                            </button>
                         </div>
-                        <div class="error-hint" id="userEmailError">
+                        <div class="error-hint" id="userPasswordError">
                             <i class="fas fa-exclamation-circle"></i>
-                            <span>يرجى كتابة بريد إلكتروني صحيح (مثال: name@domain.com).</span>
+                            <span>يرجى إدخال كلمة مرور من 4 أحرف أو أرقام على الأقل.</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- 4. اختيار الصفة: أستاذ أو منشط -->
+                <!-- 4. صف حقل البريد الإلكتروني -->
+                <div class="field-group">
+                    <label class="field-label" for="userEmail">
+                        <i class="fas fa-envelope"></i>
+                        <span>البريد الإلكتروني</span>
+                        <span class="required-star">*</span>
+                    </label>
+                    <div class="input-control-wrap">
+                        <input
+                            type="email"
+                            id="userEmail"
+                            name="userEmail"
+                            class="styled-input"
+                            placeholder="example@institution.dz"
+                            autocomplete="email"
+                            required
+                        >
+                        <i class="fas fa-at input-icon"></i>
+                    </div>
+                    <div class="error-hint" id="userEmailError">
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>يرجى كتابة بريد إلكتروني صحيح (مثال: name@domain.com).</span>
+                    </div>
+                </div>
+
+                <!-- 5. اختيار الصفة: أستاذ أو منشط -->
                 <div class="field-group">
                     <label class="field-label">
                         <i class="fas fa-id-badge"></i>
@@ -903,37 +1028,48 @@
                     <input type="hidden" id="userRole" name="userRole" value="teacher">
                 </div>
 
-                <!-- 5. زر الدخول إلى واجهة القيادة الخاصة بالمؤسسة -->
+                <!-- تنبيهات النجاح والأخطاء لعملية التسجيل -->
+                <div class="auth-error-msg" id="registerErrorBanner" style="display: none; margin-bottom: 15px; padding: 12px 16px; border-radius: 14px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4);">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="registerErrorText">حدث خطأ أثناء التسجيل.</span>
+                </div>
+                <div class="auth-success-msg" id="registerSuccessBanner" style="display: none; margin-bottom: 15px; padding: 12px 16px; border-radius: 14px; background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4);">
+                    <i class="fas fa-check-circle"></i>
+                    <span id="registerSuccessText">تم تسجيل المؤسسة بنجاح! جاري الانتقال للقيادة...</span>
+                </div>
+
+                <!-- 6. زري الإجراءات: دخول للمؤسسات المسجلة / تسجيل لمؤسسة جديدة -->
                 <div class="submit-btn-wrap">
-                    <button type="submit" class="enter-game-btn" id="submitBtn">
-                        <span>🚀</span>
-                        <span id="btnText">دخول إلى واجهة القيادة الخاصة بالمؤسسة</span>
-                        <i class="fas fa-arrow-left"></i>
-                    </button>
-                    <p class="btn-sub-note">سيتم الانتقال مباشرة إلى واجهة القيادة الخاصة بالمؤسسة وتحميل هويتها الرسمية</p>
+                    <div class="dual-actions-grid">
+                        <!-- زر دخول: يطلب اسم المستخدم وكلمة المرور للمؤسسات المسجلة -->
+                        <button type="button" class="action-btn btn-login" id="btnLoginModal" onclick="openInstitutionLoginModal()" title="دخول المؤسسات المسجلة مسبقاً">
+                            <span class="btn-icon">🔑</span>
+                            <div class="btn-text-wrap">
+                                <span class="btn-main-title">دخول</span>
+                                <span class="btn-sub-title">للمؤسسات المسجلة مسبقاً</span>
+                            </div>
+                            <i class="fas fa-sign-in-alt action-arrow"></i>
+                        </button>
+
+                        <!-- زر تسجيل: يقوم بحفظ المؤسسة في قاعدة البيانات بكلمة المرور -->
+                        <button type="submit" class="action-btn btn-register" id="btnRegisterSubmit" title="تسجيل حساب مؤسسة جديد وحفظه في قاعدة البيانات">
+                            <span class="btn-icon">✨</span>
+                            <div class="btn-text-wrap">
+                                <span class="btn-main-title" id="btnRegisterText">تسجيل</span>
+                                <span class="btn-sub-title">حفظ المؤسسة والانطلاق للقيادة</span>
+                            </div>
+                            <i class="fas fa-arrow-left action-arrow"></i>
+                        </button>
+                    </div>
+                    <p class="btn-sub-note">اضغط «تسجيل» لحفظ حساب مؤسستك لأول مرة، أو «دخول» إذا كانت مؤسستك مسجلة بالفعل</p>
                 </div>
             </form>
 
             <!-- روابط وصول سريعة ومفيدة للمشرفين -->
             <div class="quick-links-footer">
-                <a href="/institution" class="quick-link-pill" style="border-color: rgba(59, 130, 246, 0.45); color: #93c5fd; background: rgba(59, 130, 246, 0.15);" title="واجهة القيادة الخاصة بالمؤسسة">
-                    <span>🏫</span> واجهة قيادة المؤسسة
-                </a>
                 <button type="button" onclick="openPlatformDirectorModal()" class="quick-link-pill" style="border-color: rgba(167, 139, 250, 0.45); color: #d8b4fe; background: rgba(139, 92, 246, 0.15); cursor: pointer;" title="دخول المدير العام للمنصة">
                     <span>👑</span> دخول المدير العام للمنصة
                 </button>
-                <a href="/display" class="quick-link-pill" target="_blank" title="شاشة المسرح والعرض التلفزيوني للجمهور">
-                    <span>📺</span> شاشة المسرح المباشر
-                </a>
-                <a href="/remote" class="quick-link-pill" target="_blank" title="ريموت الأستاذ المتنقل بالهاتف">
-                    <span>📱</span> ريموت الأستاذ
-                </a>
-                <a href="/player" class="quick-link-pill" target="_blank" title="واجهة هاتف المتسابق">
-                    <span>🎮</span> هاتف المتسابق
-                </a>
-                <a href="/players-gallery" class="quick-link-pill" target="_blank" title="صالة العرض والتحكيم">
-                    <span>👥</span> صالة التحكيم
-                </a>
                 <a href="/guide" class="quick-link-pill" target="_blank" title="دليل الاستعمال والتنشيط">
                     <span>📖</span> دليل الاستعمال
                 </a>
@@ -1031,19 +1167,42 @@
             }
         }
 
-        // معالجة الضغط على زر الدخول إلى إعداد اللعبة
+        // تبديل إظهار / إخفاء كلمة المرور
+        function togglePasswordVisibility(inputId, eyeIconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(eyeIconId);
+            if (!input || !icon) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        }
+
+        // معالجة الضغط على زر التسجيل (تسجيل حساب مؤسسة وحفظه بقاعدة البيانات)
         function handleStartSession(event) {
             event.preventDefault();
 
             const instType = document.getElementById('institutionType').value || 'educational';
             const instName = document.getElementById('institutionName').value.trim();
             const userName = document.getElementById('userName').value.trim();
+            const userPassword = document.getElementById('userPassword').value;
             const userEmail = document.getElementById('userEmail').value.trim();
             const userRole = document.getElementById('userRole').value || 'teacher';
 
+            // إخفاء التنبيهات السابقة
+            const regErrorBanner = document.getElementById('registerErrorBanner');
+            const regErrorText = document.getElementById('registerErrorText');
+            const regSuccessBanner = document.getElementById('registerSuccessBanner');
+            const regSuccessText = document.getElementById('registerSuccessText');
+            if (regErrorBanner) regErrorBanner.style.display = 'none';
+            if (regSuccessBanner) regSuccessBanner.style.display = 'none';
+
             let hasError = false;
 
-            // التحقق من اسم المؤسسة
+            // 1. التحقق من اسم المؤسسة
             const instErrorEl = document.getElementById('instNameError');
             if (!instName) {
                 instErrorEl.classList.add('show');
@@ -1053,7 +1212,7 @@
                 instErrorEl.classList.remove('show');
             }
 
-            // التحقق من اسم المستخدم
+            // 2. التحقق من اسم المستخدم
             const userErrorEl = document.getElementById('userNameError');
             if (!userName) {
                 userErrorEl.classList.add('show');
@@ -1063,7 +1222,17 @@
                 userErrorEl.classList.remove('show');
             }
 
-            // التحقق من صحة البريد الإلكتروني
+            // 3. التحقق من كلمة المرور
+            const passErrorEl = document.getElementById('userPasswordError');
+            if (!userPassword || userPassword.length < 4) {
+                passErrorEl.classList.add('show');
+                if (!hasError) document.getElementById('userPassword').focus();
+                hasError = true;
+            } else {
+                passErrorEl.classList.remove('show');
+            }
+
+            // 4. التحقق من صحة البريد الإلكتروني
             const emailErrorEl = document.getElementById('userEmailError');
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (!userEmail || !emailRegex.test(userEmail)) {
@@ -1076,38 +1245,200 @@
 
             if (hasError) return;
 
-            // حفظ البيانات في التخزين المحلي (localStorage) للاستخدام في جميع الشاشات
-            try {
-                localStorage.setItem('golden_institution_name', instName);
-                localStorage.setItem('golden_institution_type', instType);
-                localStorage.setItem('golden_institution_type_label', instType === 'educational' ? 'مؤسسة تعليمية' : 'مؤسسة ثقافية');
-                localStorage.setItem('golden_user_name', userName);
-                localStorage.setItem('golden_user_email', userEmail);
-                localStorage.setItem('golden_user_role', userRole);
-                localStorage.setItem('golden_user_role_label', userRole === 'teacher' ? 'أستاذ' : 'منشط');
-                localStorage.setItem('golden_session_timestamp', new Date().toISOString());
-            } catch (err) {
-                console.warn('تعذر الكتابة في localStorage:', err);
-            }
+            // تأثير التحميل على زر التسجيل
+            const registerBtn = document.getElementById('btnRegisterSubmit');
+            const registerText = document.getElementById('btnRegisterText');
+            registerBtn.classList.add('loading');
+            registerText.innerHTML = 'جاري الحفظ...';
 
-            // تأثير الانتقال الحماسي
-            const submitBtn = document.getElementById('submitBtn');
-            const btnText = document.getElementById('btnText');
-            submitBtn.classList.add('loading');
-            btnText.innerHTML = '✨ جاري الدخول وتجهيز واجهة القيادة الخاصة بالمؤسسة: ' + instName + '...';
+            // إرسال طلب تسجيل المؤسسة إلى الخادم لحفظها بجدول المؤسسات
+            fetch('/api/institution/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    institutionName: instName,
+                    institutionType: instType,
+                    userName: userName,
+                    password: userPassword,
+                    userEmail: userEmail,
+                    userRole: userRole
+                })
+            })
+            .then(res => res.json().then(data => ({ status: res.status, ok: res.ok, data })))
+            .then(({ ok, data }) => {
+                if (ok && data.success) {
+                    // حفظ البيانات في التخزين المحلي (localStorage)
+                    try {
+                        localStorage.setItem('golden_institution_name', instName);
+                        localStorage.setItem('golden_institution_type', instType);
+                        localStorage.setItem('golden_institution_type_label', instType === 'educational' ? 'مؤسسة تعليمية' : 'مؤسسة ثقافية');
+                        localStorage.setItem('golden_user_name', userName);
+                        localStorage.setItem('golden_user_email', userEmail);
+                        localStorage.setItem('golden_user_role', userRole);
+                        localStorage.setItem('golden_user_role_label', userRole === 'teacher' ? 'أستاذ' : 'منشط');
+                        localStorage.setItem('golden_session_timestamp', new Date().toISOString());
+                    } catch (err) {
+                        console.warn('تعذر الكتابة في localStorage:', err);
+                    }
 
-            // التوجيه إلى واجهة القيادة الخاصة بالمؤسسة مع تمرير المعاملات
-            const params = new URLSearchParams({
-                institution: instName,
-                type: instType,
-                user: userName,
-                email: userEmail,
-                role: userRole
+                    if (regSuccessBanner && regSuccessText) {
+                        regSuccessText.textContent = data.message || `تم حفظ وتسجيل مؤسسة ${instName} بنجاح! جاري الانتقال للقيادة...`;
+                        regSuccessBanner.style.display = 'flex';
+                    }
+
+                    // التوجيه إلى واجهة القيادة الخاصة بالمؤسسة مع تمرير المعاملات
+                    const params = new URLSearchParams({
+                        institution: instName,
+                        type: instType,
+                        user: userName,
+                        email: userEmail,
+                        role: userRole
+                    });
+
+                    setTimeout(() => {
+                        window.location.href = `/institution?${params.toString()}`;
+                    }, 800);
+                } else {
+                    registerBtn.classList.remove('loading');
+                    registerText.textContent = 'تسجيل';
+                    if (regErrorBanner && regErrorText) {
+                        regErrorText.textContent = data.error || 'تعذر تسجيل المؤسسة، يرجى التحقق وإعادة المحاولة.';
+                        regErrorBanner.style.display = 'flex';
+                    }
+                }
+            })
+            .catch(err => {
+                console.error('خطأ الاتصال أثناء تسجيل المؤسسة:', err);
+                registerBtn.classList.remove('loading');
+                registerText.textContent = 'تسجيل';
+                if (regErrorBanner && regErrorText) {
+                    regErrorText.textContent = 'تعذر الاتصال بالخادم، يرجى التأكد من تشغيل السيرفر والمحاولة ثانية.';
+                    regErrorBanner.style.display = 'flex';
+                }
             });
+        }
+
+        // =====================================================================
+        // نافذة تسجيل الدخول للمؤسسة (Institution Login Modal)
+        // =====================================================================
+        function openInstitutionLoginModal() {
+            const modal = document.getElementById('institutionLoginModal');
+            if (!modal) return;
+            modal.style.display = 'flex';
+
+            const storedUser = localStorage.getItem('golden_user_name') || localStorage.getItem('golden_institution_name') || '';
+            const userInput = document.getElementById('loginUsername');
+            const passInput = document.getElementById('loginPassword');
+            const errorEl = document.getElementById('instLoginError');
+
+            if (userInput) userInput.value = storedUser;
+            if (passInput) passInput.value = '';
+            if (errorEl) errorEl.style.display = 'none';
 
             setTimeout(() => {
-                window.location.href = `/institution?${params.toString()}`;
-            }, 600);
+                if (userInput && !userInput.value) {
+                    userInput.focus();
+                } else if (passInput) {
+                    passInput.focus();
+                }
+            }, 120);
+        }
+
+        function closeInstitutionLoginModal() {
+            const modal = document.getElementById('institutionLoginModal');
+            if (modal) modal.style.display = 'none';
+        }
+
+        function handleInstitutionLogin(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('loginUsername').value.trim();
+            const passwordInput = document.getElementById('loginPassword').value;
+            const errorEl = document.getElementById('instLoginError');
+            const errorText = document.getElementById('instLoginErrorText');
+            const submitBtn = document.getElementById('instLoginSubmitBtn');
+
+            if (!usernameInput || !passwordInput) {
+                if (errorEl && errorText) {
+                    errorText.textContent = 'يرجى ملء اسم المستخدم وكلمة المرور.';
+                    errorEl.style.display = 'flex';
+                }
+                return;
+            }
+
+            if (errorEl) errorEl.style.display = 'none';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span>جاري التحقق...</span>';
+            }
+
+            fetch('/api/institution/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    username: usernameInput,
+                    password: passwordInput
+                })
+            })
+            .then(res => res.json().then(data => ({ status: res.status, ok: res.ok, data })))
+            .then(({ ok, data }) => {
+                if (ok && data.success && data.institution) {
+                    const inst = data.institution;
+                    try {
+                        localStorage.setItem('golden_institution_name', inst.name);
+                        localStorage.setItem('golden_institution_type', inst.type || 'educational');
+                        localStorage.setItem('golden_institution_type_label', inst.type === 'educational' ? 'مؤسسة تعليمية' : 'مؤسسة ثقافية');
+                        localStorage.setItem('golden_user_name', inst.username);
+                        localStorage.setItem('golden_user_email', inst.email || '');
+                        localStorage.setItem('golden_user_role', inst.role || 'teacher');
+                        localStorage.setItem('golden_user_role_label', inst.role === 'teacher' ? 'أستاذ' : 'منشط');
+                        localStorage.setItem('golden_session_timestamp', new Date().toISOString());
+                    } catch (e) {
+                        console.warn('تعذر الكتابة في localStorage:', e);
+                    }
+
+                    if (submitBtn) {
+                        submitBtn.innerHTML = '<span>✅ تم الدخول بنجاح!</span>';
+                    }
+
+                    const params = new URLSearchParams({
+                        institution: inst.name,
+                        type: inst.type || 'educational',
+                        user: inst.username,
+                        email: inst.email || '',
+                        role: inst.role || 'teacher'
+                    });
+
+                    setTimeout(() => {
+                        window.location.href = `/institution?${params.toString()}`;
+                    }, 500);
+                } else {
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = '<span>تأكيد الدخول</span> <i class="fas fa-arrow-left"></i>';
+                    }
+                    if (errorEl && errorText) {
+                        errorText.textContent = data.error || 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+                        errorEl.style.display = 'flex';
+                    }
+                }
+            })
+            .catch(err => {
+                console.error('خطأ الاتصال أثناء تسجيل الدخول:', err);
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<span>تأكيد الدخول</span> <i class="fas fa-arrow-left"></i>';
+                }
+                if (errorEl && errorText) {
+                    errorText.textContent = 'تعذر الاتصال بالخادم، يرجى التحقق من الشبكة.';
+                    errorEl.style.display = 'flex';
+                }
+            });
         }
 
         // =====================================================================
@@ -1146,17 +1477,22 @@
             }
         }
 
-        // إغلاق النافذة عند النقر خارجها أو الضغط على زر Escape
+        // إغلاق النوافذ عند النقر خارجها أو الضغط على زر Escape
         document.addEventListener('click', (e) => {
-            const modal = document.getElementById('directorAuthModal');
-            if (modal && e.target === modal) {
+            const directorModal = document.getElementById('directorAuthModal');
+            if (directorModal && e.target === directorModal) {
                 closePlatformDirectorModal();
+            }
+            const instModal = document.getElementById('institutionLoginModal');
+            if (instModal && e.target === instModal) {
+                closeInstitutionLoginModal();
             }
         });
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 closePlatformDirectorModal();
+                closeInstitutionLoginModal();
             }
         });
 
@@ -1166,6 +1502,62 @@
             loadStoredData();
         });
     </script>
+
+    <!-- ================================================================= -->
+    <!-- نافذة تسجيل دخول المؤسسة (Institution Login Modal)                  -->
+    <!-- ================================================================= -->
+    <div id="institutionLoginModal" class="custom-modal-backdrop" style="display: none;">
+        <div class="custom-modal-window">
+            <div class="modal-header-bar">
+                <h3 class="modal-title-text" style="color: #38bdf8;">
+                    <span>🔑</span> تسجيل دخول المؤسسة
+                </h3>
+                <button type="button" class="modal-close-btn" onclick="closeInstitutionLoginModal()">✕</button>
+            </div>
+
+            <p style="color: #cbd5e1; font-size: 0.95rem; margin-bottom: 20px; line-height: 1.6;">
+                أدخل اسم المستخدم أو اسم المؤسسة وكلمة المرور للدخول المباشر إلى واجهة قيادة المؤسسة:
+            </p>
+
+            <form id="institutionLoginForm" onsubmit="handleInstitutionLogin(event)">
+                <div class="auth-field-wrap">
+                    <label class="auth-label" for="loginUsername">
+                        <i class="fas fa-user-circle" style="color: #38bdf8; margin-left: 6px;"></i>
+                        اسم المستخدم أو اسم المؤسسة:
+                    </label>
+                    <input type="text" id="loginUsername" class="auth-input" placeholder="اكتب اسم المستخدم أو المؤسسة..." required autocomplete="username">
+                </div>
+
+                <div class="auth-field-wrap">
+                    <label class="auth-label" for="loginPassword">
+                        <i class="fas fa-lock" style="color: #38bdf8; margin-left: 6px;"></i>
+                        كلمة المرور:
+                    </label>
+                    <div style="position: relative; display: flex; align-items: center;">
+                        <input type="password" id="loginPassword" class="auth-input" placeholder="اكتب كلمة المرور..." required autocomplete="current-password" style="padding-left: 45px;">
+                        <button type="button" class="pwd-toggle-btn" onclick="togglePasswordVisibility('loginPassword', 'loginPwdEye')" title="إظهار / إخفاء كلمة المرور">
+                            <i class="fas fa-eye" id="loginPwdEye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="auth-error-msg" id="instLoginError" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="instLoginErrorText">اسم المستخدم أو كلمة المرور غير صحيحة، يرجى المحاولة مجدداً.</span>
+                </div>
+
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                    <button type="button" onclick="closeInstitutionLoginModal()" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; padding: 10px 20px; border-radius: 12px; font-weight: 700; cursor: pointer;">
+                        إلغاء
+                    </button>
+                    <button type="submit" id="instLoginSubmitBtn" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border: none; color: #fff; padding: 10px 26px; border-radius: 12px; font-weight: 800; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 15px rgba(14, 165, 233, 0.4); display: flex; align-items: center; gap: 8px;">
+                        <span>تأكيد الدخول</span>
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- ================================================================= -->
     <!-- نافذة مصادقة المدير العام للمنصة (Platform Director Modal)         -->

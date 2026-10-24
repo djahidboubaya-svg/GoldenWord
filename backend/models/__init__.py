@@ -9,6 +9,7 @@ except ImportError:
     UTC = timezone.utc
 
 from datetime import datetime
+from werkzeug.security import generate_password_hash, check_password_hash
 from .. import db
 
 
@@ -173,4 +174,42 @@ class Room(db.Model):
         }
 
 
-__all__ = ['Game', 'Player', 'Answer', 'Quote', 'Room']
+class Institution(db.Model):
+    """
+    جدول المؤسسات التربوية والثقافية المسجلة في المسابقة
+    يتضمن اسم المؤسسة ونوعها، واسم المستخدم، وكلمة المرور المشفرة بأمان
+    """
+    __tablename__ = 'institution'
+
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(150), nullable=False)
+    type = db.Column(db.String(50), nullable=False, default='educational')  # educational | cultural
+    username = db.Column(db.String(100), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    email = db.Column(db.String(120), nullable=True, default='')
+    role = db.Column(db.String(50), nullable=False, default='teacher')  # teacher | host
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+
+    def set_password(self, password: str):
+        """تشفير كلمة المرور قبل حفظها في قاعدة البيانات"""
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password: str) -> bool:
+        """التحقق من صحة كلمة المرور المدخلة مقارنة مع التجزئة المحفوظة"""
+        if not self.password_hash or not password:
+            return False
+        return check_password_hash(self.password_hash, password)
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'type': self.type,
+            'username': self.username,
+            'email': self.email or '',
+            'role': self.role,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+
+__all__ = ['Game', 'Player', 'Answer', 'Quote', 'Room', 'Institution']

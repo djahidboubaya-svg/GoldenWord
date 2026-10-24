@@ -8,10 +8,10 @@ except ImportError:
     from datetime import timezone
     UTC = timezone.utc
 from datetime import datetime
-from sqlalchemy import text
+from sqlalchemy import text, func
 
 from . import db
-from .models import Room, Player, Answer, Quote, Game
+from .models import Room, Player, Answer, Quote, Game, Institution
 from .auth import require_role
 from .game_logic import (
     calculate_word_price, scramble_word, get_letter_images,
@@ -1609,4 +1609,103 @@ def admin_system_diagnostics():
         'integrity_check': integrity_status,
         'query_latency_ms': elapsed_ms,
         'wal_mode_active': journal_mode.upper() == 'WAL'
+    })
+
+
+# ==============================================================================
+# مصادقة وإدارة المؤسسات التعليمية والثقافية (Institutions Auth & Management)
+# ==============================================================================
+
+@api_blueprint.route('/institution/register', methods=['POST'])
+def register_institution():
+    """تسجيل حساب مؤسسة جديد وتخزينه في جدول المؤسسات بقاعدة البيانات بكلمة سر مشفرة"""
+    data = request.get_json() or {}
+    name = (data.get('institutionName') or data.get('name') or '').strip()
+    inst_type = (data.get('institutionType') or data.get('type') or 'educational').strip()
+    username = (data.get('userName') or data.get('username') or '').strip()
+    email = (data.get('userEmail') or data.get('email') or '').strip()
+    role = (data.get('userRole') or data.get('role') or 'teacher').strip()
+    password = (data.get('password') or '').strip()
+
+    if not name:
+        return jsonify({'success': False, 'error': 'يرجى كتابة اسم المؤسسة'}), 400
+    if not username:
+        return jsonify({'success': False, 'error': 'يرجى كتابة اسم المستخدم'}), 400
+    if not password or len(password) < 4:
+        return jsonify({'success': False, 'error': 'يرجى إدخال كلمة مرور مكونة من 4 أحرف أو أرقام على الأقل'}), 400
+
+    # التحقق من عدم تكرار اسم المستخدم
+    existing_user = Institution.query.filter(
+        func.lower(Institution.username) == username.lower()
+    ).first()
+    if existing_user:
+        return jsonify({
+            'success': False,
+            'error': f'اسم المستخدم "{username}" مسجل مسبقاً! يمكنك الضغط على زر "دخول" لتسجيل الدخول مباشرة.'
+        }), 409
+
+    # التحقق من عدم تكرار اسم المؤسسة
+    existing_name = Institution.query.filter(
+        func.lower(Institution.name) == name.lower()
+    ).first()
+    if existing_name:
+        return jsonify({
+            'success': False,
+            'error': f'المؤسسة "{name}" مسجلة مسبقاً! يمكنك الضغط على زر "دخول" أو إدخال اسم مميز.'
+        }), 409
+
+    try:
+        new_inst = Institution(
+            name=name,
+            type=inst_type,
+            username=username,
+            email=email,
+            role=role
+        )
+        new_inst.set_password(password)
+        db.session.add(new_inst)
+        db.session.commit()
+
+        return jsonify({
+            'success': True,
+            'message': 'تم تسجيل المؤسسة وحفظها بنجاح في قاعدة البيانات',
+            'institution': new_inst.to_dict()
+        }), 201
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({
+            'success': False,
+            'error': f'حدث خطأ في قاعدة البيانات أثناء تسجيل المؤسسة: {str(e)}'
+        }), 500
+
+
+@api_blueprint.route('/institution/login', methods=['POST'])
+def login_institution():
+    """تسجيل الدخول للمؤسسة بالتحقق من اسم المستخدم وكلمة المرور"""
+    data = request.get_json() or {}
+    username = (data.get('username') or data.get('userName') or '').strip()
+    password = (data.get('password') or '').strip()
+
+    if not username or not password:
+        return jsonify({
+            'success': False,
+            'error': 'يرجى إدخال اسم المستخدم وكلمة المرور'
+        }), 400
+
+    # البحث باسم المستخدم أو اسم المؤسسة
+    inst = Institution.query.filter(
+        (func.lower(Institution.username) == username.lower()) |
+        (func.lower(Institution.name) == username.lower())
+    ).first()
+
+    if not inst or not inst.check_password(password):
+        return jsonify({
+            'success': False,
+            'error': 'اسم المستخدم أو كلمة المرور غير صحيحة، يرجى التحقق وإعادة المحاولة.'
+        }), 401
+
+    return jsonify({
+        'success': True,
+        'message': f'مرحباً بك مجدداً في {inst.name}',
+        'institution': inst.to_dict()
     })

@@ -116,7 +116,7 @@ def create_app(config_class=Config):
                 pass
 
         # استيراد النماذج وإنشاء الجداول غير الموجودة
-        from .models import Room, Player, Answer, Quote, Game
+        from .models import Room, Player, Answer, Quote, Game, Institution
         db.create_all()
 
         # فحص وتحديث هيكل الجداول بشكل آمن ومكتمل (Comprehensive Auto-migration)
@@ -215,6 +215,20 @@ def create_app(config_class=Config):
                     conn.execute(text("ALTER TABLE player ADD COLUMN email VARCHAR(100)"))
                 if 'created_at' not in p_cols:
                     conn.execute(text("ALTER TABLE player ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP"))
+
+                # 5. ترقية وضمان وجود جدول المؤسسات institution
+                conn.execute(text("""
+                    CREATE TABLE IF NOT EXISTS institution (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        name VARCHAR(150) NOT NULL,
+                        type VARCHAR(50) NOT NULL DEFAULT 'educational',
+                        username VARCHAR(100) UNIQUE NOT NULL,
+                        password_hash VARCHAR(255) NOT NULL,
+                        email VARCHAR(120) DEFAULT '',
+                        role VARCHAR(50) NOT NULL DEFAULT 'teacher',
+                        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                    )
+                """))
 
                 conn.commit()
                 print("✅ [قاعدة البيانات] تم التحقق من سلامة واكتمال جميع حقول الجداول بنجاح.")
