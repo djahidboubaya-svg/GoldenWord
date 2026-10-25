@@ -4815,7 +4815,12 @@
             }
 
             if (revealedCount >= cleanWord.length && !currentWordDecision) {
-                if (decisionSec) decisionSec.style.display = 'flex';
+                if (decisionSec) {
+                    decisionSec.style.display = 'flex';
+                    try {
+                        decisionSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    } catch(e) {}
+                }
             } else {
                 if (decisionSec) decisionSec.style.display = 'none';
             }
@@ -4997,6 +5002,13 @@
             sendStageCommand('gallery_close_letter_modal');
 
             renderRevealedLettersGrid();
+
+            const decisionSec = document.getElementById('evalDecisionSection');
+            if (decisionSec && decisionSec.style.display === 'flex') {
+                try {
+                    decisionSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } catch(e) {}
+            }
         }
 
         function handleLetterBoxClick(char, pos, idx, price) {
