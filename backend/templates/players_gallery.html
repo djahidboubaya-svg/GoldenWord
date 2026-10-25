@@ -2428,7 +2428,7 @@
                                     )
                                 ),
 
-                                Object.keys(clickedLetters).length === player.submitted_word.length &&
+                                Object.keys(clickedLetters).length >= (player.submitted_word || '').trim().length &&
                                 !wordDecision && React.createElement('div', { className: 'evaluation-controls' },
                                     React.createElement('button', {
                                         onClick: () => handleDecisionAndShowFinalResult('accepted'),

@@ -913,6 +913,9 @@ def get_room_answers(room_code):
         seen_ids.add(a.id)
         player_name = a.player.name if a.player else (getattr(a, 'player_name', None) or 'غير معروف')
         is_evaluated = (a.is_word_accepted is not None) or (a.final_score is not None and a.final_score > 0)
+        word_decision_val = None
+        if a.is_word_accepted is not None:
+            word_decision_val = 'accepted' if a.is_word_accepted else 'rejected'
         results.append({
             'id': a.id,
             'player_name': player_name,
@@ -924,7 +927,7 @@ def get_room_answers(room_code):
             'is_word_accepted': a.is_word_accepted,
             'is_price_correct': a.is_price_correct,
             'evaluated': is_evaluated,
-            'word_decision': 'accepted' if (a.is_word_accepted or a.is_valid) else 'rejected',
+            'word_decision': word_decision_val,
             'price_correct': bool(a.is_price_correct or a.uses_valid_letters),
             'player_rank': a.player_rank,
             'is_winner': a.is_winner,

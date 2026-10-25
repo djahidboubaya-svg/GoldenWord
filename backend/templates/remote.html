@@ -4800,24 +4800,24 @@
 
         function checkRevealedStateAndShowControls() {
             if (!currentEvalPlayer || !currentEvalPlayer.submitted_word) return;
-            const word = currentEvalPlayer.submitted_word;
+            const cleanWord = (currentEvalPlayer.submitted_word || '').trim();
+            if (!cleanWord.length) return;
+
             let revealedCount = 0;
-            for (let i = 0; i < word.length; i++) {
+            for (let i = 0; i < cleanWord.length; i++) {
                 if (evalClickedLetters[i]) revealedCount++;
             }
             const decisionSec = document.getElementById('evalDecisionSection');
 
-            if (evalStep === 'scrambled') {
+            if (evalStep === 'scrambled' && revealedCount === 0) {
                 if (decisionSec) decisionSec.style.display = 'none';
                 return;
             }
 
-            if (evalStep === 'revealed') {
-                if (revealedCount === word.length && !currentWordDecision) {
-                    if (decisionSec) decisionSec.style.display = 'flex';
-                } else {
-                    if (decisionSec) decisionSec.style.display = 'none';
-                }
+            if (revealedCount >= cleanWord.length && !currentWordDecision) {
+                if (decisionSec) decisionSec.style.display = 'flex';
+            } else {
+                if (decisionSec) decisionSec.style.display = 'none';
             }
         }
 
@@ -4853,7 +4853,7 @@
             evalClickedLetters = {};
             activeEvalCharIndex = -1;
             evalAccumulatedScore = 0;
-            currentWordDecision = player.word_decision || null;
+            currentWordDecision = null;
             currentFinalScore = player.final_score || 0;
 
             // إرسال أمر فتح تقييم اللاعب إلى شاشة المسلاط إذا لم يكن مفتوحاً من الشاشة
@@ -4893,7 +4893,9 @@
             renderRevealedLettersGrid();
 
             // تحديث أزرار القرار
-            updateDecisionButtonsUI(currentWordDecision);
+            updateDecisionButtonsUI(null);
+            const decisionSec = document.getElementById('evalDecisionSection');
+            if (decisionSec) decisionSec.style.display = 'none';
 
             // البدء دائماً بواجهة الكلمة المشوشة المطابقة تماماً لشاشة البرنامج
             setEvalPhase('scrambled');
@@ -5475,11 +5477,10 @@
                 if (calcModal) calcModal.style.display = 'none';
                 renderRevealedLettersGrid();
             } else if (cmd === 'gallery_eval_state') {
-                if (payload.step === 'revealed') {
+                if (payload.step === 'revealed' || payload.last_letter_index !== undefined || payload.letter_modal_open || payload.all_revealed) {
                     if (evalStep === 'scrambled') {
                         setEvalPhase('revealed');
                     }
-                    renderRevealedLettersGrid();
                 }
                 if (payload.last_letter_index !== undefined) {
                     evalClickedLetters[payload.last_letter_index] = true;
@@ -5499,9 +5500,10 @@
                 }
                 if (payload.all_revealed) {
                     if (currentEvalPlayer && currentEvalPlayer.submitted_word) {
-                        currentEvalPlayer.submitted_word.split('').forEach((_, idx) => {
+                        const cleanWord = (currentEvalPlayer.submitted_word || '').trim();
+                        for (let idx = 0; idx < cleanWord.length; idx++) {
                             evalClickedLetters[idx] = true;
-                        });
+                        }
                     }
                     renderRevealedLettersGrid();
                 }
