@@ -1924,6 +1924,15 @@
                     onClose: () => {
                         setShowCalculation(false);
                         setCalculationData(null);
+                        try {
+                            if (window.gallerySocket) {
+                                window.gallerySocket.emit('host_display_control', {
+                                    room_code: roomCodeParam || 'GLOBAL',
+                                    command: 'gallery_close_letter_modal',
+                                    payload: {}
+                                });
+                            }
+                        } catch(e) {}
                     },
                     letter: calculationData.letter,
                     position: calculationData.position,
@@ -2031,7 +2040,12 @@
                                 if (onShowCalculation) {
                                     onShowCalculation(letter, pos, price, language);
                                 }
-                                broadcastEval({ step: 'revealed', last_letter_index: idx });
+                                broadcastEval({
+                                    step: 'revealed',
+                                    last_letter_index: idx,
+                                    letter_modal_open: true,
+                                    current_letter: { letter: letter, position: pos, price: price, index: idx }
+                                });
                             }
                         }
                     },
@@ -2111,17 +2125,21 @@
             };
 
             const handleLetterClick = (letter, position, index) => {
+                const price = calculateLetterPrice(letter, position);
                 const alreadyClicked = clickedLettersRef.current[index];
                 if (!alreadyClicked) {
                     clickedLettersRef.current[index] = true;
-                    const price = calculateLetterPrice(letter, position);
                     setClickedLetters(prev => ({ ...prev, [index]: true }));
                     setAccumulatedScore(prev => prev + price);
-                    broadcastEval({ last_letter_index: index });
                 }
+                broadcastEval({
+                    last_letter_index: index,
+                    letter_modal_open: true,
+                    current_letter: { letter: letter, position: position, price: price, index: index }
+                });
                 if (window.soundEffects) window.soundEffects.playClick();
                 if (onShowCalculation) {
-                    onShowCalculation(letter, position, calculateLetterPrice(letter, position), language);
+                    onShowCalculation(letter, position, price, language);
                 }
             };
 
@@ -2991,6 +3009,12 @@
                     case 'gallery_reveal_letter':
                         if (window.galleryEvaluationBridge && window.galleryEvaluationBridge.revealLetter) {
                             window.galleryEvaluationBridge.revealLetter(payload.index);
+                        }
+                        break;
+                    case 'gallery_close_letter_modal':
+                    case 'gallery_close_calculation':
+                        if (window.galleryBridge && window.galleryBridge.closeCalculation) {
+                            window.galleryBridge.closeCalculation();
                         }
                         break;
                     case 'gallery_save_and_return':
