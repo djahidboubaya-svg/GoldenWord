@@ -1280,47 +1280,21 @@
                             }
                         } catch(e) {}
 
-                        // تشغيل تأثير كونفيتي للاحتفال
-                        confetti({
-                            particleCount: 150,
-                            spread: 80,
-                            origin: { y: 0.6 },
-                            colors: ['#3b82f6', '#1d4ed8', '#60a5fa']
-                        });
-
-                        // الانتظار قليلاً ثم إغلاق النافذة والعودة
-                        setTimeout(() => {
-                            if (onSaveAndReturn) onSaveAndReturn();
-                        }, 800);
+                        // العودة بطريقة عادية وسلسة بدون أي احتفالية
+                        if (onSaveAndReturn) onSaveAndReturn();
                     } else {
                         alert('❌ حدث خطأ في حفظ النتيجة');
                     }
                 } catch (error) {
                     console.error('Error saving score:', error);
 
-                    // محاكاة الحفظ في حالة عدم وجود API
-                    confetti({
-                        particleCount: 150,
-                        spread: 80,
-                        origin: { y: 0.6 },
-                        colors: ['#3b82f6', '#1d4ed8', '#60a5fa']
-                    });
-
-                    // الانتظار قليلاً ثم إغلاق النافذة والعودة
-                    setTimeout(() => {
-                        if (onSaveAndReturn) onSaveAndReturn();
-                    }, 800);
+                    // العودة بطريقة عادية وسلسة بدون أي احتفالية
+                    if (onSaveAndReturn) onSaveAndReturn();
                 }
             };
 
             useEffect(() => {
-                // تأثير كونفيتي عند فتح النافذة
-                confetti({
-                    particleCount: 100,
-                    spread: 70,
-                    origin: { y: 0.5 },
-                    colors: ['#22c55e', '#86efac', '#16a34a']
-                });
+                // فتح النافذة بسلاسة
             }, []);
 
             return ReactDOM.createPortal(
@@ -2996,10 +2970,10 @@
                         break;
                     case 'gallery_save_and_return':
                     case 'gallery_save_score':
-                        if (window.galleryFinalResultBridge && window.galleryFinalResultBridge.saveAndReturn) {
-                            window.galleryFinalResultBridge.saveAndReturn();
-                        } else if (window.galleryBridge && window.galleryBridge.saveAndCloseEvaluation) {
+                        if (window.galleryBridge && window.galleryBridge.saveAndCloseEvaluation) {
                             window.galleryBridge.saveAndCloseEvaluation(payload ? payload.player_name : null);
+                        } else if (window.galleryFinalResultBridge && window.galleryFinalResultBridge.saveAndReturn) {
+                            window.galleryFinalResultBridge.saveAndReturn();
                         }
                         break;
                     case 'gallery_reveal_step':
