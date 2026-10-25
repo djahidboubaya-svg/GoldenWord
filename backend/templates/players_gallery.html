@@ -2069,23 +2069,13 @@
                         if (window.galleryBridge && window.galleryBridge.closeCalculation) {
                             window.galleryBridge.closeCalculation();
                         }
-                        setWordDecision('accepted');
-                        if (window.soundEffects) window.soundEffects.playCorrect();
-                        confetti({
-                            particleCount: 80,
-                            spread: 60,
-                            origin: { y: 0.6 },
-                            colors: ['#22c55e', '#86efac']
-                        });
-                        broadcastEval({ word_decision: 'accepted' });
+                        handleDecisionAndShowFinalResult('accepted');
                     },
                     rejectWord: () => {
                         if (window.galleryBridge && window.galleryBridge.closeCalculation) {
                             window.galleryBridge.closeCalculation();
                         }
-                        setWordDecision('rejected');
-                        if (window.soundEffects) window.soundEffects.playWrong();
-                        broadcastEval({ word_decision: 'rejected' });
+                        handleDecisionAndShowFinalResult('rejected');
                     },
                     calculateResult: () => {
                         if (window.galleryBridge && window.galleryBridge.closeCalculation) {
@@ -2151,23 +2141,35 @@
                 return total;
             };
 
-            const handleCalculateFinalResult = () => {
+            const handleDecisionAndShowFinalResult = (decision) => {
+                setWordDecision(decision);
+                if (decision === 'accepted') {
+                    if (window.soundEffects) window.soundEffects.playCorrect();
+                    confetti({
+                        particleCount: 80,
+                        spread: 60,
+                        origin: { y: 0.6 },
+                        colors: ['#22c55e', '#86efac']
+                    });
+                } else {
+                    if (window.soundEffects) window.soundEffects.playWrong();
+                }
+
                 const totalPrice = calculateTotalWordPrice();
                 const isPriceCorrect = totalPrice === player.suggested_price;
 
                 let score = 0;
-                if (wordDecision === 'accepted' && isPriceCorrect) {
+                if (decision === 'accepted' && isPriceCorrect) {
                     score = totalPrice;
-                } else if (wordDecision === 'accepted' || isPriceCorrect) {
+                } else if (decision === 'accepted' || isPriceCorrect) {
                     score = Math.floor(totalPrice / 2);
                 }
 
-                // تمرير البيانات إلى النافذة الجديدة
                 if (onShowFinalResult) {
                     onShowFinalResult({
                         player: player,
                         finalScore: score,
-                        wordDecision: wordDecision,
+                        wordDecision: decision,
                         isPriceCorrect: isPriceCorrect
                     });
                 }
@@ -2429,51 +2431,16 @@
                                 Object.keys(clickedLetters).length === player.submitted_word.length &&
                                 !wordDecision && React.createElement('div', { className: 'evaluation-controls' },
                                     React.createElement('button', {
-                                        onClick: () => {
-                                            setWordDecision('accepted');
-                                            if (window.soundEffects) window.soundEffects.playCorrect();
-                                            confetti({
-                                                particleCount: 80,
-                                                spread: 60,
-                                                origin: { y: 0.6 },
-                                                colors: ['#22c55e', '#86efac']
-                                            });
-                                        },
+                                        onClick: () => handleDecisionAndShowFinalResult('accepted'),
                                         className: 'evaluation-control-button accept'
                                     },
                                         '✅', 'قبول الكلمة'
                                     ),
                                     React.createElement('button', {
-                                        onClick: () => {
-                                            setWordDecision('rejected');
-                                            if (window.soundEffects) window.soundEffects.playWrong();
-                                        },
+                                        onClick: () => handleDecisionAndShowFinalResult('rejected'),
                                         className: 'evaluation-control-button reject'
                                     },
                                         '❌', 'رفض الكلمة'
-                                    )
-                                ),
-
-                                wordDecision && React.createElement('div', { style: { textAlign: 'center', marginTop: '20px' } },
-                                    React.createElement('button', {
-                                        onClick: handleCalculateFinalResult,
-                                        style: {
-                                            background: 'linear-gradient(135deg, #f59e0b, #d97706)',
-                                            color: 'white',
-                                            border: 'none',
-                                            padding: '16px 30px',
-                                            borderRadius: '14px',
-                                            fontSize: '1.5rem',
-                                            fontWeight: '800',
-                                            cursor: 'pointer',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            gap: '10px',
-                                            margin: '0 auto',
-                                            minWidth: '220px'
-                                        }
-                                    },
-                                        '🏆', 'حساب النتيجة النهائية'
                                     )
                                 )
                             )

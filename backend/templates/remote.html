@@ -1471,6 +1471,82 @@
             transform: scale(0.93);
         }
 
+        /* نافذة النتيجة النهائية المطابقة لشاشة العرض والبرنامج */
+        .final-result-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10001;
+            padding: 12px;
+            animation: fadeIn 0.25s ease-out;
+        }
+
+        .final-result-content {
+            width: 92%;
+            max-width: 420px;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border-radius: 22px;
+            padding: 22px 18px;
+            color: white;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.9), 0 0 50px rgba(34, 197, 94, 0.45);
+            border: 3px solid rgba(34, 197, 94, 0.4);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            animation: scaleIn 0.3s ease-out;
+        }
+
+        .final-result-header {
+            text-align: center;
+            margin-bottom: 8px;
+        }
+
+        .final-result-title {
+            font-size: 1.6rem;
+            color: #22c55e;
+            margin-bottom: 4px;
+            font-weight: 900;
+            text-shadow: 0 3px 15px rgba(0, 0, 0, 0.6);
+            background: linear-gradient(135deg, #22c55e, #86efac);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .final-result-window {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 4px;
+            width: 100%;
+        }
+
+        .final-score-display {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #22c55e;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.7), 0 0 35px rgba(34, 197, 94, 0.5);
+            margin: 4px 0;
+            text-align: center;
+            line-height: 1;
+        }
+
+        .score-unit {
+            font-size: 1.4rem;
+            color: #86efac;
+            font-weight: 700;
+            margin-top: 4px;
+            display: block;
+        }
+
         .smart-accumulated-bar {
             background: rgba(16, 185, 129, 0.12);
             border: 1px solid rgba(16, 185, 129, 0.4);
@@ -3443,31 +3519,6 @@
                 </div>
             </div>
 
-            <!-- المرحلة 4: زر حساب النتيجة النهائية (يظهر فقط بعد اتخاذ القرار) -->
-            <div class="eval-stage-card" id="evalCalcFinalStep" style="display: none;">
-                <button class="btn-calc-final-result" id="btnModalCalcFinal" onclick="handleModalCalculateScore()" title="حساب النتيجة النهائية">
-                    <span style="font-size: 1.5rem;">🏆</span>
-                    <span>حساب النتيجة النهائية</span>
-                </button>
-            </div>
-
-            <!-- المرحلة 5: كرت النتيجة النهائية والحفظ المبسط -->
-            <div id="modalFinalScoreCard" class="smart-final-score-card" style="display: none;">
-                <div class="smart-score-hero">
-                    <span class="smart-score-hero-label">🏆 النتيجة المستحقة:</span>
-                    <div class="smart-score-digits">
-                        <span id="modalFinalScoreValue">0</span>
-                        <span class="smart-score-unit">نقطة</span>
-                    </div>
-                </div>
-                <!-- عنصر مخفي للحفاظ على التوافق البرمجي -->
-                <div id="modalScoreExplanation" style="display: none;"></div>
-                <button class="btn-save-final-smart" onclick="handleModalSaveAndReturn()">
-                    <span style="font-size: 1.3rem;">💾</span>
-                    <span>اعتماد وحفظ النتيجة</span>
-                </button>
-            </div>
-
             <!-- عناصر مخفية للحفاظ على التوافق البرمجي التام -->
             <div id="modalCalculatedPrice" style="display: none;"></div>
             <div id="modalPriceMatchText" style="display: none;"></div>
@@ -3475,7 +3526,10 @@
             <div id="modalAccumulatedPoints" style="display: none;"></div>
             <button id="btnInstantApprove" style="display: none;"></button>
             <div id="modalPriceMatchBox" style="display: none;"></div>
-            <button id="btnCalcFinal" onclick="handleModalCalculateScore()" style="display: none;"></button>
+            <button id="btnCalcFinal" style="display: none;"></button>
+            <div id="modalFinalScoreValue" style="display: none;">0</div>
+            <div id="modalFinalScoreCard" style="display: none;"></div>
+            <div id="modalScoreExplanation" style="display: none;"></div>
         </div>
     </div>
 
@@ -3521,6 +3575,56 @@
 
                 <!-- زر تم الفهم -->
                 <button class="btn-calc-understood" onclick="handleCloseLetterCalcModal()">تم الفهم 👌</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة النتيجة النهائية المتطابقة تماماً مع شاشة العرض (Final Result Modal) -->
+    <div class="final-result-modal" id="remoteFinalResultModal" style="display: none;" onclick="if(event.target===this) closeFinalResultModal()">
+        <div class="final-result-content">
+            <!-- زر الإغلاق ✕ -->
+            <button class="calculation-close-btn" onclick="closeFinalResultModal()" title="إغلاق">✕</button>
+
+            <!-- العنوان -->
+            <div class="final-result-header">
+                <h1 class="final-result-title">🏆 النتيجة النهائية</h1>
+            </div>
+
+            <div class="final-result-window">
+                <!-- عرض النتيجة النهائية -->
+                <div style="background: linear-gradient(135deg, rgba(34, 197, 94, 0.2), rgba(34, 197, 94, 0.1)); padding: 14px; border-radius: 16px; margin: 4px 0; border: 3px solid rgba(34, 197, 94, 0.4); text-align: center; width: 100%; max-width: 320px;">
+                    <div class="final-score-display" id="remoteFinalScoreVal">0</div>
+                    <span class="score-unit">نقطة</span>
+                </div>
+
+                <!-- الكلمة والسعر في نفس السطر - مطابق تماماً للشاشة -->
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; max-width: 320px; margin: 8px 0; padding: 12px 14px; background: rgba(255, 255, 255, 0.05); border-radius: 14px; border: 2px solid rgba(255, 255, 255, 0.1);">
+                    <!-- الكلمة -->
+                    <div style="display: flex; flex-direction: column; align-items: center; flex: 1; gap: 4px;">
+                        <div style="font-size: 1rem; color: #94a3b8; font-weight: 600;">الكلمة</div>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span style="font-size: 1.3rem;">📝</span>
+                            <span id="remoteResultWordText" style="font-size: 1.45rem; color: #fbbf24; font-weight: 800;">---</span>
+                        </div>
+                        <div id="remoteResultDecisionIcon" style="font-size: 1.8rem; font-weight: 900;">✅</div>
+                    </div>
+
+                    <!-- السعر -->
+                    <div style="display: flex; flex-direction: column; align-items: center; flex: 1; gap: 4px;">
+                        <div style="font-size: 1rem; color: #94a3b8; font-weight: 600;">السعر</div>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span style="font-size: 1.3rem;">💰</span>
+                            <span id="remoteResultPriceText" style="font-size: 1.45rem; color: #ffffff; font-weight: 800;">0</span>
+                        </div>
+                        <div id="remoteResultPriceMatchIcon" style="font-size: 1.8rem; font-weight: 900;">✅</div>
+                    </div>
+                </div>
+
+                <!-- زر الحفظ والعودة - مطابق للشاشة -->
+                <button class="btn-save-final-smart" onclick="handleModalSaveAndReturn()" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); border: none; padding: 14px 24px; border-radius: 14px; font-size: 1.25rem; font-weight: 800; color: white; width: 100%; max-width: 300px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; margin-top: 8px; box-shadow: 0 10px 25px rgba(59, 130, 246, 0.5);">
+                    <span style="font-size: 1.5rem;">💾</span>
+                    <span>حفظ والعودة</span>
+                </button>
             </div>
         </div>
     </div>
@@ -4674,28 +4778,22 @@
             const phaseScrambled = document.getElementById('evalPhaseScrambled');
             const phaseRevealed = document.getElementById('evalPhaseRevealed');
             const decisionSec = document.getElementById('evalDecisionSection');
-            const calcBtnSec = document.getElementById('evalCalcFinalStep');
-            const finalScoreCard = document.getElementById('modalFinalScoreCard');
 
             if (phase === 'scrambled') {
                 if (phaseScrambled) phaseScrambled.style.display = 'flex';
                 if (phaseRevealed) phaseRevealed.style.display = 'none';
                 if (decisionSec) decisionSec.style.display = 'none';
-                if (calcBtnSec) calcBtnSec.style.display = 'none';
-                if (finalScoreCard) finalScoreCard.style.display = 'none';
+                closeFinalResultModal();
                 updateEvalStepper(1);
             } else if (phase === 'revealed') {
                 if (phaseScrambled) phaseScrambled.style.display = 'none';
                 if (phaseRevealed) phaseRevealed.style.display = 'flex';
-                if (finalScoreCard) finalScoreCard.style.display = 'none';
                 checkRevealedStateAndShowControls();
-                updateEvalStepper(currentWordDecision ? 3 : 2);
+                updateEvalStepper(2);
             } else if (phase === 'final_score') {
                 if (phaseScrambled) phaseScrambled.style.display = 'none';
-                if (phaseRevealed) phaseRevealed.style.display = 'flex';
+                if (phaseRevealed) phaseRevealed.style.display = 'none';
                 if (decisionSec) decisionSec.style.display = 'none';
-                if (calcBtnSec) calcBtnSec.style.display = 'none';
-                if (finalScoreCard) finalScoreCard.style.display = 'flex';
                 updateEvalStepper(4);
             }
         }
@@ -4708,24 +4806,17 @@
                 if (evalClickedLetters[i]) revealedCount++;
             }
             const decisionSec = document.getElementById('evalDecisionSection');
-            const calcBtnSec = document.getElementById('evalCalcFinalStep');
 
             if (evalStep === 'scrambled') {
                 if (decisionSec) decisionSec.style.display = 'none';
-                if (calcBtnSec) calcBtnSec.style.display = 'none';
                 return;
             }
 
             if (evalStep === 'revealed') {
                 if (revealedCount === word.length && !currentWordDecision) {
                     if (decisionSec) decisionSec.style.display = 'flex';
-                    if (calcBtnSec) calcBtnSec.style.display = 'none';
-                } else if (currentWordDecision) {
-                    if (decisionSec) decisionSec.style.display = 'none';
-                    if (calcBtnSec) calcBtnSec.style.display = 'block';
                 } else {
                     if (decisionSec) decisionSec.style.display = 'none';
-                    if (calcBtnSec) calcBtnSec.style.display = 'none';
                 }
             }
         }
@@ -4928,28 +5019,88 @@
             triggerHaptic();
             currentWordDecision = decision;
             updateDecisionButtonsUI(decision);
-            updateEvalStepper(3);
+            updateEvalStepper(4);
 
+            // إرسال أمر القرار لشاشة العرض والمسلاط لتحديث النتيجة فوراً
             if (decision === 'accepted') {
                 sendStageCommand('gallery_accept_word');
-                showStageToast('✅ تم قبول الكلمة على المسلاط');
+                showStageToast('✅ تم قبول الكلمة');
                 if (sound) sound.playCorrect();
             } else {
                 sendStageCommand('gallery_reject_word');
-                showStageToast('❌ تم رفض الكلمة على المسلاط');
+                showStageToast('❌ تم رفض الكلمة');
                 if (sound) sound.playIncorrect();
             }
 
-            // إخفاء أزرار القرار وإظهار زر حساب النتيجة النهائية متطابقاً 100% مع الشاشة
+            // إخفاء أزرار القرار
             const decisionSec = document.getElementById('evalDecisionSection');
             if (decisionSec) decisionSec.style.display = 'none';
-            const calcBtnSec = document.getElementById('evalCalcFinalStep');
-            if (calcBtnSec) {
-                calcBtnSec.style.display = 'block';
-                calcBtnSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            // حساب النتيجة النهائية وعرض الواجهة فوراً مطابقة تماماً لما هو معروض على الشاشة
+            if (currentEvalPlayer) {
+                const totalPrice = calculateWordScore(currentEvalPlayer.submitted_word, currentRoomLanguage);
+                const suggestedPrice = currentEvalPlayer.suggested_price || 0;
+                const isPriceCorrect = (totalPrice === suggestedPrice);
+
+                let score = 0;
+                if (decision === 'accepted' && isPriceCorrect) {
+                    score = totalPrice;
+                } else if (decision === 'accepted' || isPriceCorrect) {
+                    score = Math.floor(totalPrice / 2);
+                } else {
+                    score = 0;
+                }
+
+                currentFinalScore = score;
+                currentFinalIsPriceCorrect = isPriceCorrect;
+
+                showFinalResultUI(
+                    decision,
+                    score,
+                    isPriceCorrect,
+                    currentEvalPlayer.submitted_word,
+                    suggestedPrice
+                );
             }
-            const finalScoreCard = document.getElementById('modalFinalScoreCard');
-            if (finalScoreCard) finalScoreCard.style.display = 'none';
+        }
+
+        function showFinalResultUI(decision, score, isPriceCorrect, word, price) {
+            const modal = document.getElementById('remoteFinalResultModal');
+            if (!modal) return;
+
+            const finalScore = (score !== undefined) ? score : (currentFinalScore || 0);
+            const finalWord = word || currentEvalPlayer?.submitted_word || '---';
+            const finalPrice = (price !== undefined) ? price : (currentEvalPlayer?.suggested_price || 0);
+            const finalDecision = decision || currentWordDecision || 'accepted';
+            const finalPriceCorrect = (isPriceCorrect !== undefined) ? isPriceCorrect : (currentFinalIsPriceCorrect || false);
+
+            const scoreValEl = document.getElementById('remoteFinalScoreVal');
+            const wordTextEl = document.getElementById('remoteResultWordText');
+            const decisionIconEl = document.getElementById('remoteResultDecisionIcon');
+            const priceTextEl = document.getElementById('remoteResultPriceText');
+            const matchIconEl = document.getElementById('remoteResultPriceMatchIcon');
+            const compatScoreVal = document.getElementById('modalFinalScoreValue');
+
+            if (scoreValEl) scoreValEl.textContent = finalScore;
+            if (compatScoreVal) compatScoreVal.textContent = finalScore;
+            if (wordTextEl) wordTextEl.textContent = finalWord;
+            if (decisionIconEl) {
+                const isAcc = (finalDecision === 'accepted');
+                decisionIconEl.textContent = isAcc ? '✅' : '❌';
+                decisionIconEl.style.color = isAcc ? '#22c55e' : '#ef4444';
+            }
+            if (priceTextEl) priceTextEl.textContent = finalPrice;
+            if (matchIconEl) {
+                matchIconEl.textContent = finalPriceCorrect ? '✅' : '❌';
+                matchIconEl.style.color = finalPriceCorrect ? '#22c55e' : '#ef4444';
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeFinalResultModal() {
+            const modal = document.getElementById('remoteFinalResultModal');
+            if (modal) modal.style.display = 'none';
         }
 
         function updateDecisionButtonsUI(decision) {
@@ -4960,41 +5111,8 @@
         }
 
         function handleModalCalculateScore(isSilent = false) {
-            if (!isSilent) triggerHaptic();
-            if (!currentEvalPlayer) return;
-
-            const totalPrice = calculateWordScore(currentEvalPlayer.submitted_word, currentRoomLanguage);
-            const suggestedPrice = currentEvalPlayer.suggested_price || 0;
-            const isPriceCorrect = (totalPrice === suggestedPrice);
-            const isAccepted = (currentWordDecision === 'accepted');
-
-            let score = 0;
-            if (isAccepted && isPriceCorrect) {
-                score = totalPrice;
-            } else if (isAccepted && !isPriceCorrect) {
-                score = Math.floor(totalPrice / 2);
-            } else if (!isAccepted && isPriceCorrect) {
-                score = Math.floor(totalPrice / 2);
-            } else {
-                score = 0;
-            }
-
-            currentFinalScore = score;
-            const finalValEl = document.getElementById('modalFinalScoreValue');
-            if (finalValEl) finalValEl.textContent = score;
-            const explEl = document.getElementById('modalScoreExplanation');
-            if (explEl) explEl.innerHTML = '';
-
-            setEvalPhase('final_score');
-            updateEvalStepper(4);
-            const scoreCard = document.getElementById('modalFinalScoreCard');
-            if (scoreCard) {
-                scoreCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-
-            if (!isSilent) {
-                // تعميم حساب النتيجة للمسلاط لفتح نافذة النتيجة النهائية على الشاشة
-                sendStageCommand('gallery_calculate_result');
+            if (currentWordDecision) {
+                handleModalDecision(currentWordDecision);
             }
         }
 
@@ -5034,7 +5152,8 @@
                 // تعميم الحفظ والعودة للمسلاط
                 sendStageCommand('gallery_save_and_return', { player_name: currentEvalPlayer.player_name });
 
-                showStageToast(`💾 تم اعتماد وحفظ نتيجة ${currentEvalPlayer.player_name} (+${currentFinalScore} نقطة)`);
+                showStageToast(`💾 تم حفظ نتيجة ${currentEvalPlayer.player_name} (+${currentFinalScore} نقطة)`);
+                closeFinalResultModal();
                 closeEvaluationModal();
                 renderPlayersList(answersData);
 
@@ -5051,15 +5170,18 @@
 
             } catch (e) {
                 console.error('Error saving score:', e);
+                closeFinalResultModal();
                 closeEvaluationModal();
             }
         }
 
         function closeEvaluationModal() {
             sendStageCommand('gallery_close_modal');
-            document.getElementById('playerEvalModal').style.display = 'none';
+            const evalModal = document.getElementById('playerEvalModal');
+            if (evalModal) evalModal.style.display = 'none';
             const calcModal = document.getElementById('remoteLetterCalcModal');
             if (calcModal) calcModal.style.display = 'none';
+            closeFinalResultModal();
             currentEvalPlayer = null;
         }
 
@@ -5388,17 +5510,23 @@
                     updateDecisionButtonsUI(payload.word_decision);
                     const decisionSec = document.getElementById('evalDecisionSection');
                     if (decisionSec) decisionSec.style.display = 'none';
-                    const calcBtnSec = document.getElementById('evalCalcFinalStep');
-                    if (calcBtnSec) calcBtnSec.style.display = 'block';
                 }
             } else if (cmd === 'gallery_final_result_state') {
                 showStageToast(`🏆 النتيجة النهائية: ${payload.player_name || ''} (+${payload.final_score || 0} نقطة)`);
-                if (currentEvalPlayer && (!payload.player_name || payload.player_name === currentEvalPlayer.player_name)) {
-                    currentFinalScore = payload.final_score || 0;
-                    const valEl = document.getElementById('modalFinalScoreValue');
-                    if (valEl) valEl.textContent = currentFinalScore;
-                    setEvalPhase('final_score');
-                }
+                currentFinalScore = payload.final_score || 0;
+                currentWordDecision = payload.word_decision || 'accepted';
+                currentFinalIsPriceCorrect = payload.is_price_correct;
+                showFinalResultUI(
+                    payload.word_decision,
+                    payload.final_score,
+                    payload.is_price_correct,
+                    payload.submitted_word || currentEvalPlayer?.submitted_word,
+                    payload.suggested_price || currentEvalPlayer?.suggested_price
+                );
+            } else if (cmd === 'gallery_save_and_return' || cmd === 'gallery_save_score') {
+                closeFinalResultModal();
+                closeEvaluationModal();
+                if (activeRoom) fetchGalleryPlayers(activeRoom);
             } else if (cmd === 'gallery_eval_closed') {
                 // نغلق النافذة في الهاتف فقط إذا كان الإغلاق صريحاً لنفس اللاعب الحالي
                 const pName = (payload.player_name || '').trim().toLowerCase();
@@ -5413,6 +5541,7 @@
                 }
                 const calcModal = document.getElementById('remoteLetterCalcModal');
                 if (calcModal) calcModal.style.display = 'none';
+                closeFinalResultModal();
             } else if (cmd === 'gallery_players_updated') {
                 if (payload.players) {
                     answersData = payload.players;
