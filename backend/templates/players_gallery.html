@@ -1270,6 +1270,16 @@
                     });
 
                     if (response.data.success) {
+                        try {
+                            if (window.gallerySocket) {
+                                window.gallerySocket.emit('host_display_control', {
+                                    room_code: roomCode || 'GLOBAL',
+                                    command: 'gallery_save_and_return',
+                                    payload: { player_name: player.player_name }
+                                });
+                            }
+                        } catch(e) {}
+
                         // تشغيل تأثير كونفيتي للاحتفال
                         confetti({
                             particleCount: 150,

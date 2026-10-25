@@ -3366,7 +3366,7 @@
                     <div class="tv-section-label">تقييم المتسابقين</div>
                     <div class="tv-eval-tray">
                         <div class="tv-eval-tray-header">
-                            <span>👥 المتسابقين (انقر للتحكيم والمراحل):</span>
+                            <span>👥 المتسابقين (انقر للتحكيم أو إعادة التقييم):</span>
                             <button type="button" onclick="fetchGalleryPlayers(activeRoom)" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #cbd5e1; padding: 2px 8px; border-radius: 6px; font-size: 0.72rem; cursor: pointer;">
                                 🔄 تحديث
                             </button>
@@ -3377,6 +3377,14 @@
                             <div class="empty-eval-box" id="emptyPlayersNotice" style="padding: 12px; font-size: 0.78rem;">
                                 <span>⏳ في انتظار إرسال إجابات المتسابقين...</span>
                             </div>
+                        </div>
+
+                        <!-- زر الانتقال للمرحلة الموالية: تحديد الفائز والتتويج المطابق للبرنامج -->
+                        <div style="margin-top: 10px;">
+                            <button type="button" class="tv-btn tv-btn-action" id="btnRemoteDetermineWinnerAction" onclick="handleRemoteDetermineWinner()" style="width: 100%; background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; font-weight: 900; font-size: 0.95rem; border: 2px solid #fbbf24; border-radius: 12px; padding: 11px 14px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35); cursor: pointer; transition: all 0.2s;">
+                                <span style="font-size: 1.25rem;">👑</span>
+                                <span>تحديد الفائز (المرحلة الموالية)</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -4660,8 +4668,10 @@
 
                 const avatar = getPlayerAvatar(p.player_name);
                 const statusBadge = isEval
-                    ? `<span style="color: #4ade80; background: rgba(16,185,129,0.18); padding: 2px 7px; border-radius: 6px;">✅ +${p.final_score || 0}ن</span>`
-                    : `<span style="color: #fde047; background: rgba(245,158,11,0.18); padding: 2px 7px; border-radius: 6px;">⏳ تحكيم 👆</span>`;
+                    ? `<span style="color: #4ade80; background: rgba(16,185,129,0.18); padding: 2px 7px; border-radius: 6px;">✅ +${p.final_score || 0}ن (إعادة ↺)</span>`
+                    : `<span style="color: #fde047; background: rgba(245,158,11,0.18); padding: 2px 7px; border-radius: 6px;">⏳ تقييم 👆</span>`;
+
+                card.title = isEval ? `انقر لإعادة تقييم ${p.player_name}` : `انقر لبدء تقييم ${p.player_name}`;
 
                 card.innerHTML = `
                     <div style="display: flex; align-items: center; gap: 7px; overflow: hidden;">
@@ -4697,6 +4707,21 @@
 
             container.style.display = 'flex';
             if (completedDeck) completedDeck.style.display = 'none';
+
+            // تحديث حالة زر تحديد الفائز في لوحة التقييم
+            const winnerBtn = document.getElementById('btnRemoteDetermineWinnerAction');
+            if (winnerBtn) {
+                if (evaluatedCount > 0 && evaluatedCount >= players.length) {
+                    winnerBtn.style.boxShadow = '0 0 20px rgba(245, 158, 11, 0.6)';
+                    winnerBtn.innerHTML = `<span style="font-size: 1.25rem;">👑</span><span>تحديد وتتويج الفائز النهائي (اكتمل التقييم)</span>`;
+                } else if (evaluatedCount > 0) {
+                    winnerBtn.style.boxShadow = '0 4px 15px rgba(245, 158, 11, 0.35)';
+                    winnerBtn.innerHTML = `<span style="font-size: 1.25rem;">👑</span><span>تحديد الفائز (${evaluatedCount}/${players.length})</span>`;
+                } else {
+                    winnerBtn.style.boxShadow = '0 4px 15px rgba(245, 158, 11, 0.35)';
+                    winnerBtn.innerHTML = `<span style="font-size: 1.25rem;">👑</span><span>تحديد الفائز (المرحلة الموالية)</span>`;
+                }
+            }
         }
 
         function handleRemoteRevealTargetWord() {
@@ -5166,26 +5191,23 @@
                 // تعميم الحفظ والعودة للمسلاط
                 sendStageCommand('gallery_save_and_return', { player_name: currentEvalPlayer.player_name });
 
-                showStageToast(`💾 تم حفظ نتيجة ${currentEvalPlayer.player_name} (+${currentFinalScore} نقطة)`);
+                showStageToast(`💾 تم حفظ نتيجة ${currentEvalPlayer.player_name} (+${currentFinalScore} نقطة) والعودة لواجهة التقييم`);
                 closeFinalResultModal();
                 closeEvaluationModal();
-                renderPlayersList(answersData);
 
-                // فحص هل هذا هو آخر لاعب تم تقييمه لإعلان وتتويج الفائز النهائي تلقائياً وبشكل متطابق
-                const totalPlayers = answersData.length;
-                const evaluatedCount = answersData.filter(p => !!(p.evaluated || (p.is_word_accepted !== null && p.is_word_accepted !== undefined) || (p.final_score !== null && p.final_score !== undefined && (p.is_word_accepted !== undefined || p.final_score > 0)))).length;
-
-                if (totalPlayers > 0 && evaluatedCount >= totalPlayers) {
-                    showStageToast('🏆 اكتمل تقييم جميع المتسابقين! جاري تتويج وإعلان الفائز النهائي...');
-                    setTimeout(() => {
-                        handleRemoteDetermineWinner();
-                    }, 500);
+                // البقاء في واجهة التقييم وإبقاؤها مفتوحة ومحدثة على الريموت تماماً كما في البرنامج
+                selectRemoteSection('evaluation');
+                if (activeRoom) {
+                    fetchGalleryPlayers(activeRoom);
+                } else {
+                    renderPlayersList(answersData);
                 }
 
             } catch (e) {
                 console.error('Error saving score:', e);
                 closeFinalResultModal();
                 closeEvaluationModal();
+                selectRemoteSection('evaluation');
             }
         }
 
@@ -5320,6 +5342,9 @@
 
         function closePodiumModal() {
             document.getElementById('podiumModal').style.display = 'none';
+            sendStageCommand('gallery_close_modal');
+            selectRemoteSection('evaluation');
+            if (activeRoom) fetchGalleryPlayers(activeRoom);
         }
 
         // =====================================================================
@@ -5540,6 +5565,7 @@
             } else if (cmd === 'gallery_save_and_return' || cmd === 'gallery_save_score') {
                 closeFinalResultModal();
                 closeEvaluationModal();
+                selectRemoteSection('evaluation');
                 if (activeRoom) fetchGalleryPlayers(activeRoom);
             } else if (cmd === 'gallery_eval_closed') {
                 // نغلق النافذة في الهاتف فقط إذا كان الإغلاق صريحاً لنفس اللاعب الحالي
