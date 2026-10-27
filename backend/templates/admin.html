@@ -1053,7 +1053,7 @@
         <div class="tabs">
             <button class="tab active" onclick="switchTab('dashboard')"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</button>
             <button class="tab" onclick="switchTab('analytics')"><i class="fas fa-chart-line"></i> تحليلات التجارب</button>
-            <button class="tab" onclick="switchTab('institutions')"><i class="fas fa-school"></i> المؤسسات</button>
+            <button class="tab" id="tab-institutions" onclick="switchTab('institutions')"><i class="fas fa-university"></i> تسيير المؤسسات</button>
             <button class="tab" onclick="switchTab('quotes')"><i class="fas fa-quote-right"></i> بنك الجمل</button>
             <button class="tab" onclick="switchTab('players')"><i class="fas fa-users"></i> المتسابقين</button>
             <button class="tab" onclick="switchTab('answers')"><i class="fas fa-check-double"></i> الإجابات</button>
@@ -1065,9 +1065,9 @@
         <div id="dashboard" class="tab-content active">
             <div class="stats-grid">
                 <div class="stat-card" onclick="switchTab('institutions')">
-                    <i class="fas fa-school"></i>
+                    <i class="fas fa-university"></i>
                     <h3 id="total-institutions">0</h3>
-                    <p>إجمالي المؤسسات</p>
+                    <p>تسيير المؤسسات</p>
                 </div>
                 <div class="stat-card" onclick="switchTab('quotes')">
                     <i class="fas fa-quote-right"></i>
@@ -1104,9 +1104,14 @@
             <div class="table-container">
                 <div class="table-header">
                     <h3>آخر النشاطات</h3>
-                    <button type="button" class="btn btn-warning" onclick="showAllWinners()">
-                        <i class="fas fa-trophy"></i> عرض جميع الفائزين
-                    </button>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                        <button type="button" class="btn btn-primary" onclick="switchTab('institutions')">
+                            <i class="fas fa-university"></i> تسيير المؤسسات
+                        </button>
+                        <button type="button" class="btn btn-warning" onclick="showAllWinners()">
+                            <i class="fas fa-trophy"></i> عرض جميع الفائزين
+                        </button>
+                    </div>
                 </div>
                 <div id="recent-activities">
                     <div class="loading">

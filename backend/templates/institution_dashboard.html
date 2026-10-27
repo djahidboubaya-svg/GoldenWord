@@ -954,11 +954,14 @@
             <div class="cmd-btn-card card-inst-db" onclick="openInstitutionDatabaseModal()" title="إدارة قاعدة بيانات المؤسسة الخاصة">
                 <div class="cmd-icon-circle">🗄️</div>
                 <div style="flex: 1;">
-                    <h3 class="cmd-btn-title">إدارة قاعدة بيانات المؤسسة (سجلات محلية)</h3>
+                    <h3 class="cmd-btn-title">إدارة قاعدة بيانات المؤسسة وتسييرها</h3>
                     <p class="cmd-btn-desc">إدارة شاملة لبيانات المؤسسة فقط: سجل المتسابقين المسجلين • سجل الغرف المعتمدة • سجل المقولات والمقالات المختارة • استعراض وتصدير النتائج</p>
                 </div>
-                <div style="display: flex; align-items: center; justify-content: center;">
-                    <button style="background: linear-gradient(135deg, #ffd700, #f59e0b); color: #0f172a; border: none; padding: 12px 24px; border-radius: 14px; font-weight: 800; font-size: 1.05rem; cursor: pointer; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);">
+                <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" onclick="event.stopPropagation(); window.open('/admin', '_blank');" style="background: rgba(59, 130, 246, 0.2); border: 1px solid #3b82f6; color: #93c5fd; padding: 10px 18px; border-radius: 12px; font-weight: 800; font-size: 0.95rem; cursor: pointer;">
+                        🏛️ تسيير المؤسسات ↗
+                    </button>
+                    <button type="button" style="background: linear-gradient(135deg, #ffd700, #f59e0b); color: #0f172a; border: none; padding: 12px 24px; border-radius: 14px; font-weight: 800; font-size: 1.05rem; cursor: pointer; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);">
                         فتح السجلات ↩
                     </button>
                 </div>
@@ -1060,6 +1063,9 @@
                 </button>
                 <button class="modal-tab-pill" id="tabInstActions" onclick="switchInstDbTab('actions')">
                     ⚙️ خيارات الأرشفة والتقرير
+                </button>
+                <button class="modal-tab-pill" style="color: #ffd700; border-color: rgba(255,215,0,0.5);" onclick="window.open('/admin', '_blank')">
+                    🏛️ تسيير المؤسسات وقاعدة البيانات ↗
                 </button>
             </div>
 
