@@ -1047,12 +1047,13 @@
                 العودة للرئيسية
             </a>
             <h1><i class="fas fa-database"></i> إدارة قاعدة البيانات</h1>
-            <p>إدارة الجمل، اللاعبين، الإجابات، الغرف، واللعبات</p>
+            <p>إدارة المؤسسات، الجمل، اللاعبين، الإجابات، الغرف، واللعبات</p>
         </div>
 
         <div class="tabs">
             <button class="tab active" onclick="switchTab('dashboard')"><i class="fas fa-tachometer-alt"></i> لوحة التحكم</button>
             <button class="tab" onclick="switchTab('analytics')"><i class="fas fa-chart-line"></i> تحليلات التجارب</button>
+            <button class="tab" onclick="switchTab('institutions')"><i class="fas fa-school"></i> المؤسسات</button>
             <button class="tab" onclick="switchTab('quotes')"><i class="fas fa-quote-right"></i> بنك الجمل</button>
             <button class="tab" onclick="switchTab('players')"><i class="fas fa-users"></i> المتسابقين</button>
             <button class="tab" onclick="switchTab('answers')"><i class="fas fa-check-double"></i> الإجابات</button>
@@ -1063,6 +1064,11 @@
         <!-- لوحة التحكم -->
         <div id="dashboard" class="tab-content active">
             <div class="stats-grid">
+                <div class="stat-card" onclick="switchTab('institutions')">
+                    <i class="fas fa-school"></i>
+                    <h3 id="total-institutions">0</h3>
+                    <p>إجمالي المؤسسات</p>
+                </div>
                 <div class="stat-card" onclick="switchTab('quotes')">
                     <i class="fas fa-quote-right"></i>
                     <h3 id="total-quotes">0</h3>
@@ -1107,6 +1113,48 @@
                         <i class="fas fa-spinner"></i>
                         <p>جاري تحميل النشاطات...</p>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- إدارة المؤسسات -->
+        <div id="institutions" class="tab-content">
+            <div class="action-buttons">
+                <button type="button" class="btn btn-primary" onclick="openAddInstitutionModal()">
+                    <i class="fas fa-plus"></i> إضافة مؤسسة جديدة
+                </button>
+                <button type="button" class="btn btn-success" onclick="exportInstitutions()">
+                    <i class="fas fa-download"></i> تصدير المؤسسات
+                </button>
+                <button type="button" class="btn btn-warning" onclick="loadInstitutions()">
+                    <i class="fas fa-sync-alt"></i> تحديث
+                </button>
+            </div>
+
+            <div class="table-header">
+                <h3>إدارة المؤسسات المسجلة</h3>
+                <div class="search-box">
+                    <input type="text" id="search-institutions" placeholder="بحث باسم المؤسسة، المسؤول، البريد..." aria-label="بحث في المؤسسات">
+                    <select id="filter-institutions-type">
+                        <option value="">جميع أنواع المؤسسات</option>
+                        <option value="educational">تربوية / تعليمية</option>
+                        <option value="cultural">ثقافية / شبابية</option>
+                    </select>
+                    <select id="filter-institutions-role">
+                        <option value="">جميع الصفات</option>
+                        <option value="teacher">أستاذ / مؤطر</option>
+                        <option value="host">منشط / قائد نشاط</option>
+                    </select>
+                    <button type="button" onclick="searchInstitutions()"><i class="fas fa-search"></i> بحث</button>
+                    <button type="button" class="btn btn-danger" onclick="clearFilters('institutions')">
+                        <i class="fas fa-times"></i> مسح الفلاتر
+                    </button>
+                </div>
+            </div>
+            <div id="institutions-table-container">
+                <div class="loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>جاري تحميل المؤسسات...</p>
                 </div>
             </div>
         </div>
@@ -1479,10 +1527,73 @@
         </div>
     </div>
 
+    <!-- Modal إضافة / تعديل مؤسسة -->
+    <div id="institutionModal" class="modal">
+        <div class="modal-content" style="max-width: 650px;">
+            <div class="modal-header">
+                <h3 id="institutionModalTitle"><i class="fas fa-school"></i> إضافة مؤسسة جديدة</h3>
+                <button class="modal-close" onclick="closeInstitutionModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="institutionForm" onsubmit="saveInstitution(event)">
+                    <input type="hidden" id="inst-id">
+                    
+                    <div class="form-group">
+                        <label for="inst-name"><i class="fas fa-university"></i> اسم المؤسسة *</label>
+                        <input type="text" id="inst-name" required placeholder="مثال: متوسطة بن باديس / دار الثقافة">
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label for="inst-type"><i class="fas fa-tag"></i> نوع المؤسسة *</label>
+                            <select id="inst-type" required>
+                                <option value="educational">تربوية / تعليمية</option>
+                                <option value="cultural">ثقافية / شبابية</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="inst-role"><i class="fas fa-id-badge"></i> صفة المسؤول *</label>
+                            <select id="inst-role" required>
+                                <option value="teacher">أستاذ / مؤطر</option>
+                                <option value="host">منشط / قائد نشاط</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="form-group">
+                            <label for="inst-username"><i class="fas fa-user"></i> اسم المستخدم / المسؤول *</label>
+                            <input type="text" id="inst-username" required placeholder="اسم الدخول">
+                        </div>
+                        <div class="form-group">
+                            <label for="inst-email"><i class="fas fa-envelope"></i> البريد الإلكتروني *</label>
+                            <input type="email" id="inst-email" required placeholder="name@domain.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inst-password"><i class="fas fa-lock"></i> كلمة المرور <span id="inst-password-hint" style="font-size: 0.85rem; color: #64748b; font-weight: normal;">(مطلوبة عند الإضافة، اتركها فارغة للإبقاء على الحالية عند التعديل)</span></label>
+                        <input type="password" id="inst-password" placeholder="••••••••">
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeInstitutionModal()">إلغاء</button>
+                        <button type="submit" class="btn btn-primary" id="inst-submit-btn">
+                            <i class="fas fa-save"></i> حفظ البيانات
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script>
         // المتغيرات العامة
         let currentEditingId = null;
         let currentData = {
+            institutions: [],
             quotes: [],
             players: [],
             answers: [],
@@ -1492,6 +1603,7 @@
 
         // API endpoints
         const API_ENDPOINTS = {
+            institutions: '/api/admin/institutions',
             quotes: '/api/admin/quotes',
             players: '/api/admin/players',
             answers: '/api/admin/answers',
@@ -1500,6 +1612,22 @@
             roomAnswers: '/api/admin/rooms',
             playerAnswers: '/api/admin/players'
         };
+
+        function getInstitutionTypeName(type) {
+            const types = {
+                'educational': 'تربوية / تعليمية',
+                'cultural': 'ثقافية / شبابية'
+            };
+            return types[type] || type || 'تربوية';
+        }
+
+        function getInstitutionRoleName(role) {
+            const roles = {
+                'teacher': 'أستاذ / مؤطر',
+                'host': 'منشط / قائد نشاط'
+            };
+            return roles[role] || role || 'أستاذ';
+        }
 
         // النظام يعتمد بنسبة 100% على البيانات الحقيقية من قاعدة بيانات SQLite (لا توجد بيانات وهمية)
 
@@ -1666,6 +1794,9 @@
                 case 'analytics':
                     loadAnalyticsData();
                     break;
+                case 'institutions':
+                    loadInstitutions();
+                    break;
                 case 'quotes':
                     loadQuotes();
                     break;
@@ -1806,7 +1937,8 @@
         // ========== لوحة التحكم الحقيقية ==========
         async function loadDashboard() {
             try {
-                const [quotes, players, answers, rooms, games] = await Promise.all([
+                const [institutions, quotes, players, answers, rooms, games] = await Promise.all([
+                    apiCall(API_ENDPOINTS.institutions).catch(() => []),
                     apiCall(API_ENDPOINTS.quotes),
                     apiCall(API_ENDPOINTS.players),
                     apiCall(API_ENDPOINTS.answers),
@@ -1814,12 +1946,15 @@
                     apiCall(API_ENDPOINTS.games)
                 ]);
 
+                currentData.institutions = Array.isArray(institutions) ? institutions : [];
                 currentData.quotes = Array.isArray(quotes) ? quotes : [];
                 currentData.players = Array.isArray(players) ? players : [];
                 currentData.answers = Array.isArray(answers) ? answers : [];
                 currentData.rooms = Array.isArray(rooms) ? rooms : [];
                 currentData.games = Array.isArray(games) ? games : [];
 
+                const totalInstEl = document.getElementById('total-institutions');
+                if (totalInstEl) totalInstEl.textContent = currentData.institutions.length;
                 document.getElementById('total-quotes').textContent = currentData.quotes.length;
                 document.getElementById('total-players').textContent = currentData.players.length;
                 document.getElementById('total-answers').textContent = currentData.answers.length;
@@ -1830,7 +1965,7 @@
                 const winnersCount = currentData.answers.filter(a => a.is_winner).length;
                 document.getElementById('total-winners').textContent = winnersCount;
 
-                displayRecentActivities(currentData.quotes, currentData.players, currentData.answers, currentData.rooms, currentData.games);
+                displayRecentActivities(currentData.quotes, currentData.players, currentData.answers, currentData.rooms, currentData.games, currentData.institutions);
             } catch (error) {
                 console.error('Error loading dashboard:', error);
                 showAlert('تعذر جلب بيانات لوحة التحكم من الخادم: ' + error.message, 'error');
@@ -1839,13 +1974,22 @@
             }
         }
 
-        function displayRecentActivities(quotes, players, answers, rooms, games) {
+        function displayRecentActivities(quotes, players, answers, rooms, games, institutions) {
             const activities = [];
             const recentQuotes = quotes.slice(-2);
             const recentPlayers = players.slice(-1);
             const recentAnswers = answers.slice(-2);
             const recentRooms = rooms.slice(-1);
             const recentGames = games.slice(-1);
+
+            if (institutions && institutions.length) {
+                const recentInstitutions = institutions.slice(-2);
+                recentInstitutions.forEach(inst => activities.push({
+                    type: 'institution',
+                    text: 'مؤسسة مسجلة: ' + (inst.name || inst.username),
+                    time: formatArabicDate(inst.created_at) || 'غير محدد'
+                }));
+            }
 
             recentQuotes.forEach(q => activities.push({
                 type: 'quote',
@@ -1911,6 +2055,7 @@
 
         function getActivityIcon(type) {
             const icons = {
+                'institution': 'school',
                 'quote': 'quote-right',
                 'answer': 'reply',
                 'room': 'door-open',
@@ -1918,6 +2063,292 @@
                 'game': 'gamepad'
             };
             return icons[type] || 'info-circle';
+        }
+
+        // ========== إدارة المؤسسات ==========
+        async function loadInstitutions() {
+            try {
+                console.log('🔄 جاري تحميل المؤسسات...');
+                const data = await apiCall(API_ENDPOINTS.institutions);
+                currentData.institutions = Array.isArray(data) ? data : [];
+                displayInstitutions(currentData.institutions);
+            } catch (error) {
+                console.error('Error loading institutions:', error);
+                showAlert('تعذر تحميل المؤسسات من قاعدة البيانات: ' + error.message, 'error');
+                currentData.institutions = [];
+                displayInstitutions([]);
+            }
+        }
+
+        function displayInstitutions(institutions) {
+            const container = document.getElementById('institutions-table-container');
+            if (!container) return;
+
+            if (!institutions || institutions.length === 0) {
+                container.innerHTML =
+                    '<div class="empty-state"><i class="fas fa-school"></i><p>لا توجد مؤسسات مسجلة حتى الآن</p></div>';
+                return;
+            }
+
+            const html = `
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>اسم المؤسسة</th>
+                                <th>نوع المؤسسة</th>
+                                <th>المسؤول</th>
+                                <th>الصفة</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>الغرف المنشأة</th>
+                                <th>تاريخ التسجيل</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${institutions.map(inst => {
+                                const typeBadgeClass = inst.type === 'cultural' ? 'status-pending' : 'status-active';
+                                const roleBadgeClass = inst.role === 'host' ? 'status-completed' : 'status-active';
+                                const roomsCount = inst.rooms_count !== undefined ? inst.rooms_count : 0;
+                                return `
+                                <tr>
+                                    <td><strong>#${inst.id}</strong></td>
+                                    <td>
+                                        <div style="font-weight: 700; color: #2c3e50;">
+                                            <i class="fas ${inst.type === 'cultural' ? 'fa-theater-masks' : 'fa-graduation-cap'}" style="margin-left: 6px; color: #3b82f6;"></i>
+                                            ${inst.name}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="status-badge ${typeBadgeClass}">
+                                            ${getInstitutionTypeName(inst.type)}
+                                        </span>
+                                    </td>
+                                    <td>${inst.username}</td>
+                                    <td>
+                                        <span class="status-badge ${roleBadgeClass}">
+                                            ${getInstitutionRoleName(inst.role)}
+                                        </span>
+                                    </td>
+                                    <td style="direction: ltr; text-align: right;">${inst.email || '—'}</td>
+                                    <td>
+                                        <span style="font-weight: bold; background: #e2e8f0; padding: 3px 8px; border-radius: 6px;">
+                                            ${roomsCount}
+                                        </span>
+                                    </td>
+                                    <td>${formatArabicDate(inst.created_at)}</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button class="btn btn-primary btn-sm" onclick="viewInstitution(${inst.id})" title="عرض التفاصيل">
+                                                <i class="fas fa-eye"></i> عرض
+                                            </button>
+                                            <button class="btn btn-warning btn-sm" onclick="editInstitution(${inst.id})" title="تعديل">
+                                                <i class="fas fa-edit"></i> تعديل
+                                            </button>
+                                            <button class="btn btn-danger btn-sm" onclick="deleteInstitution(${inst.id}, '${(inst.name || '').replace(/'/g, "\\'")}')" title="حذف">
+                                                <i class="fas fa-trash"></i> حذف
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+        function searchInstitutions() {
+            const query = (document.getElementById('search-institutions').value || '').trim().toLowerCase();
+            const typeFilter = document.getElementById('filter-institutions-type').value;
+            const roleFilter = document.getElementById('filter-institutions-role').value;
+
+            const filtered = (currentData.institutions || []).filter(inst => {
+                const matchQuery = !query ||
+                    (inst.name && inst.name.toLowerCase().includes(query)) ||
+                    (inst.username && inst.username.toLowerCase().includes(query)) ||
+                    (inst.email && inst.email.toLowerCase().includes(query));
+
+                const matchType = !typeFilter || inst.type === typeFilter;
+                const matchRole = !roleFilter || inst.role === roleFilter;
+
+                return matchQuery && matchType && matchRole;
+            });
+
+            displayInstitutions(filtered);
+        }
+
+        function openAddInstitutionModal() {
+            document.getElementById('institutionForm').reset();
+            document.getElementById('inst-id').value = '';
+            document.getElementById('institutionModalTitle').innerHTML = '<i class="fas fa-school"></i> إضافة مؤسسة جديدة';
+            document.getElementById('inst-password').required = true;
+            document.getElementById('inst-password-hint').textContent = '(مطلوبة)';
+            document.getElementById('institutionModal').style.display = 'block';
+        }
+
+        function closeInstitutionModal() {
+            document.getElementById('institutionModal').style.display = 'none';
+            document.getElementById('institutionForm').reset();
+        }
+
+        async function editInstitution(id) {
+            try {
+                const inst = (currentData.institutions || []).find(i => i.id === id);
+                if (!inst) {
+                    showAlert('لم يتم العثور على المؤسسة', 'error');
+                    return;
+                }
+
+                document.getElementById('inst-id').value = inst.id;
+                document.getElementById('inst-name').value = inst.name || '';
+                document.getElementById('inst-type').value = inst.type || 'educational';
+                document.getElementById('inst-role').value = inst.role || 'teacher';
+                document.getElementById('inst-username').value = inst.username || '';
+                document.getElementById('inst-email').value = inst.email || '';
+                document.getElementById('inst-password').value = '';
+                document.getElementById('inst-password').required = false;
+                document.getElementById('inst-password-hint').textContent = '(اتركها فارغة للإبقاء على الحالية)';
+                document.getElementById('institutionModalTitle').innerHTML = '<i class="fas fa-edit"></i> تعديل بيانات المؤسسة: ' + inst.name;
+                document.getElementById('institutionModal').style.display = 'block';
+            } catch (error) {
+                console.error('Error opening edit institution modal:', error);
+                showAlert('خطأ أثناء تجهيز تعديل المؤسسة', 'error');
+            }
+        }
+
+        async function saveInstitution(event) {
+            event.preventDefault();
+            const id = document.getElementById('inst-id').value;
+            const isEdit = !!id;
+
+            const name = document.getElementById('inst-name').value.trim();
+            const type = document.getElementById('inst-type').value;
+            const role = document.getElementById('inst-role').value;
+            const username = document.getElementById('inst-username').value.trim();
+            const email = document.getElementById('inst-email').value.trim();
+            const password = document.getElementById('inst-password').value;
+
+            if (!name || !username || !email) {
+                showAlert('يرجى ملء جميع الحقول الإلزامية', 'warning');
+                return;
+            }
+
+            if (!isEdit && !password) {
+                showAlert('يرجى إدخال كلمة المرور للمؤسسة الجديدة', 'warning');
+                return;
+            }
+
+            const payload = {
+                name: name,
+                type: type,
+                role: role,
+                username: username,
+                email: email
+            };
+            if (password) {
+                payload.password = password;
+            }
+
+            const submitBtn = document.getElementById('inst-submit-btn');
+            const originalBtnHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
+
+            try {
+                const url = isEdit ? `${API_ENDPOINTS.institutions}/${id}` : API_ENDPOINTS.institutions;
+                const method = isEdit ? 'PUT' : 'POST';
+
+                await apiCall(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                showAlert(isEdit ? 'تم تحديث بيانات المؤسسة بنجاح' : 'تم إضافة المؤسسة وحفظها في قاعدة البيانات بنجاح', 'success');
+                closeInstitutionModal();
+                await loadInstitutions();
+                const totalInstEl = document.getElementById('total-institutions');
+                if (totalInstEl) totalInstEl.textContent = currentData.institutions.length;
+            } catch (error) {
+                console.error('Error saving institution:', error);
+                showAlert('خطأ في حفظ بيانات المؤسسة: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnHtml;
+            }
+        }
+
+        async function deleteInstitution(id, name) {
+            if (!confirm(`هل أنت متأكد من حذف المؤسسة "${name}" نهائياً من قاعدة البيانات؟`)) {
+                return;
+            }
+
+            try {
+                await apiCall(`${API_ENDPOINTS.institutions}/${id}`, {
+                    method: 'DELETE'
+                });
+                showAlert('تم حذف المؤسسة بنجاح', 'success');
+                await loadInstitutions();
+                const totalInstEl = document.getElementById('total-institutions');
+                if (totalInstEl) totalInstEl.textContent = currentData.institutions.length;
+            } catch (error) {
+                console.error('Error deleting institution:', error);
+                showAlert('خطأ أثناء حذف المؤسسة: ' + error.message, 'error');
+            }
+        }
+
+        function viewInstitution(id) {
+            const inst = (currentData.institutions || []).find(i => i.id === id);
+            if (!inst) {
+                showAlert('لم يتم العثور على المؤسسة', 'error');
+                return;
+            }
+
+            const content = `
+                <div class="quote-details" style="display: flex; flex-direction: column; gap: 12px; font-size: 1.05rem;">
+                    <p><strong><i class="fas fa-hashtag"></i> المعرف:</strong> #${inst.id}</p>
+                    <p><strong><i class="fas fa-university"></i> اسم المؤسسة:</strong> ${inst.name}</p>
+                    <p><strong><i class="fas fa-tag"></i> نوع المؤسسة:</strong> ${getInstitutionTypeName(inst.type)}</p>
+                    <p><strong><i class="fas fa-user"></i> اسم المستخدم / المشرف:</strong> ${inst.username}</p>
+                    <p><strong><i class="fas fa-id-badge"></i> الصفة المسجلة:</strong> ${getInstitutionRoleName(inst.role)}</p>
+                    <p><strong><i class="fas fa-envelope"></i> البريد الإلكتروني:</strong> <span style="direction: ltr; display: inline-block;">${inst.email || '—'}</span></p>
+                    <p><strong><i class="fas fa-door-open"></i> عدد الغرف المرتبطة:</strong> ${inst.rooms_count !== undefined ? inst.rooms_count : 0}</p>
+                    <p><strong><i class="fas fa-calendar-alt"></i> تاريخ التسجيل:</strong> ${formatArabicDate(inst.created_at)}</p>
+                </div>
+            `;
+            document.getElementById('detailsModalTitle').innerHTML = '<i class="fas fa-school"></i> تفاصيل المؤسسة المسجلة';
+            document.getElementById('detailsModalContent').innerHTML = content;
+            document.getElementById('detailsModal').style.display = 'block';
+        }
+
+        function exportInstitutions() {
+            if (!currentData.institutions || !currentData.institutions.length) {
+                showAlert('لا توجد بيانات مؤسسات لتصديرها', 'warning');
+                return;
+            }
+
+            const headers = ['المعرف', 'اسم المؤسسة', 'نوع المؤسسة', 'المسؤول', 'الصفة', 'البريد الإلكتروني', 'تاريخ التسجيل'];
+            const rows = currentData.institutions.map(i => [
+                i.id,
+                `"${(i.name || '').replace(/"/g, '""')}"`,
+                `"${getInstitutionTypeName(i.type)}"`,
+                `"${(i.username || '').replace(/"/g, '""')}"`,
+                `"${getInstitutionRoleName(i.role)}"`,
+                `"${(i.email || '').replace(/"/g, '""')}"`,
+                `"${formatArabicDate(i.created_at)}"`
+            ]);
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `institutions_${new Date().toISOString().slice(0, 10)}.csv`;
+            link.click();
+            showAlert('تم تصدير ملف بيانات المؤسسات بنجاح', 'success');
         }
 
         // ========== إدارة الجمل ==========
@@ -2760,6 +3191,12 @@
 
         function clearFilters(type) {
             switch(type) {
+                case 'institutions':
+                    document.getElementById('search-institutions').value = '';
+                    document.getElementById('filter-institutions-type').value = '';
+                    document.getElementById('filter-institutions-role').value = '';
+                    displayInstitutions(currentData.institutions);
+                    break;
                 case 'quotes':
                     document.getElementById('search-quotes').value = '';
                     document.getElementById('filter-quotes-language').value = '';

@@ -1490,6 +1490,7 @@ def admin_get_analytics():
     total_players = Player.query.count()
     total_answers = Answer.query.count()
     total_quotes = Quote.query.count()
+    total_institutions = Institution.query.count()
     total_winners = Answer.query.filter_by(is_winner=True).count()
 
     # الإجابات المقبولة والأسعار الصحيحة
@@ -1562,6 +1563,7 @@ def admin_get_analytics():
             'total_players': total_players,
             'total_answers': total_answers,
             'total_quotes': total_quotes,
+            'total_institutions': total_institutions,
             'total_winners': total_winners,
             'accuracy_rate': accuracy_rate,
             'price_accuracy_rate': price_accuracy_rate,
@@ -1616,6 +1618,162 @@ def admin_system_diagnostics():
 
 
 # ==============================================================================
+# إدارة جدول المؤسسات للإدارة (Admin Institutions Management)
+# ==============================================================================
+
+@api_blueprint.route('/admin/institutions', methods=['GET', 'POST'])
+@require_role(['admin', 'host'])
+def admin_manage_institutions():
+    """إدارة واستعراض وإضافة المؤسسات في لوحة تحكم قاعدة البيانات"""
+    if request.method == 'POST':
+        data = request.get_json() or {}
+        name = (data.get('institutionName') or data.get('institution_name') or data.get('name') or '').strip()
+        inst_type = (data.get('institutionType') or data.get('institution_type') or data.get('type') or 'educational').strip()
+        username = (data.get('userName') or data.get('user_name') or data.get('username') or '').strip()
+        email = (data.get('userEmail') or data.get('user_email') or data.get('email') or '').strip()
+        role = (data.get('userRole') or data.get('user_role') or data.get('role') or 'teacher').strip()
+        password = (data.get('password') or data.get('userPassword') or '').strip()
+
+        if not name:
+            return jsonify({'success': False, 'error': 'يرجى كتابة اسم المؤسسة'}), 400
+        if not username:
+            return jsonify({'success': False, 'error': 'يرجى كتابة اسم المستخدم'}), 400
+        if not password or len(password) < 4:
+            return jsonify({'success': False, 'error': 'كلمة المرور يجب أن تتكون من 4 أحرف أو أرقام على الأقل'}), 400
+
+        # فحص التكرار لاسم المستخدم
+        if Institution.query.filter(func.lower(Institution.username) == username.lower()).first():
+            return jsonify({'success': False, 'error': f'اسم المستخدم "{username}" مسجل مسبقاً لمؤسسة أخرى'}), 409
+        # فحص التكرار لاسم المؤسسة
+        if Institution.query.filter(func.lower(Institution.name) == name.lower()).first():
+            return jsonify({'success': False, 'error': f'المؤسسة "{name}" مسجلة مسبقاً بالفعل'}), 409
+
+        try:
+            inst = Institution(
+                name=name,
+                type=inst_type,
+                username=username,
+                email=email,
+                role=role
+            )
+            inst.set_password(password)
+            db.session.add(inst)
+            db.session.commit()
+            d = inst.to_dict()
+            d['rooms_count'] = 0
+            return jsonify({
+                'success': True,
+                'message': f'تمت إضافة مؤسسة "{name}" وحفظ كافة بياناتها بنجاح في قاعدة البيانات',
+                'institution': d
+            }), 201
+        except Exception as e:
+            db.session.rollback()
+            return jsonify({'success': False, 'error': f'خطأ أثناء الحفظ في قاعدة البيانات: {str(e)}'}), 500
+
+    # GET
+    search = request.args.get('search', '').strip()
+    type_filter = request.args.get('type', '').strip()
+    role_filter = request.args.get('role', '').strip()
+
+    query = Institution.query
+    if search:
+        search_pattern = f"%{search.lower()}%"
+        query = query.filter(
+            func.lower(Institution.name).like(search_pattern) |
+            func.lower(Institution.username).like(search_pattern) |
+            func.lower(Institution.email).like(search_pattern)
+        )
+    if type_filter:
+        query = query.filter(Institution.type == type_filter)
+    if role_filter:
+        query = query.filter(Institution.role == role_filter)
+
+    institutions = query.order_by(Institution.id.desc()).all()
+    results = []
+    for inst in institutions:
+        d = inst.to_dict()
+        d['rooms_count'] = Room.query.filter(Room.institution == inst.name).count()
+        results.append(d)
+    return jsonify(results)
+
+
+@api_blueprint.route('/admin/institutions/<int:inst_id>', methods=['GET', 'PUT', 'DELETE'])
+@require_role(['admin', 'host'])
+def admin_manage_single_institution(inst_id):
+    """عرض وتعديل وحذف مؤسسة محددة بواسطة معرّفها في لوحة قاعدة البيانات"""
+    inst = Institution.query.get_or_404(inst_id)
+
+    if request.method == 'DELETE':
+        try:
+            inst_name = inst.name
+            db.session.delete(inst)
+            db.session.commit()
+            return jsonify({
+                'success': True,
+                'message': f'تم حذف مؤسسة "{inst_name}" بنجاح نهائياً من قاعدة البيانات'
+            })
+        except Exception as e:
+            db.session.rollback()
+            return jsonify({'success': False, 'error': f'تعذر حذف المؤسسة: {str(e)}'}), 500
+
+    if request.method == 'PUT':
+        data = request.get_json() or {}
+        name = (data.get('institutionName') or data.get('institution_name') or data.get('name') or '').strip()
+        inst_type = (data.get('institutionType') or data.get('institution_type') or data.get('type') or '').strip()
+        username = (data.get('userName') or data.get('user_name') or data.get('username') or '').strip()
+        email = (data.get('userEmail') or data.get('user_email') or data.get('email') or '').strip()
+        role = (data.get('userRole') or data.get('user_role') or data.get('role') or '').strip()
+        password = (data.get('password') or data.get('userPassword') or '').strip()
+
+        if name:
+            dup_name = Institution.query.filter(
+                func.lower(Institution.name) == name.lower(),
+                Institution.id != inst_id
+            ).first()
+            if dup_name:
+                return jsonify({'success': False, 'error': f'اسم المؤسسة "{name}" مسجل لمؤسسة أخرى'}), 409
+            inst.name = name
+
+        if username:
+            dup_user = Institution.query.filter(
+                func.lower(Institution.username) == username.lower(),
+                Institution.id != inst_id
+            ).first()
+            if dup_user:
+                return jsonify({'success': False, 'error': f'اسم المستخدم "{username}" مستخدم لحساب آخر'}), 409
+            inst.username = username
+
+        if inst_type:
+            inst.type = inst_type
+        if email is not None:
+            inst.email = email
+        if role:
+            inst.role = role
+        if password:
+            if len(password) < 4:
+                return jsonify({'success': False, 'error': 'كلمة المرور يجب أن تتكون من 4 خانات على الأقل'}), 400
+            inst.set_password(password)
+
+        try:
+            db.session.commit()
+            d = inst.to_dict()
+            d['rooms_count'] = Room.query.filter(Room.institution == inst.name).count()
+            return jsonify({
+                'success': True,
+                'message': f'تم تحديث وحفظ بيانات مؤسسة "{inst.name}" بنجاح في قاعدة البيانات',
+                'institution': d
+            })
+        except Exception as e:
+            db.session.rollback()
+            return jsonify({'success': False, 'error': f'خطأ أثناء تحديث المؤسسة: {str(e)}'}), 500
+
+    # GET single
+    d = inst.to_dict()
+    d['rooms_count'] = Room.query.filter(Room.institution == inst.name).count()
+    return jsonify(d)
+
+
+# ==============================================================================
 # مصادقة وإدارة المؤسسات التعليمية والثقافية (Institutions Auth & Management)
 # ==============================================================================
 
@@ -1623,12 +1781,12 @@ def admin_system_diagnostics():
 def register_institution():
     """تسجيل حساب مؤسسة جديد وتخزينه في جدول المؤسسات بقاعدة البيانات بكلمة سر مشفرة"""
     data = request.get_json() or {}
-    name = (data.get('institutionName') or data.get('name') or '').strip()
-    inst_type = (data.get('institutionType') or data.get('type') or 'educational').strip()
-    username = (data.get('userName') or data.get('username') or '').strip()
-    email = (data.get('userEmail') or data.get('email') or '').strip()
-    role = (data.get('userRole') or data.get('role') or 'teacher').strip()
-    password = (data.get('password') or '').strip()
+    name = (data.get('institutionName') or data.get('institution_name') or data.get('name') or '').strip()
+    inst_type = (data.get('institutionType') or data.get('institution_type') or data.get('type') or 'educational').strip()
+    username = (data.get('userName') or data.get('user_name') or data.get('username') or '').strip()
+    email = (data.get('userEmail') or data.get('user_email') or data.get('email') or '').strip()
+    role = (data.get('userRole') or data.get('user_role') or data.get('role') or 'teacher').strip()
+    password = (data.get('password') or data.get('userPassword') or '').strip()
 
     if not name:
         return jsonify({'success': False, 'error': 'يرجى كتابة اسم المؤسسة'}), 400
