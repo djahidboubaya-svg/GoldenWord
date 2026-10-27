@@ -2713,6 +2713,106 @@
             box-shadow: 0 0 8px #10b981;
         }
 
+        /* شريط المزامنة الذكي المباشر مع المسلاط وشاشة العرض (Smart Projector Mirror Bar) */
+        .tv-smart-mirror-bar {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 41, 59, 0.9));
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 12px;
+            padding: 6px 10px;
+            margin-top: 4px;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            transition: all 0.25s ease;
+        }
+
+        .tv-smart-mirror-bar.mirror-highlight {
+            border-color: rgba(251, 191, 36, 0.7);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .mirror-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .mirror-live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            display: inline-block;
+            box-shadow: 0 0 8px #10b981;
+            animation: livePulse 1.8s infinite;
+        }
+
+        .mirror-live-dot.dot-eval {
+            background: #38bdf8;
+            box-shadow: 0 0 8px #38bdf8;
+        }
+
+        .mirror-live-dot.dot-winner {
+            background: #fbbf24;
+            box-shadow: 0 0 8px #fbbf24;
+        }
+
+        .mirror-icon {
+            font-size: 0.95rem;
+        }
+
+        .mirror-tag {
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: #94a3b8;
+            letter-spacing: 0.5px;
+        }
+
+        .mirror-content {
+            flex: 1;
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            direction: rtl;
+            text-align: right;
+        }
+
+        @keyframes livePulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.6; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .nav-step-badge {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #cbd5e1;
+            font-size: 0.62rem;
+            font-weight: 900;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .tv-btn-nav.active .nav-step-badge {
+            background: #38bdf8;
+            color: #0f172a;
+            border-color: #7dd3fc;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+        }
+
         /* أنماط أزرار ريموت التلفاز التكتيكية والمضغوطة (TV Remote Keys) */
         .tv-keypad-row {
             display: grid;
@@ -3276,10 +3376,21 @@
                     </div>
                 </div>
 
+                <!-- شريط المزامنة الذكي المباشر مع شاشة العرض والمسلاط -->
+                <div class="tv-smart-mirror-bar" id="smartMirrorBar" title="مزامنة حية ومباشرة مع ما يشاهده الجمهور على شاشة المسلاط">
+                    <div class="mirror-indicator">
+                        <span class="mirror-live-dot" id="mirrorLiveDot"></span>
+                        <span class="mirror-icon">📺</span>
+                        <span class="mirror-tag">المسلاط:</span>
+                    </div>
+                    <div class="mirror-content" id="screenLiveStatus">بهو المسابقة (انتظار المتسابقين)</div>
+                </div>
+
                 <!-- 5. أزرار البدء الثلاثة الرئيسية الدائمة (عرض اللعبة - العجلة - التقييم) لا تختفي أبداً -->
                 <div class="tv-primary-nav-grid">
                     <!-- زر عرض اللعبة -->
                     <button type="button" class="tv-btn tv-btn-nav active" id="btnNavGame" onclick="selectRemoteSection('game')" title="عرض شاشة اللعبة">
+                        <span class="nav-step-badge">1</span>
                         <span class="nav-icon">🎮</span>
                         <span class="nav-label">عرض اللعبة</span>
                         <span class="nav-led"></span>
@@ -3287,6 +3398,7 @@
 
                     <!-- زر العجلة -->
                     <button type="button" class="tv-btn tv-btn-nav" id="btnNavWheel" onclick="selectRemoteSection('wheel')" title="عرض عجلة رؤساء الأفواج">
+                        <span class="nav-step-badge">2</span>
                         <span class="nav-icon">🎡</span>
                         <span class="nav-label">العجلة</span>
                         <span class="nav-led"></span>
@@ -3294,6 +3406,7 @@
 
                     <!-- زر التقييم -->
                     <button type="button" class="tv-btn tv-btn-nav" id="btnNavEval" onclick="selectRemoteSection('evaluation')" title="عرض صالة تقييم المتسابقين">
+                        <span class="nav-step-badge">3</span>
                         <span class="nav-icon">👥</span>
                         <span class="nav-label">التقييم</span>
                         <span class="nav-led"></span>
@@ -3402,6 +3515,7 @@
                         <!-- زر الانتقال للمرحلة الموالية: تحديد الفائز والتتويج المطابق للبرنامج -->
                         <div style="margin-top: 10px;">
                             <button type="button" class="tv-btn tv-btn-action" id="btnRemoteDetermineWinnerAction" onclick="handleRemoteDetermineWinner()" style="width: 100%; background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; font-weight: 900; font-size: 0.95rem; border: 2px solid #fbbf24; border-radius: 12px; padding: 11px 14px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35); cursor: pointer; transition: all 0.2s;">
+                                <span style="background: #0f172a; color: #fbbf24; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900;">4</span>
                                 <span style="font-size: 1.25rem;">👑</span>
                                 <span>تحديد الفائز (المرحلة الموالية)</span>
                             </button>
@@ -3799,6 +3913,24 @@
             }
         }
 
+        function updateScreenMirror(statusText, statusType = 'normal') {
+            const statusEl = document.getElementById('screenLiveStatus');
+            const dotEl = document.getElementById('mirrorLiveDot');
+            const barEl = document.getElementById('smartMirrorBar');
+            if (!statusEl) return;
+
+            statusEl.textContent = statusText;
+            if (dotEl) {
+                dotEl.className = 'mirror-live-dot';
+                if (statusType === 'eval' || statusType === 'calc') dotEl.classList.add('dot-eval');
+                else if (statusType === 'winner' || statusType === 'target') dotEl.classList.add('dot-winner');
+            }
+            if (barEl) {
+                barEl.classList.add('mirror-highlight');
+                setTimeout(() => barEl.classList.remove('mirror-highlight'), 800);
+            }
+        }
+
         function selectRemoteSection(section) {
             triggerHaptic();
             currentRemoteSection = section;
@@ -3824,19 +3956,21 @@
             // 3. تحديث عرض الكلمة المستهدفة (لا تعرض إلا عند عرض واجهة كشف الكلمة المستهدفة)
             updateTargetWordDisplay();
 
-            // 4. إرسال الأوامر للمسلاط ولوحة القيادة
+            // 4. إرسال الأوامر للمسلاط ولوحة القيادة وتحديث شريط المزامنة الذكي
             if (section === 'game') {
                 isGameDisplayOpen = true;
                 isGalleryDisplayOpen = false;
                 setStageMode('game');
                 sendDashboardCommand('dashboard_open_display');
                 showStageToast('🎮 شاشة اللعبة معروضة على المسلاط');
+                updateScreenMirror('🎮 شاشة اللعبة: المؤقت وحروف المتسابقين', 'normal');
             } else if (section === 'wheel') {
                 isGameDisplayOpen = false;
                 isGalleryDisplayOpen = false;
                 setStageMode('leaders');
                 sendDashboardCommand('dashboard_open_leaders');
                 showStageToast('🎡 نافذة العجلة معروضة على المسلاط');
+                updateScreenMirror('🎡 عجلة رؤساء الأفواج معروضة للمسرح', 'normal');
             } else if (section === 'evaluation') {
                 isGameDisplayOpen = false;
                 isGalleryDisplayOpen = true;
@@ -3844,6 +3978,7 @@
                 sendDashboardCommand('dashboard_open_gallery');
                 if (activeRoom) fetchGalleryPlayers(activeRoom);
                 showStageToast('👥 صالة التقييم معروضة على المسلاط');
+                updateScreenMirror('👥 صالة تقييم المتسابقين جاهزة للتحكيم', 'eval');
             }
         }
 
@@ -4761,6 +4896,7 @@
             sendDashboardCommand('dashboard_confetti', { room_code: activeRoom });
             sendStageCommand('confetti', { room_code: activeRoom });
             showStageToast('👑 تم إطلاق تتويج الفائز النهائي والاحتفالية على الشاشة!');
+            updateScreenMirror('👑 منصة تتويج الفائز النهائي بالمسابقة', 'winner');
         }
 
         function toggleEvaluatedCardsList() {
@@ -4956,6 +5092,7 @@
 
             // فتح النافذة
             document.getElementById('playerEvalModal').style.display = 'flex';
+            updateScreenMirror(`🔤 تقييم ${player.player_name}: الكلمة المشوشة`, 'eval');
             if (sound) sound.playClick();
         }
 
@@ -4965,6 +5102,7 @@
             renderRevealedLettersGrid();
             // تعميم كشف الكلمة للمسلاط
             sendStageCommand('gallery_reveal_step');
+            updateScreenMirror(`🔤 تقييم ${currentEvalPlayer?.player_name || ''}: حساب أسعار الحروف`, 'calc');
             if (sound) {
                 if (sound.playDramaticReveal) sound.playDramaticReveal();
                 else sound.playCorrect();
@@ -5045,6 +5183,7 @@
 
             // إرسال أمر إغلاق النافذة لشاشة المسلاط
             sendStageCommand('gallery_close_letter_modal');
+            updateScreenMirror(`🔤 تقييم ${currentEvalPlayer?.player_name || ''}: حساب أسعار الحروف`, 'calc');
 
             renderRevealedLettersGrid();
 
@@ -5068,6 +5207,7 @@
 
             // فتح نافذة تفاصيل الحساب على الريموت تماماً مثل الشاشة
             openRemoteLetterCalcModal(char, pos, idx, price);
+            updateScreenMirror(`🧮 حساب سعر الحرف (${char}) = ${price} نقطة`, 'calc');
 
             // إرسال أمر كشف الحرف المحدد لشاشة المسلاط فوراً لعرض تفاصيل العملية الحسابية
             sendStageCommand('gallery_reveal_letter', { index: idx, char: char, position: pos, price: price });
@@ -5155,6 +5295,7 @@
             }
 
             modal.style.display = 'flex';
+            updateScreenMirror(`🏆 النتيجة النهائية: ${finalWord} (${finalScore} نقطة)`, 'winner');
         }
 
         function closeFinalResultModal() {
@@ -5212,6 +5353,7 @@
                 sendStageCommand('gallery_save_and_return', { player_name: currentEvalPlayer.player_name });
 
                 showStageToast(`💾 تم حفظ نتيجة ${currentEvalPlayer.player_name} (+${currentFinalScore} نقطة) والعودة لواجهة التقييم`);
+                updateScreenMirror(`👥 صالة التقييم (تم تقييم ${currentEvalPlayer.player_name})`, 'eval');
                 closeFinalResultModal();
                 closeEvaluationModal();
 
@@ -5238,6 +5380,7 @@
             const calcModal = document.getElementById('remoteLetterCalcModal');
             if (calcModal) calcModal.style.display = 'none';
             closeFinalResultModal();
+            updateScreenMirror('👥 صالة تقييم المتسابقين', 'eval');
             currentEvalPlayer = null;
         }
 
@@ -5502,7 +5645,24 @@
             const cmd = data.command;
             const payload = data.payload || {};
 
-            if (cmd === 'wheel_state_changed') {
+            if (cmd === 'gallery_display_status') {
+                const p = payload;
+                if (p.status === 'lobby') {
+                    updateScreenMirror(`👥 بهو المسابقة (${p.count || answersData.length || 0} متسابق)`, 'normal');
+                } else if (p.status === 'scrambled') {
+                    updateScreenMirror(`🔤 تقييم ${p.player_name || ''}: الكلمة المشوشة`, 'eval');
+                } else if (p.status === 'revealed') {
+                    updateScreenMirror(`🔤 تقييم ${p.player_name || ''}: حساب أسعار الحروف`, 'calc');
+                } else if (p.status === 'calculating') {
+                    updateScreenMirror(`🧮 حساب سعر الحرف (${p.letter || ''}) = ${p.price || 0} نقطة`, 'calc');
+                } else if (p.status === 'final_result') {
+                    updateScreenMirror(`🏆 النتيجة النهائية: ${p.player_name || ''} (+${p.final_score || 0} نقطة)`, 'winner');
+                } else if (p.status === 'target_word') {
+                    updateScreenMirror(`🎯 كشف الكلمة المستهدفة: ${p.word || ''} (${p.price || 0} ن)`, 'target');
+                } else if (p.status === 'winner') {
+                    updateScreenMirror('👑 منصة تتويج الفائز النهائي بالمسابقة', 'winner');
+                }
+            } else if (cmd === 'wheel_state_changed') {
                 updateWheelButtonsState(payload.spinning, payload.stopping, payload.winner);
             } else if (cmd === 'set_mode') {
                 if (payload.mode === 'game') {

@@ -282,19 +282,20 @@
         }
 
         .player-card {
-            background: var(--card-bg);
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.78) 100%);
             border-radius: 16px; /* تقليل نصف القطر */
             padding: 15px; /* تقليل الحشوة */
             text-align: center;
             cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 1px solid var(--border-color);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
             position: relative;
             overflow: hidden;
-            backdrop-filter: blur(10px);
+            backdrop-filter: blur(12px);
             animation: bounceIn 0.6s ease-out;
             width: 100%;
             max-width: 280px; /* تحديد عرض أقصى */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
 
         .player-card::before {
@@ -304,17 +305,18 @@
             left: 0;
             right: 0;
             height: 4px;
-            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
-            opacity: 0;
+            background: linear-gradient(90deg, #38bdf8, #818cf8, #fbbf24);
+            opacity: 0.6;
             transition: opacity 0.3s;
         }
 
         .player-card:hover {
             transform: translateY(-8px) scale(1.03);
             box-shadow:
-                0 20px 40px rgba(0, 0, 0, 0.4),
-                0 0 25px rgba(59, 130, 246, 0.15);
-            border-color: rgba(255, 255, 255, 0.2);
+                0 20px 40px rgba(0, 0, 0, 0.55),
+                0 0 25px rgba(56, 189, 248, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            border-color: rgba(56, 189, 248, 0.6);
         }
 
         .player-card:hover::before {
@@ -322,23 +324,38 @@
         }
 
         .player-card.evaluated {
-            background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.05));
-            border-color: rgba(34, 197, 94, 0.4);
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.18) 0%, rgba(15, 23, 42, 0.9) 100%);
+            border-color: rgba(16, 185, 129, 0.5);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45), 0 0 18px rgba(16, 185, 129, 0.25);
         }
 
         .player-card.evaluated::after {
-            content: '✅ تم التقييم';
+            content: '⭐ تم التقييم';
             position: absolute;
             top: 10px; /* تقليل المسافة */
             left: 10px; /* تقليل المسافة */
-            background: linear-gradient(135deg, var(--success-color), #16a34a);
+            background: linear-gradient(135deg, #10b981, #059669);
             color: white;
-            padding: 5px 10px; /* تقليل الحشوة */
+            padding: 4px 9px; /* تقليل الحشوة */
             border-radius: 6px; /* تقليل نصف القطر */
-            font-size: 0.9rem; /* تقليل حجم النص */
-            font-weight: 700;
-            box-shadow: 0 6px 20px rgba(34, 197, 94, 0.3);
+            font-size: 0.82rem; /* تقليل حجم النص */
+            font-weight: 800;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
             animation: bounceIn 0.5s ease-out;
+        }
+
+        .player-word-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(251, 191, 36, 0.15);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            color: #fde68a;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
         }
 
         .player-avatar {
@@ -1270,6 +1287,16 @@
                                 is_price_correct: isPriceCorrect
                             }
                         });
+                        window.gallerySocket.emit('host_display_control', {
+                            room_code: roomCode || 'GLOBAL',
+                            command: 'gallery_display_status',
+                            payload: {
+                                status: 'final_result',
+                                player_name: player?.player_name,
+                                final_score: finalScore,
+                                word_decision: wordDecision
+                            }
+                        });
                     }
                 } catch(e) {}
                 return () => {
@@ -1626,6 +1653,27 @@
                 }
             };
 
+            const broadcastDisplayStatus = (status, details = {}) => {
+                try {
+                    if (window.gallerySocket) {
+                        window.gallerySocket.emit('host_display_control', {
+                            room_code: roomCode || roomCodeParam || 'GLOBAL',
+                            command: 'gallery_display_status',
+                            payload: {
+                                status: status,
+                                ...details
+                            }
+                        });
+                    }
+                } catch(e) {}
+            };
+
+            useEffect(() => {
+                if (!showEvaluation && !showCalculation && !showFinalResultModal && !showTargetWord && !showWinner) {
+                    broadcastDisplayStatus('lobby', { count: players.length, evaluated: evaluatedPlayers.size });
+                }
+            }, [showEvaluation, showCalculation, showFinalResultModal, showTargetWord, showWinner, players.length, evaluatedPlayers.size]);
+
             useEffect(() => {
                 window.galleryBridge = {
                     refreshPlayers: () => loadPlayers(roomCode),
@@ -1637,11 +1685,13 @@
                         setShowTargetWord(false);
                         setFinalWinnerData(winnerData);
                         setShowWinner(true);
+                        broadcastDisplayStatus('winner', { initial_winner: winnerData?.winner || winnerData?.player_name });
                     },
                     clearEvaluations: () => setEvaluatedPlayers(new Set()),
                     closeCalculation: () => {
                         setShowCalculation(false);
                         setCalculationData(null);
+                        broadcastDisplayStatus('revealed', { player_name: selectedPlayer?.player_name });
                     },
                     selectPlayer: async (pName) => {
                         let target = players.find(p => p.player_name && p.player_name.trim().toLowerCase() === String(pName).trim().toLowerCase());
@@ -1683,6 +1733,7 @@
             const openPlayerEvaluation = (player) => {
                 setSelectedPlayer(player);
                 setShowEvaluation(true);
+                broadcastDisplayStatus('scrambled', { player_name: player.player_name });
 
                 // إشعار ريموت الأستاذ بفتح تقييم هذا المتسابق لمزامنة النافذتين
                 try {
@@ -1722,6 +1773,7 @@
             const openCalculationDetails = (letter, position, price, language) => {
                 setCalculationData({ letter, position, price, language });
                 setShowCalculation(true);
+                broadcastDisplayStatus('calculating', { letter, position, price, language, player_name: selectedPlayer?.player_name });
             };
 
             const revealTargetWordHandler = async (force = false) => {
@@ -1737,7 +1789,8 @@
                         const word = response.data.target_word;
                         const lang = response.data.language || (/[a-zA-Z]/.test(word) ? 'fr' : 'ar');
                         setTargetWord(word);
-                        setTargetPrice(response.data.calculated_price || calculateWordPrice(word, lang));
+                        const cPrice = response.data.calculated_price || calculateWordPrice(word, lang);
+                        setTargetPrice(cPrice);
 
                         setRevealCount(prev => prev + 1);
                         setShowEvaluation(false);
@@ -1745,6 +1798,7 @@
                         setShowFinalResultModal(false);
                         setShowWinner(false);
                         setShowTargetWord(true);
+                        broadcastDisplayStatus('target_word', { word: word, price: cPrice });
 
                         confetti({
                             particleCount: 200,
@@ -1873,8 +1927,11 @@
                                         getAvatar(player.player_name)
                                     ),
                                     React.createElement('div', { className: 'player-name enhanced-text' }, player.player_name),
+                                    player.submitted_word && React.createElement('div', { className: 'player-word-pill' },
+                                        '📝 ', `${player.submitted_word.length} حروف`
+                                    ),
                                     React.createElement('div', { className: 'player-status' },
-                                        evaluatedPlayers.has(player.player_name) ? '✅ تم التقييم' : '👆 اضغط للتقييم'
+                                        evaluatedPlayers.has(player.player_name) ? '⭐ تم التحكيم' : '👆 اضغط للتقييم'
                                     )
                                 )
                             )
@@ -2004,6 +2061,17 @@
                                 word_decision: wordDecision,
                                 step: step,
                                 ...extra
+                            }
+                        });
+                        window.gallerySocket.emit('host_display_control', {
+                            room_code: 'GLOBAL',
+                            command: 'gallery_display_status',
+                            payload: {
+                                status: extra.step || step,
+                                player_name: player.player_name,
+                                letter: extra.current_letter?.letter,
+                                price: extra.current_letter?.price,
+                                position: extra.current_letter?.position
                             }
                         });
                     }
@@ -2461,6 +2529,16 @@
             const [countdown, setCountdown] = useState(20);
 
             useEffect(() => {
+                try {
+                    if (window.gallerySocket) {
+                        window.gallerySocket.emit('host_display_control', {
+                            room_code: 'GLOBAL',
+                            command: 'gallery_display_status',
+                            payload: { status: 'target_word', word: word, price: price }
+                        });
+                    }
+                } catch(e) {}
+
                 const timer = setInterval(() => {
                     setCountdown(prev => {
                         if (prev <= 1) {
@@ -2585,6 +2663,18 @@
             const [winner, setWinner] = useState(initialWinner || null);
             const [tieWinners, setTieWinners] = useState([]);
             const [error, setError] = useState(null);
+
+            useEffect(() => {
+                try {
+                    if (window.gallerySocket) {
+                        window.gallerySocket.emit('host_display_control', {
+                            room_code: roomCode || 'GLOBAL',
+                            command: 'gallery_display_status',
+                            payload: { status: 'winner', winner_name: initialWinner?.winner || initialWinner?.player_name }
+                        });
+                    }
+                } catch(e) {}
+            }, [initialWinner]);
 
             const triggerScreenCelebration = () => {
                 try {
