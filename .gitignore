@@ -39,6 +39,10 @@ yarn-error.log*
 instance/*.db-journal
 instance/*.db-wal
 instance/game_backup_*.db
+instance/json_data/*.tmp
+instance/json_data/*.bak
+instance/json_data/*.corrupt.*
+scratch/
 
 # IDEs & OS
 .idea/

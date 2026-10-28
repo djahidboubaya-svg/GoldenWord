@@ -52,6 +52,8 @@ class Config:
 
     instance_dir.mkdir(parents=True, exist_ok=True)
     DB_PATH = instance_dir / "game.db"
+    JSON_DATA_DIR = instance_dir / "json_data"
+    JSON_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     SQLALCHEMY_DATABASE_URI = f"sqlite:///{DB_PATH.resolve().as_posix()}"
     SQLALCHEMY_TRACK_MODIFICATIONS = False

@@ -243,6 +243,23 @@ def create_app(config_class=Config):
         except Exception as seed_err:
             print(f"⚠️ [تحذير عند حقن المقولات] {seed_err}")
 
+        # مزامنة وتأمين حفظ البيانات في ملفات JSON التلقائية (JSON Storage Service)
+        try:
+            from .storage import sync_json_to_db, sync_db_to_json
+            models_dict = {
+                'Institution': Institution,
+                'Quote': Quote,
+                'Room': Room,
+                'Player': Player,
+                'Answer': Answer,
+                'Game': Game
+            }
+            sync_json_to_db(db.session, models_dict)
+            sync_db_to_json(db.session, models_dict)
+            print("💾 [خدمة تخزين JSON] تم تفعيل المزامنة المزدوجة التلقائية بنجاح.")
+        except Exception as json_sync_err:
+            print(f"⚠️ [تحذير مزامنة JSON]: {json_sync_err}")
+
     # تسجيل المخططات (Blueprints)
     from .api_routes import api_blueprint
     from .auth_routes import auth_blueprint

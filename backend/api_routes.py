@@ -10,7 +10,7 @@ except ImportError:
 from datetime import datetime
 from sqlalchemy import text, func
 
-from . import db
+from . import db, storage
 from .models import Room, Player, Answer, Quote, Game, Institution
 from .auth import require_role
 from .game_logic import (
@@ -602,6 +602,10 @@ def handle_rooms():
             )
             db.session.add(new_room)
             db.session.commit()
+            try:
+                storage.upsert_room(new_room.to_dict())
+            except Exception as st_err:
+                print(f"⚠️ [JSON storage room warning]: {st_err}")
 
             room_dict = new_room.to_dict()
             room_dict['code_room'] = new_room.room_code
@@ -1202,6 +1206,11 @@ def save_score(room_code):
                 answer.scrambled_letters = scrambled
 
         db.session.commit()
+        try:
+            storage.upsert_answer(answer.to_dict())
+            storage.upsert_player(player.to_dict())
+        except Exception as st_err:
+            print(f"⚠️ [JSON storage save_score warning]: {st_err}")
 
         return jsonify({
             'success': True,
@@ -1375,6 +1384,10 @@ def admin_manage_quote(quote_id):
             if 'is_active' in data:
                 quote.is_active = data['is_active']
             db.session.commit()
+            try:
+                storage.upsert_quote(quote.to_dict())
+            except Exception as st_err:
+                print(f"⚠️ [JSON storage quote warning]: {st_err}")
             return jsonify({'message': 'تم تحديث المقولة بنجاح', 'quote': quote.to_dict()})
         except Exception as e:
             db.session.rollback()
@@ -1384,6 +1397,10 @@ def admin_manage_quote(quote_id):
         try:
             db.session.delete(quote)
             db.session.commit()
+            try:
+                storage.delete_quote(quote_id)
+            except Exception as st_err:
+                print(f"⚠️ [JSON storage quote delete warning]: {st_err}")
             return jsonify({'message': 'تم حذف المقولة بنجاح'})
         except Exception as e:
             db.session.rollback()
@@ -1713,6 +1730,10 @@ def admin_manage_institutions():
             db.session.commit()
             d = inst.to_dict()
             d['rooms_count'] = 0
+            try:
+                storage.upsert_institution(d)
+            except Exception as st_err:
+                print(f"⚠️ [JSON storage inst post warning]: {st_err}")
             return jsonify({
                 'success': True,
                 'message': f'تمت إضافة مؤسسة "{name}" وحفظ كافة بياناتها بنجاح في قاعدة البيانات',
@@ -1760,6 +1781,10 @@ def admin_manage_single_institution(inst_id):
             inst_name = inst.name
             db.session.delete(inst)
             db.session.commit()
+            try:
+                storage.delete_institution(inst_id)
+            except Exception as st_err:
+                print(f"⚠️ [JSON storage inst delete warning]: {st_err}")
             return jsonify({
                 'success': True,
                 'message': f'تم حذف مؤسسة "{inst_name}" بنجاح نهائياً من قاعدة البيانات'
@@ -1894,6 +1919,10 @@ def register_institution():
         new_inst.set_password(password)
         db.session.add(new_inst)
         db.session.commit()
+        try:
+            storage.upsert_institution(new_inst.to_dict())
+        except Exception as st_err:
+            print(f"⚠️ [JSON storage register inst warning]: {st_err}")
 
         return jsonify({
             'success': True,
@@ -1938,3 +1967,139 @@ def login_institution():
         'message': f'مرحباً بك مجدداً في {inst.name}',
         'institution': inst.to_dict()
     })
+
+
+# ==============================================================================
+# خدمات وإدارة التخزين الاحتياطي وملفات JSON (JSON Storage & Backup APIs)
+# ==============================================================================
+
+@api_blueprint.route('/admin/storage/status', methods=['GET'])
+@require_role(['admin', 'host'])
+def admin_storage_status():
+    """تقرير تفصيلي عن حالة تخزين ملفات JSON والقرص الدائم وبيئة Render"""
+    try:
+        diag = storage.get_storage_diagnostic()
+        return jsonify(diag)
+    except Exception as e:
+        return jsonify({'status': 'error', 'error': str(e)}), 500
+
+
+@api_blueprint.route('/admin/storage/export-all', methods=['GET'])
+@require_role(['admin', 'host'])
+def admin_storage_export_all():
+    """تصدير كامل بيانات المنصة في ملف JSON واحد للحفظ والأرشفة المضمونة"""
+    try:
+        data = storage.export_full_backup()
+        return jsonify(data)
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@api_blueprint.route('/admin/storage/import-all', methods=['POST'])
+@require_role(['admin', 'host'])
+def admin_storage_import_all():
+    """استيراد واسترجاع كامل بيانات المنصة من ملف JSON"""
+    try:
+        backup_data = request.get_json() or {}
+        models_dict = {
+            'Institution': Institution,
+            'Quote': Quote,
+            'Room': Room,
+            'Player': Player,
+            'Answer': Answer,
+            'Game': Game
+        }
+        counts = storage.import_full_backup(backup_data, db.session, models_dict)
+        return jsonify({
+            'success': True,
+            'message': 'تم استيراد كافة البيانات بنجاح في ملفات JSON وقاعدة البيانات',
+            'counts': counts
+        })
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@api_blueprint.route('/admin/storage/quotes/export', methods=['GET'])
+@require_role(['admin', 'host'])
+def admin_export_quotes_json():
+    """تصدير ملف quotes.json للمقولات"""
+    quotes = storage.load_quotes()
+    return jsonify(quotes)
+
+
+@api_blueprint.route('/admin/storage/quotes/import', methods=['POST'])
+@require_role(['admin', 'host'])
+def admin_import_quotes_json():
+    """استيراد مقولات من ملف JSON وتحديثها في ملفات JSON وقاعدة البيانات"""
+    try:
+        quotes_data = request.get_json()
+        if not isinstance(quotes_data, list):
+            return jsonify({'success': False, 'error': 'البيانات يجب أن تكون قائمة JSON'}), 400
+        storage.save_quotes(quotes_data)
+        storage.sync_json_to_db(db.session, {'Quote': Quote})
+        return jsonify({
+            'success': True,
+            'message': f'تم استيراد {len(quotes_data)} مقولة بنجاح',
+            'count': len(quotes_data)
+        })
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@api_blueprint.route('/admin/storage/institutions/export', methods=['GET'])
+@require_role(['admin', 'host'])
+def admin_export_institutions_json():
+    """تصدير ملف institutions.json للمؤسسات"""
+    insts = storage.load_institutions()
+    return jsonify(insts)
+
+
+@api_blueprint.route('/admin/storage/players/export', methods=['GET'])
+@require_role(['admin', 'host'])
+def admin_export_players_json():
+    """تصدير ملف players.json للاعبين"""
+    players = storage.load_players()
+    return jsonify(players)
+
+
+@api_blueprint.route('/admin/storage/answers/export', methods=['GET'])
+@require_role(['admin', 'host'])
+def admin_export_answers_json():
+    """تصدير ملف answers.json للإجابات والنتائج"""
+    answers = storage.load_answers()
+    return jsonify(answers)
+
+
+@api_blueprint.route('/admin/storage/rooms/export', methods=['GET'])
+@require_role(['admin', 'host'])
+def admin_export_rooms_json():
+    """تصدير ملف rooms.json للغرف والأنشطة"""
+    rooms = storage.load_rooms()
+    return jsonify(rooms)
+
+
+@api_blueprint.route('/admin/storage/games/export', methods=['GET'])
+@require_role(['admin', 'host'])
+def admin_export_games_json():
+    """تصدير ملف games.json للألعاب التاريخية"""
+    games = storage.load_games()
+    return jsonify(games)
+
+
+@api_blueprint.route('/admin/storage/settings', methods=['GET', 'POST'])
+@require_role(['admin', 'host'])
+def admin_storage_settings():
+    """قراءة وتعديل إعدادات المنصة وملف settings.json (بما فيها فترة التجربة 7 أيام)"""
+    if request.method == 'POST':
+        new_s = request.get_json() or {}
+        ok = storage.save_settings(new_s)
+        return jsonify({'success': ok, 'settings': storage.load_settings()})
+    return jsonify(storage.load_settings())
+
+
+@api_blueprint.route('/system/trial-status', methods=['GET'])
+def get_system_trial_status():
+    """استعلام عام عن حالة فترة التجربة المجانية (7 أيام) والاشتراك"""
+    return jsonify(storage.get_trial_info())

@@ -7,7 +7,7 @@ except ImportError:
     from datetime import timezone
     UTC = timezone.utc
 
-from . import db
+from . import db, storage
 from .models import Room, Player, Answer
 from .game_logic import calculate_word_price, scramble_word, get_letter_images, get_letter_order, normalize_arabic_text
 
@@ -209,6 +209,11 @@ def register_socket_events(socketio):
 
             db.session.commit()
             answer_id = answer.id
+            try:
+                storage.upsert_answer(answer.to_dict())
+                storage.upsert_player(player.to_dict())
+            except Exception as st_err:
+                print(f"⚠️ [JSON storage socket submit warning]: {st_err}", flush=True)
             print(f"💾 [Socket حفظ الإجابة] تم حفظ إجابة {player_name}: '{submitted_word}' (غرفة: {room_code}, معرّف: {answer_id})", flush=True)
         except Exception as e:
             db.session.rollback()
@@ -308,6 +313,11 @@ def register_socket_events(socketio):
                     answer.submitted_word = submitted_word
 
             db.session.commit()
+            try:
+                if answer:
+                    storage.upsert_answer(answer.to_dict())
+            except Exception as st_err:
+                print(f"⚠️ [JSON storage socket eval warning]: {st_err}", flush=True)
             print(f"💾 [Socket حفظ التقييم] تم حفظ نتيجة {player_name}: {final_score} نقطة (قرار: {word_decision})", flush=True)
         except Exception as e:
             db.session.rollback()
@@ -382,6 +392,10 @@ def register_socket_events(socketio):
                             a.is_winner = True
 
                     db.session.commit()
+                    try:
+                        storage.sync_db_to_json(db.session, {'Answer': Answer})
+                    except Exception as st_err:
+                        print(f"⚠️ [JSON storage socket winners warning]: {st_err}", flush=True)
                     print(f"👑 [Socket حفظ الفائزين] تم تثبيت نتائج وفائزي الغرفة {room_code} في قاعدة البيانات", flush=True)
         except Exception as e:
             db.session.rollback()
