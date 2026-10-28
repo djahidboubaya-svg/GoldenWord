@@ -1105,10 +1105,11 @@ def save_score(room_code):
         data = request.get_json() or {}
         player_name = str(data.get('player_name', '')).strip()
         submitted_word = str(data.get('submitted_word', '')).strip()
-        final_score = int(data.get('final_score', 0))
-        suggested_price = int(data.get('suggested_price', 0))
-        word_decision = str(data.get('word_decision', 'accepted')).lower()
-        price_correct = bool(data.get('price_correct', False))
+        final_score = int(data.get('final_score') or data.get('score') or 0)
+        suggested_price = int(data.get('suggested_price') or data.get('price') or 0)
+        word_decision = str(data.get('word_decision') or data.get('decision') or 'accepted').lower()
+        raw_price_correct = data.get('price_correct') if 'price_correct' in data else data.get('is_price_correct')
+        price_correct = bool(raw_price_correct) if raw_price_correct is not None else False
 
         room = Room.query.filter_by(room_code=room_code.strip().upper()).first()
         if not room:
@@ -1116,19 +1117,31 @@ def save_score(room_code):
             db.session.add(room)
             db.session.commit()
 
-        player = Player.query.filter_by(name=player_name, game_id=room.id).first()
+        player = Player.query.filter(
+            (Player.name == player_name) & 
+            ((Player.game_id == room.id) | (Player.game_id.is_(None)))
+        ).first()
         if not player:
             player = Player(name=player_name, game_id=room.id)
             db.session.add(player)
             db.session.commit()
+        elif player.game_id != room.id:
+            player.game_id = room.id
+            db.session.commit()
 
         calculated_price = calculate_word_price(submitted_word, room.language)
+        scrambled = room.scrambled_letters or scramble_word(submitted_word) or submitted_word
 
-        answer = Answer.query.filter_by(
-            player_id=player.id,
-            game_id=room.id,
-            submitted_word=submitted_word
-        ).first()
+        answer = Answer.query.filter(
+            (Answer.player_id == player.id) &
+            ((Answer.game_id == room.id) | (Answer.room_code == room.room_code))
+        ).order_by(Answer.id.desc()).first()
+
+        if not answer and submitted_word:
+            answer = Answer.query.filter(
+                (Answer.room_code == room.room_code) &
+                (Answer.submitted_word == submitted_word)
+            ).order_by(Answer.id.desc()).first()
 
         if not answer:
             answer = Answer(
@@ -1144,17 +1157,24 @@ def save_score(room_code):
                 is_valid=(word_decision == 'accepted'),
                 uses_valid_letters=price_correct,
                 language=room.language,
-                scrambled_letters=scramble_word(submitted_word)
+                scrambled_letters=scrambled
             )
             db.session.add(answer)
         else:
-            answer.suggested_price = suggested_price
-            answer.calculated_price = calculated_price
+            answer.player_id = player.id
+            answer.game_id = room.id
+            answer.room_code = room.room_code
+            if submitted_word:
+                answer.submitted_word = submitted_word
+            answer.suggested_price = suggested_price or answer.suggested_price
+            answer.calculated_price = calculated_price or answer.calculated_price
             answer.final_score = final_score
             answer.is_word_accepted = (word_decision == 'accepted')
             answer.is_price_correct = price_correct
             answer.is_valid = (word_decision == 'accepted')
             answer.uses_valid_letters = price_correct
+            if not answer.scrambled_letters:
+                answer.scrambled_letters = scrambled
 
         db.session.commit()
 
@@ -1210,13 +1230,19 @@ def determine_winner(room_code):
     """فرز نتائج الغرفة، تعيين الترتيب، وتحديد الفائز"""
     try:
         room = Room.query.filter_by(room_code=room_code.strip().upper()).first_or_404()
-        answers = Answer.query.filter_by(game_id=room.id).all()
+        answers = Answer.query.filter(
+            (Answer.game_id == room.id) | (Answer.room_code == room.room_code)
+        ).all()
 
         if not answers:
             return jsonify({'success': False, 'error': 'لا توجد إجابات لتقييمها'}), 400
 
-        # تصفير حالة الفوز السابقة
+        # تصفير وتأكيد روابط الغرفة
         for a in answers:
+            if not a.game_id:
+                a.game_id = room.id
+            if not a.room_code:
+                a.room_code = room.room_code
             a.is_winner = False
             a.player_rank = None
 
@@ -1257,8 +1283,9 @@ def get_final_results(room_code):
     if not room:
         return jsonify({'success': False, 'error': 'الغرفة غير موجودة'}), 404
 
-    answers = Answer.query.filter_by(game_id=room.id)\
-        .order_by(Answer.final_score.desc()).all()
+    answers = Answer.query.filter(
+        (Answer.game_id == room.id) | (Answer.room_code == room.room_code)
+    ).order_by(Answer.final_score.desc()).all()
 
     results = []
     winner_data = None

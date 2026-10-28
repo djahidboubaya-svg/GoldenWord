@@ -4167,8 +4167,13 @@
             // توافق برمجي
         }
 
-        function handleDeclareFinalWinnerOnly() {
+        async function handleDeclareFinalWinnerOnly() {
             triggerHaptic();
+            if (activeRoom) {
+                try {
+                    await fetch(`/api/game/determine-winner/${activeRoom}`, { method: 'POST' });
+                } catch(e) { console.warn(e); }
+            }
             openPodiumModal();
             sendStageCommand('announce_winners', { room_code: activeRoom });
             sendDashboardCommand('dashboard_announce_winners', { room_code: activeRoom });
@@ -4887,8 +4892,13 @@
             showStageToast('🎯 تم كشف الكلمة الذهبية وسعرها على المسلاط والشاشة!');
         }
 
-        function handleRemoteDetermineWinner() {
+        async function handleRemoteDetermineWinner() {
             triggerHaptic();
+            if (activeRoom) {
+                try {
+                    await fetch(`/api/game/determine-winner/${activeRoom}`, { method: 'POST' });
+                } catch(e) { console.warn(e); }
+            }
             openPodiumModal();
             sendStageCommand('announce_winners', { room_code: activeRoom });
             sendDashboardCommand('dashboard_announce_winners', { room_code: activeRoom });
@@ -5252,6 +5262,35 @@
 
                 currentFinalScore = score;
                 currentFinalIsPriceCorrect = isPriceCorrect;
+
+                // حفظ فوري ومباشر في قاعدة البيانات بمجرد اتخاذ القرار لضمان عدم ضياع أي نتيجة
+                if (activeRoom) {
+                    const instantSavePayload = {
+                        player_name: currentEvalPlayer.player_name,
+                        submitted_word: currentEvalPlayer.submitted_word,
+                        suggested_price: suggestedPrice,
+                        final_score: score,
+                        word_decision: decision,
+                        price_correct: isPriceCorrect
+                    };
+                    fetch(`/api/save-score/${activeRoom}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(instantSavePayload)
+                    }).catch(e => console.warn('Instant score save warning:', e));
+
+                    if (typeof socket !== 'undefined' && socket) {
+                        socket.emit('host_evaluate_answer', {
+                            room_code: activeRoom,
+                            player_name: currentEvalPlayer.player_name,
+                            submitted_word: currentEvalPlayer.submitted_word,
+                            suggested_price: suggestedPrice,
+                            final_score: score,
+                            word_decision: decision,
+                            price_correct: isPriceCorrect
+                        });
+                    }
+                }
 
                 showFinalResultUI(
                     decision,
