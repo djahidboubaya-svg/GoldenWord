@@ -71,7 +71,7 @@ class Answer(db.Model):
     is_valid = db.Column(db.Boolean, default=False)
     uses_valid_letters = db.Column(db.Boolean, default=False)
     language = db.Column(db.String(10), default='ar')
-    scrambled_letters = db.Column(db.String(100), nullable=False)
+    scrambled_letters = db.Column(db.String(100), nullable=False, default='')
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
     player_rank = db.Column(db.Integer, nullable=True)
     is_winner = db.Column(db.Boolean, default=False)
@@ -212,4 +212,23 @@ class Institution(db.Model):
         }
 
 
-__all__ = ['Game', 'Player', 'Answer', 'Quote', 'Room', 'Institution']
+class SystemSetting(db.Model):
+    """
+    جدول إعدادات النظام وتتبع الاشتراك والتجربة المجانية
+    متوافق تماماً مع PostgreSQL في Supabase وSQLite
+    """
+    __tablename__ = 'system_settings'
+
+    key = db.Column(db.String(100), primary_key=True)
+    value = db.Column(db.JSON, nullable=False, default=dict)
+    updated_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC), onupdate=lambda: datetime.now(UTC))
+
+    def to_dict(self):
+        return {
+            'key': self.key,
+            'value': self.value,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None
+        }
+
+
+__all__ = ['Game', 'Player', 'Answer', 'Quote', 'Room', 'Institution', 'SystemSetting']

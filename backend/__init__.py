@@ -98,140 +98,149 @@ def create_app(config_class=Config):
         engineio_logger=config_class.SOCKETIO_ENGINEIO_LOGGER
     )
 
-    # إعداد قاعدة البيانات ووضع WAL لسرعة القراءة والكتابة المتزامنة
+    # إعداد قاعدة البيانات ودعم Supabase PostgreSQL و SQLite
     with app.app_context():
-        # نسخ احتياطي تلقائي قبل التهيئة
-        instance_folder = os.path.dirname(config_class.DB_PATH)
-        backup_database(str(config_class.DB_PATH), str(instance_folder))
+        is_sqlite = db.engine.dialect.name == 'sqlite'
 
-        # تفعيل وضع WAL في SQLite لمنع مشاكل قفل قاعدة البيانات أثناء تزامن المتسابقين
-        @event.listens_for(db.engine, "connect")
-        def set_sqlite_pragma(dbapi_connection, connection_record):
+        if is_sqlite:
+            # نسخ احتياطي تلقائي قبل التهيئة (بيئة SQLite فقط)
             try:
-                cursor = dbapi_connection.cursor()
-                cursor.execute("PRAGMA journal_mode=WAL")
-                cursor.execute("PRAGMA synchronous=NORMAL")
-                cursor.execute("PRAGMA busy_timeout=30000")
-                cursor.close()
+                instance_folder = os.path.dirname(config_class.DB_PATH)
+                backup_database(str(config_class.DB_PATH), str(instance_folder))
             except Exception:
                 pass
 
+            # تفعيل وضع WAL في SQLite لمنع مشاكل قفل قاعدة البيانات أثناء تزامن المتسابقين
+            @event.listens_for(db.engine, "connect")
+            def set_sqlite_pragma(dbapi_connection, connection_record):
+                try:
+                    cursor = dbapi_connection.cursor()
+                    cursor.execute("PRAGMA journal_mode=WAL")
+                    cursor.execute("PRAGMA synchronous=NORMAL")
+                    cursor.execute("PRAGMA busy_timeout=30000")
+                    cursor.close()
+                except Exception:
+                    pass
+        else:
+            print("🐘 [قاعدة البيانات] تم الاتصال بنجاح بقاعدة بيانات Supabase PostgreSQL السحابية.")
+
         # استيراد النماذج وإنشاء الجداول غير الموجودة
-        from .models import Room, Player, Answer, Quote, Game, Institution
+        from .models import Room, Player, Answer, Quote, Game, Institution, SystemSetting
         db.create_all()
 
         # فحص وتحديث هيكل الجداول بشكل آمن ومكتمل (Comprehensive Auto-migration)
         try:
-            with db.engine.connect() as conn:
-                # 1. ترقية جدول المقولات quote
-                q_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(quote)")).fetchall()}
-                if 'quote' in q_cols and 'text' not in q_cols:
-                    conn.execute(text("ALTER TABLE quote ADD COLUMN text VARCHAR(500)"))
-                    conn.execute(text("UPDATE quote SET text = quote WHERE text IS NULL OR text = ''"))
-                elif 'text' not in q_cols:
-                    conn.execute(text("ALTER TABLE quote ADD COLUMN text VARCHAR(500) DEFAULT ''"))
-
-                if 'language' not in q_cols:
-                    conn.execute(text("ALTER TABLE quote ADD COLUMN language VARCHAR(2) DEFAULT 'ar'"))
-                if 'category' not in q_cols:
-                    conn.execute(text("ALTER TABLE quote ADD COLUMN category VARCHAR(50) DEFAULT 'عام'"))
-                if 'author' not in q_cols:
-                    conn.execute(text("ALTER TABLE quote ADD COLUMN author VARCHAR(100) DEFAULT 'حكمة'"))
-                if 'age_group' not in q_cols:
-                    conn.execute(text("ALTER TABLE quote ADD COLUMN age_group VARCHAR(20) DEFAULT 'kids'"))
-                if 'is_active' not in q_cols:
-                    conn.execute(text("ALTER TABLE quote ADD COLUMN is_active BOOLEAN DEFAULT 1"))
-                if 'likes_count' not in q_cols:
-                    conn.execute(text("ALTER TABLE quote ADD COLUMN likes_count INTEGER DEFAULT 0"))
-                if 'views_count' not in q_cols:
-                    conn.execute(text("ALTER TABLE quote ADD COLUMN views_count INTEGER DEFAULT 0"))
-                if 'educational_level' not in q_cols:
-                    conn.execute(text("ALTER TABLE quote ADD COLUMN educational_level VARCHAR(50) DEFAULT 'التعليم المتوسط والابتدائي'"))
-                if 'created_at' not in q_cols:
-                    conn.execute(text("ALTER TABLE quote ADD COLUMN created_at DATETIME"))
-                    conn.execute(text("UPDATE quote SET created_at = CURRENT_TIMESTAMP WHERE created_at IS NULL"))
-
-                # ضمان عدم وجود قيم خالية (NULL) في الحقول الأساسية لجدول المقولات
-                conn.execute(text("UPDATE quote SET is_active = 1 WHERE is_active IS NULL"))
-                conn.execute(text("UPDATE quote SET likes_count = 0 WHERE likes_count IS NULL"))
-                conn.execute(text("UPDATE quote SET views_count = 0 WHERE views_count IS NULL"))
-                conn.execute(text("UPDATE quote SET language = 'ar' WHERE language IS NULL OR language = ''"))
-                conn.execute(text("UPDATE quote SET category = 'عام' WHERE category IS NULL OR category = ''"))
-                conn.execute(text("UPDATE quote SET author = 'حكمة' WHERE author IS NULL OR author = ''"))
-                conn.execute(text("UPDATE quote SET age_group = 'kids' WHERE age_group IS NULL OR age_group = ''"))
-                conn.execute(text("UPDATE quote SET educational_level = 'التعليم المتوسط والابتدائي' WHERE educational_level IS NULL OR educational_level = ''"))
-                if 'quote' in q_cols:
-                    conn.execute(text("UPDATE quote SET text = quote WHERE (text IS NULL OR text = '') AND (quote IS NOT NULL AND quote != '')"))
-
-                # 2. ترقية جدول الغرف room
-                r_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(room)")).fetchall()}
-                if 'room_name' not in r_cols:
-                    conn.execute(text("ALTER TABLE room ADD COLUMN room_name VARCHAR(100) DEFAULT ''"))
-                if 'quote' not in r_cols:
-                    conn.execute(text("ALTER TABLE room ADD COLUMN quote VARCHAR(500) DEFAULT ''"))
-                if 'target_word' not in r_cols:
-                    conn.execute(text("ALTER TABLE room ADD COLUMN target_word VARCHAR(50) DEFAULT ''"))
-                if 'scrambled_letters' not in r_cols:
-                    conn.execute(text("ALTER TABLE room ADD COLUMN scrambled_letters VARCHAR(200) DEFAULT ''"))
-                if 'letter_order' not in r_cols:
-                    conn.execute(text("ALTER TABLE room ADD COLUMN letter_order JSON DEFAULT '{}'"))
-                if 'language' not in r_cols:
-                    conn.execute(text("ALTER TABLE room ADD COLUMN language VARCHAR(2) DEFAULT 'ar'"))
-                if 'institution' not in r_cols:
-                    conn.execute(text("ALTER TABLE room ADD COLUMN institution VARCHAR(150) DEFAULT ''"))
-                if 'created_at' not in r_cols:
-                    conn.execute(text("ALTER TABLE room ADD COLUMN created_at DATETIME"))
-                    conn.execute(text("UPDATE room SET created_at = CURRENT_TIMESTAMP WHERE created_at IS NULL"))
-
-                # 3. ترقية جدول الإجابات answer
-                a_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(answer)")).fetchall()}
-                if 'room_code' not in a_cols:
-                    conn.execute(text("ALTER TABLE answer ADD COLUMN room_code VARCHAR(6)"))
-                if 'calculated_price' not in a_cols:
-                    conn.execute(text("ALTER TABLE answer ADD COLUMN calculated_price INTEGER DEFAULT 0"))
-                if 'final_score' not in a_cols:
-                    conn.execute(text("ALTER TABLE answer ADD COLUMN final_score INTEGER DEFAULT 0"))
-                if 'is_valid' not in a_cols:
-                    conn.execute(text("ALTER TABLE answer ADD COLUMN is_valid BOOLEAN DEFAULT 0"))
-                if 'uses_valid_letters' not in a_cols:
-                    conn.execute(text("ALTER TABLE answer ADD COLUMN uses_valid_letters BOOLEAN DEFAULT 0"))
-                if 'language' not in a_cols:
-                    conn.execute(text("ALTER TABLE answer ADD COLUMN language VARCHAR(10) DEFAULT 'ar'"))
-                if 'scrambled_letters' not in a_cols:
-                    conn.execute(text("ALTER TABLE answer ADD COLUMN scrambled_letters VARCHAR(100) DEFAULT ''"))
-                if 'player_rank' not in a_cols:
-                    conn.execute(text("ALTER TABLE answer ADD COLUMN player_rank INTEGER"))
-                if 'is_winner' not in a_cols:
-                    conn.execute(text("ALTER TABLE answer ADD COLUMN is_winner BOOLEAN DEFAULT 0"))
-                if 'is_word_accepted' not in a_cols:
-                    conn.execute(text("ALTER TABLE answer ADD COLUMN is_word_accepted BOOLEAN"))
-                if 'is_price_correct' not in a_cols:
-                    conn.execute(text("ALTER TABLE answer ADD COLUMN is_price_correct BOOLEAN"))
-                if 'created_at' not in a_cols:
-                    conn.execute(text("ALTER TABLE answer ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP"))
-
-                # 4. ترقية جدول اللاعبين player
-                p_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(player)")).fetchall()}
-                if 'email' not in p_cols:
-                    conn.execute(text("ALTER TABLE player ADD COLUMN email VARCHAR(100)"))
-                if 'created_at' not in p_cols:
-                    conn.execute(text("ALTER TABLE player ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP"))
-
-                # 5. ترقية وضمان وجود جدول المؤسسات institution
-                conn.execute(text("""
-                    CREATE TABLE IF NOT EXISTS institution (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT,
-                        name VARCHAR(150) NOT NULL,
-                        type VARCHAR(50) NOT NULL DEFAULT 'educational',
-                        username VARCHAR(100) UNIQUE NOT NULL,
-                        password_hash VARCHAR(255) NOT NULL,
-                        email VARCHAR(120) DEFAULT '',
-                        role VARCHAR(50) NOT NULL DEFAULT 'teacher',
-                        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-                    )
-                """))
-
-                conn.commit()
+            if is_sqlite:
+                with db.engine.connect() as conn:
+                    # 1. ترقية جدول المقولات quote
+                    q_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(quote)")).fetchall()}
+                    if 'quote' in q_cols and 'text' not in q_cols:
+                        conn.execute(text("ALTER TABLE quote ADD COLUMN text VARCHAR(500)"))
+                        conn.execute(text("UPDATE quote SET text = quote WHERE text IS NULL OR text = ''"))
+                    elif 'text' not in q_cols:
+                        conn.execute(text("ALTER TABLE quote ADD COLUMN text VARCHAR(500) DEFAULT ''"))
+    
+                    if 'language' not in q_cols:
+                        conn.execute(text("ALTER TABLE quote ADD COLUMN language VARCHAR(2) DEFAULT 'ar'"))
+                    if 'category' not in q_cols:
+                        conn.execute(text("ALTER TABLE quote ADD COLUMN category VARCHAR(50) DEFAULT 'عام'"))
+                    if 'author' not in q_cols:
+                        conn.execute(text("ALTER TABLE quote ADD COLUMN author VARCHAR(100) DEFAULT 'حكمة'"))
+                    if 'age_group' not in q_cols:
+                        conn.execute(text("ALTER TABLE quote ADD COLUMN age_group VARCHAR(20) DEFAULT 'kids'"))
+                    if 'is_active' not in q_cols:
+                        conn.execute(text("ALTER TABLE quote ADD COLUMN is_active BOOLEAN DEFAULT 1"))
+                    if 'likes_count' not in q_cols:
+                        conn.execute(text("ALTER TABLE quote ADD COLUMN likes_count INTEGER DEFAULT 0"))
+                    if 'views_count' not in q_cols:
+                        conn.execute(text("ALTER TABLE quote ADD COLUMN views_count INTEGER DEFAULT 0"))
+                    if 'educational_level' not in q_cols:
+                        conn.execute(text("ALTER TABLE quote ADD COLUMN educational_level VARCHAR(50) DEFAULT 'التعليم المتوسط والابتدائي'"))
+                    if 'created_at' not in q_cols:
+                        conn.execute(text("ALTER TABLE quote ADD COLUMN created_at DATETIME"))
+                        conn.execute(text("UPDATE quote SET created_at = CURRENT_TIMESTAMP WHERE created_at IS NULL"))
+    
+                    # ضمان عدم وجود قيم خالية (NULL) في الحقول الأساسية لجدول المقولات
+                    conn.execute(text("UPDATE quote SET is_active = 1 WHERE is_active IS NULL"))
+                    conn.execute(text("UPDATE quote SET likes_count = 0 WHERE likes_count IS NULL"))
+                    conn.execute(text("UPDATE quote SET views_count = 0 WHERE views_count IS NULL"))
+                    conn.execute(text("UPDATE quote SET language = 'ar' WHERE language IS NULL OR language = ''"))
+                    conn.execute(text("UPDATE quote SET category = 'عام' WHERE category IS NULL OR category = ''"))
+                    conn.execute(text("UPDATE quote SET author = 'حكمة' WHERE author IS NULL OR author = ''"))
+                    conn.execute(text("UPDATE quote SET age_group = 'kids' WHERE age_group IS NULL OR age_group = ''"))
+                    conn.execute(text("UPDATE quote SET educational_level = 'التعليم المتوسط والابتدائي' WHERE educational_level IS NULL OR educational_level = ''"))
+                    if 'quote' in q_cols:
+                        conn.execute(text("UPDATE quote SET text = quote WHERE (text IS NULL OR text = '') AND (quote IS NOT NULL AND quote != '')"))
+    
+                    # 2. ترقية جدول الغرف room
+                    r_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(room)")).fetchall()}
+                    if 'room_name' not in r_cols:
+                        conn.execute(text("ALTER TABLE room ADD COLUMN room_name VARCHAR(100) DEFAULT ''"))
+                    if 'quote' not in r_cols:
+                        conn.execute(text("ALTER TABLE room ADD COLUMN quote VARCHAR(500) DEFAULT ''"))
+                    if 'target_word' not in r_cols:
+                        conn.execute(text("ALTER TABLE room ADD COLUMN target_word VARCHAR(50) DEFAULT ''"))
+                    if 'scrambled_letters' not in r_cols:
+                        conn.execute(text("ALTER TABLE room ADD COLUMN scrambled_letters VARCHAR(200) DEFAULT ''"))
+                    if 'letter_order' not in r_cols:
+                        conn.execute(text("ALTER TABLE room ADD COLUMN letter_order JSON DEFAULT '{}'"))
+                    if 'language' not in r_cols:
+                        conn.execute(text("ALTER TABLE room ADD COLUMN language VARCHAR(2) DEFAULT 'ar'"))
+                    if 'institution' not in r_cols:
+                        conn.execute(text("ALTER TABLE room ADD COLUMN institution VARCHAR(150) DEFAULT ''"))
+                    if 'created_at' not in r_cols:
+                        conn.execute(text("ALTER TABLE room ADD COLUMN created_at DATETIME"))
+                        conn.execute(text("UPDATE room SET created_at = CURRENT_TIMESTAMP WHERE created_at IS NULL"))
+    
+                    # 3. ترقية جدول الإجابات answer
+                    a_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(answer)")).fetchall()}
+                    if 'room_code' not in a_cols:
+                        conn.execute(text("ALTER TABLE answer ADD COLUMN room_code VARCHAR(6)"))
+                    if 'calculated_price' not in a_cols:
+                        conn.execute(text("ALTER TABLE answer ADD COLUMN calculated_price INTEGER DEFAULT 0"))
+                    if 'final_score' not in a_cols:
+                        conn.execute(text("ALTER TABLE answer ADD COLUMN final_score INTEGER DEFAULT 0"))
+                    if 'is_valid' not in a_cols:
+                        conn.execute(text("ALTER TABLE answer ADD COLUMN is_valid BOOLEAN DEFAULT 0"))
+                    if 'uses_valid_letters' not in a_cols:
+                        conn.execute(text("ALTER TABLE answer ADD COLUMN uses_valid_letters BOOLEAN DEFAULT 0"))
+                    if 'language' not in a_cols:
+                        conn.execute(text("ALTER TABLE answer ADD COLUMN language VARCHAR(10) DEFAULT 'ar'"))
+                    if 'scrambled_letters' not in a_cols:
+                        conn.execute(text("ALTER TABLE answer ADD COLUMN scrambled_letters VARCHAR(100) DEFAULT ''"))
+                    if 'player_rank' not in a_cols:
+                        conn.execute(text("ALTER TABLE answer ADD COLUMN player_rank INTEGER"))
+                    if 'is_winner' not in a_cols:
+                        conn.execute(text("ALTER TABLE answer ADD COLUMN is_winner BOOLEAN DEFAULT 0"))
+                    if 'is_word_accepted' not in a_cols:
+                        conn.execute(text("ALTER TABLE answer ADD COLUMN is_word_accepted BOOLEAN"))
+                    if 'is_price_correct' not in a_cols:
+                        conn.execute(text("ALTER TABLE answer ADD COLUMN is_price_correct BOOLEAN"))
+                    if 'created_at' not in a_cols:
+                        conn.execute(text("ALTER TABLE answer ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP"))
+    
+                    # 4. ترقية جدول اللاعبين player
+                    p_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(player)")).fetchall()}
+                    if 'email' not in p_cols:
+                        conn.execute(text("ALTER TABLE player ADD COLUMN email VARCHAR(100)"))
+                    if 'created_at' not in p_cols:
+                        conn.execute(text("ALTER TABLE player ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP"))
+    
+                    # 5. ترقية وضمان وجود جدول المؤسسات institution
+                    conn.execute(text("""
+                        CREATE TABLE IF NOT EXISTS institution (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            name VARCHAR(150) NOT NULL,
+                            type VARCHAR(50) NOT NULL DEFAULT 'educational',
+                            username VARCHAR(100) UNIQUE NOT NULL,
+                            password_hash VARCHAR(255) NOT NULL,
+                            email VARCHAR(120) DEFAULT '',
+                            role VARCHAR(50) NOT NULL DEFAULT 'teacher',
+                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                        )
+                    """))
+    
+                    conn.commit()
                 print("✅ [قاعدة البيانات] تم التحقق من سلامة واكتمال جميع حقول الجداول بنجاح.")
         except Exception as mig_err:
             print(f"ℹ️ [ملاحظة في تحديث هيكل الجداول] {mig_err}")

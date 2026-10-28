@@ -853,7 +853,8 @@ def submit_answer_generic():
         is_word_accepted=is_valid,
         is_price_correct=is_correct,
         is_valid=is_valid,
-        language=room.language
+        language=room.language,
+        scrambled_letters=room.scrambled_letters or ''
     )
     db.session.add(answer)
     db.session.commit()

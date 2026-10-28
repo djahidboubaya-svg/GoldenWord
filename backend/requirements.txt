@@ -9,6 +9,7 @@ click==8.2.1
 Flask-SQLAlchemy==3.1.1
 SQLAlchemy==2.0.42
 greenlet==3.2.4  # مطلوب لـ SQLAlchemy مع async
+psycopg2-binary>=2.9.9  # Supabase / PostgreSQL support
 
 # WebSockets & Real-time
 Flask-SocketIO==5.5.1a

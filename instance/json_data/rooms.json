@@ -194,5 +194,122 @@
     },
     "language": "ar",
     "created_at": "2026-10-28T14:07:36.505836"
+  },
+  {
+    "id": 14,
+    "room_code": "3246",
+    "room_name": "نهائي مسابقة الكلمة الذهبية",
+    "institution": "",
+    "quote": "",
+    "target_word": "نور",
+    "scrambled_letters": "ونر",
+    "letter_order": {
+      "و": 27,
+      "ن": 25,
+      "ر": 10
+    },
+    "language": "ar",
+    "created_at": "2026-10-28T20:19:45.393308"
+  },
+  {
+    "id": 15,
+    "room_code": "9136",
+    "room_name": "غرفة الاختبار",
+    "institution": "",
+    "quote": "",
+    "target_word": "تفوق",
+    "scrambled_letters": "تفقو",
+    "letter_order": {
+      "ت": 3,
+      "ف": 20,
+      "ق": 21,
+      "و": 27
+    },
+    "language": "ar",
+    "created_at": "2026-10-28T20:19:45.408514"
+  },
+  {
+    "id": 16,
+    "room_code": "9486",
+    "room_name": "غرفة الأسئلة",
+    "institution": "",
+    "quote": "",
+    "target_word": "السؤال",
+    "scrambled_letters": "لاسؤلا",
+    "letter_order": {
+      "ل": 23,
+      "ا": 1,
+      "س": 12,
+      "ؤ": 33
+    },
+    "language": "ar",
+    "created_at": "2026-10-28T20:19:45.418786"
+  },
+  {
+    "id": 17,
+    "room_code": "4479",
+    "room_name": "غرفة التتويج",
+    "institution": "",
+    "quote": "",
+    "target_word": "حكمة",
+    "scrambled_letters": "ةحمك",
+    "letter_order": {
+      "ة": 30,
+      "ح": 6,
+      "م": 24,
+      "ك": 22
+    },
+    "language": "ar",
+    "created_at": "2026-10-28T20:19:45.428942"
+  },
+  {
+    "id": 18,
+    "room_code": "5752",
+    "room_name": "نهائي مسابقة الكلمة الذهبية",
+    "institution": "",
+    "quote": "",
+    "target_word": "كتاب",
+    "scrambled_letters": "باكت",
+    "letter_order": {
+      "ب": 2,
+      "ا": 1,
+      "ك": 22,
+      "ت": 3
+    },
+    "language": "ar",
+    "created_at": "2026-10-28T20:19:45.441497"
+  },
+  {
+    "id": 19,
+    "room_code": "2151",
+    "room_name": "غرفة الاختبار",
+    "institution": "",
+    "quote": "",
+    "target_word": "كتاب",
+    "scrambled_letters": "تابك",
+    "letter_order": {
+      "ت": 3,
+      "ا": 1,
+      "ب": 2,
+      "ك": 22
+    },
+    "language": "ar",
+    "created_at": "2026-10-28T20:19:45.451655"
+  },
+  {
+    "id": 20,
+    "room_code": "4968",
+    "room_name": "غرفة الأسئلة",
+    "institution": "",
+    "quote": "",
+    "target_word": "وطن",
+    "scrambled_letters": "طنو",
+    "letter_order": {
+      "ط": 16,
+      "ن": 25,
+      "و": 27
+    },
+    "language": "ar",
+    "created_at": "2026-10-28T20:19:45.457577"
   }
 ]

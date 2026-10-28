@@ -42,7 +42,7 @@ class Config:
     HOST = os.getenv("FLASK_HOST", "0.0.0.0")
     PORT = int(os.getenv("PORT") or os.getenv("FLASK_PORT") or 5000)
 
-    # إعدادات قاعدة البيانات ودعم الأقراص السحابية الدائمة (Persistent Disks)
+    # إعدادات قاعدة البيانات ودعم Supabase PostgreSQL والأقراص السحابية الدائمة (Persistent Disks)
     if os.getenv("DATA_DIR"):
         instance_dir = Path(os.getenv("DATA_DIR"))
     elif getattr(sys, 'frozen', False):
@@ -55,16 +55,38 @@ class Config:
     JSON_DATA_DIR = instance_dir / "json_data"
     JSON_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-    SQLALCHEMY_DATABASE_URI = f"sqlite:///{DB_PATH.resolve().as_posix()}"
-    SQLALCHEMY_TRACK_MODIFICATIONS = False
-    SQLALCHEMY_ENGINE_OPTIONS = {
-        'pool_pre_ping': True,
-        'pool_recycle': 3600,
-        'connect_args': {
-            'check_same_thread': False,
-            'timeout': 30  # مهلة كافية لمنع أخطاء قفل قاعدة البيانات في SQLite
+    # التحقق من وجود رابط اتصال Supabase / PostgreSQL
+    raw_db_url = os.getenv("DATABASE_URL") or os.getenv("SUPABASE_DATABASE_URL")
+    if raw_db_url and ("postgres://" in raw_db_url or "postgresql://" in raw_db_url):
+        # SQLAlchemy 2.0 يتطلب بادئة postgresql:// بدلاً من postgres:// القديمة
+        if raw_db_url.startswith("postgres://"):
+            raw_db_url = raw_db_url.replace("postgres://", "postgresql://", 1)
+        
+        SQLALCHEMY_DATABASE_URI = raw_db_url
+        IS_POSTGRES = True
+        SQLALCHEMY_ENGINE_OPTIONS = {
+            'pool_pre_ping': True,
+            'pool_recycle': 300,
+            'pool_size': int(os.getenv("DB_POOL_SIZE", "10")),
+            'max_overflow': int(os.getenv("DB_MAX_OVERFLOW", "20")),
+            'connect_args': {
+                'sslmode': os.getenv("DB_SSLMODE", "require"),
+                'connect_timeout': 15
+            }
         }
-    }
+    else:
+        SQLALCHEMY_DATABASE_URI = f"sqlite:///{DB_PATH.resolve().as_posix()}"
+        IS_POSTGRES = False
+        SQLALCHEMY_ENGINE_OPTIONS = {
+            'pool_pre_ping': True,
+            'pool_recycle': 3600,
+            'connect_args': {
+                'check_same_thread': False,
+                'timeout': 30  # مهلة كافية لمنع أخطاء قفل قاعدة البيانات في SQLite
+            }
+        }
+
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # إعدادات الأمان
     SECRET_KEY = os.getenv("SECRET_KEY") or "golden-one-secure-production-key-2026-tv-show"
@@ -113,4 +135,4 @@ class Config:
     DEBUG = os.getenv("FLASK_DEBUG", "False").lower() in ("true", "1", "t")
     TESTING = os.getenv("FLASK_TESTING", "False").lower() in ("true", "1", "t")
     TEMPLATES_AUTO_RELOAD = True
-    SEND_FILE_MAX_AGE_DEFAULT = 0
+    SEND_FILE_MAX_AGE_DEFAULT = 0

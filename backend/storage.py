@@ -613,24 +613,27 @@ def sync_json_to_db(db_session, models) -> dict:
             for it in json_rooms:
                 code = str(it.get('room_code', '')).upper()
                 r_id = it.get('id')
-                if code:
+                existing = None
+                if r_id:
+                    existing = Room.query.filter_by(id=r_id).first()
+                if not existing and code:
                     existing = Room.query.filter_by(room_code=code).first()
-                    if not existing:
-                        kwargs = {
-                            'room_code': code,
-                            'room_name': it.get('room_name', f'غرفة {code}'),
-                            'quote': it.get('quote', ''),
-                            'target_word': it.get('target_word', ''),
-                            'scrambled_letters': it.get('scrambled_letters', ''),
-                            'letter_order': it.get('letter_order', {}),
-                            'language': it.get('language', 'ar'),
-                            'institution': it.get('institution', '')
-                        }
-                        if r_id:
-                            kwargs['id'] = r_id
-                        r = Room(**kwargs)
-                        db_session.add(r)
-                        c += 1
+                if not existing and code:
+                    kwargs = {
+                        'room_code': code,
+                        'room_name': it.get('room_name', f'غرفة {code}'),
+                        'quote': it.get('quote', ''),
+                        'target_word': it.get('target_word', ''),
+                        'scrambled_letters': it.get('scrambled_letters', ''),
+                        'letter_order': it.get('letter_order', {}),
+                        'language': it.get('language', 'ar'),
+                        'institution': it.get('institution', '')
+                    }
+                    if r_id and not Room.query.filter_by(id=r_id).first():
+                        kwargs['id'] = r_id
+                    r = Room(**kwargs)
+                    db_session.add(r)
+                    c += 1
             if c > 0:
                 db_session.commit()
             restored['rooms'] = c
@@ -715,7 +718,22 @@ def sync_json_to_db(db_session, models) -> dict:
                 db_session.commit()
             restored['answers'] = c
 
-        print(f"📥 [Sync JSON->DB] Données restaurées dans SQLite: {restored}")
+        # Pour PostgreSQL (Supabase), réaligner les séquences SERIAL après l'insertion des identifiants existants
+        try:
+            bind = db_session.get_bind()
+            if bind and bind.dialect.name == 'postgresql':
+                from sqlalchemy import text
+                for tbl in ['institution', 'quote', 'room', 'game', 'player', 'answer']:
+                    try:
+                        db_session.execute(text(f"SELECT setval(pg_get_serial_sequence('{tbl}', 'id'), COALESCE((SELECT MAX(id) FROM {tbl}), 1), true);"))
+                        db_session.commit()
+                    except Exception:
+                        db_session.rollback()
+                print("🐘 [Supabase / PostgreSQL] تم ضبط سلاسل المفاتيح الأساسية (Sequences) بنجاح.")
+        except Exception as seq_err:
+            pass
+
+        print(f"📥 [Sync JSON->DB] Données restaurées dans la base de données: {restored}")
 
     except Exception as e:
         db_session.rollback()
@@ -765,11 +783,17 @@ def get_storage_diagnostic() -> dict:
                 pass
         files_info[col] = info
 
+    db_uri = getattr(Config, 'SQLALCHEMY_DATABASE_URI', '')
+    is_postgres = 'postgres' in str(db_uri).lower()
+    db_type = 'Supabase PostgreSQL' if is_postgres else 'SQLite Local'
+
     return {
         'status': 'healthy',
         'is_render': is_render,
         'has_persistent_disk': has_persistent_disk,
-        'storage_type': 'Render Persistent Disk' if (is_render and has_persistent_disk) else ('Local Disk (Persistent)' if not is_render else 'Render Ephemeral (Needs Disk Configuration)'),
+        'database_type': db_type,
+        'is_supabase_connected': is_postgres,
+        'storage_type': 'Supabase PostgreSQL' if is_postgres else ('Render Persistent Disk' if (is_render and has_persistent_disk) else ('Local Disk (Persistent)' if not is_render else 'Render Ephemeral (Needs Disk Configuration)')),
         'data_dir_env': data_dir_env,
         'storage_path': str(STORAGE_DIR.resolve()),
         'sqlite_db_path': str(Config.DB_PATH.resolve()),
