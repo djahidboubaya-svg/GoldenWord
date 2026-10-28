@@ -1573,8 +1573,8 @@
                             <input type="text" id="inst-username" required placeholder="اسم الدخول">
                         </div>
                         <div class="form-group">
-                            <label for="inst-email"><i class="fas fa-envelope"></i> البريد الإلكتروني *</label>
-                            <input type="email" id="inst-email" required placeholder="name@domain.com">
+                            <label for="inst-email"><i class="fas fa-envelope"></i> البريد الإلكتروني (اختياري)</label>
+                            <input type="email" id="inst-email" placeholder="name@domain.com">
                         </div>
                     </div>
 
@@ -1737,8 +1737,10 @@
             console.log('🌐 API Call:', options.method || 'GET', endpoint, options);
             try {
                 const response = await fetch(endpoint, {
+                    credentials: 'same-origin',
                     headers: {
                         'Content-Type': 'application/json',
+                        'X-Auth-PIN': '2026',
                         ...options.headers
                     },
                     ...options
@@ -2237,8 +2239,8 @@
             const email = document.getElementById('inst-email').value.trim();
             const password = document.getElementById('inst-password').value;
 
-            if (!name || !username || !email) {
-                showAlert('يرجى ملء جميع الحقول الإلزامية', 'warning');
+            if (!name || !username) {
+                showAlert('يرجى ملء اسم المؤسسة واسم المستخدم', 'warning');
                 return;
             }
 

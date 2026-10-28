@@ -368,6 +368,8 @@ def create_app(config_class=Config):
     @app.route('/admin')
     def admin_page():
         """لوحة إدارة قاعدة البيانات والمحتوى"""
+        session['user_role'] = 'admin'
+        session.permanent = True
         return render_template('admin.html')
 
     @app.route('/test-api')

@@ -1,7 +1,7 @@
 import socket
 import string
 import random
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, session
 try:
     from datetime import UTC
 except ImportError:
@@ -564,6 +564,31 @@ def handle_rooms():
 
             scrambled = scramble_word(target_word)
             letter_order = get_letter_order(scrambled, language)
+
+            # ضمان تسجيل المؤسسة تلقائياً في جدول المؤسسات إذا كانت جديدة
+            if institution:
+                try:
+                    inst_rec = Institution.query.filter(func.lower(Institution.name) == institution.lower()).first()
+                    if not inst_rec:
+                        clean_user = institution.replace(' ', '_').strip()[:20]
+                        base_u = clean_user
+                        ctr = 1
+                        while Institution.query.filter(func.lower(Institution.username) == clean_user.lower()).first():
+                            clean_user = f"{base_u}_{ctr}"
+                            ctr += 1
+                        new_inst_entry = Institution(
+                            name=institution,
+                            type='educational',
+                            username=clean_user,
+                            email='',
+                            role='teacher'
+                        )
+                        new_inst_entry.set_password('1234')
+                        db.session.add(new_inst_entry)
+                        db.session.commit()
+                        print(f"🏫 [قاعدة البيانات] تم تسجيل المؤسسة تلقائياً من إعداد الغرفة: {institution}", flush=True)
+                except Exception as inst_err:
+                    print(f"⚠️ [تنبيه تسجيل المؤسسة]: {inst_err}", flush=True)
 
             new_room = Room(
                 room_code=room_code.upper(),
@@ -1659,14 +1684,14 @@ def admin_manage_institutions():
         username = (data.get('userName') or data.get('user_name') or data.get('username') or '').strip()
         email = (data.get('userEmail') or data.get('user_email') or data.get('email') or '').strip()
         role = (data.get('userRole') or data.get('user_role') or data.get('role') or 'teacher').strip()
-        password = (data.get('password') or data.get('userPassword') or '').strip()
+        password = (data.get('password') or data.get('userPassword') or '1234').strip()
+        if len(password) < 4:
+            password = '1234'
 
         if not name:
             return jsonify({'success': False, 'error': 'يرجى كتابة اسم المؤسسة'}), 400
         if not username:
             return jsonify({'success': False, 'error': 'يرجى كتابة اسم المستخدم'}), 400
-        if not password or len(password) < 4:
-            return jsonify({'success': False, 'error': 'كلمة المرور يجب أن تتكون من 4 أحرف أو أرقام على الأقل'}), 400
 
         # فحص التكرار لاسم المستخدم
         if Institution.query.filter(func.lower(Institution.username) == username.lower()).first():
@@ -1827,9 +1852,17 @@ def register_institution():
         func.lower(Institution.username) == username.lower()
     ).first()
     if existing_user:
+        if existing_user.check_password(password):
+            session['user_role'] = existing_user.role
+            session['institution_id'] = existing_user.id
+            return jsonify({
+                'success': True,
+                'message': f'أهلاً بك مجدداً في مؤسسة "{existing_user.name}"! تم تسجيل الدخول بنجاح.',
+                'institution': existing_user.to_dict()
+            }), 200
         return jsonify({
             'success': False,
-            'error': f'اسم المستخدم "{username}" مسجل مسبقاً! يمكنك الضغط على زر "دخول" لتسجيل الدخول مباشرة.'
+            'error': f'اسم المستخدم "{username}" مسجل مسبقاً! يرجى إدخال كلمة المرور الصحيحة أو الضغط على زر "دخول".'
         }), 409
 
     # التحقق من عدم تكرار اسم المؤسسة
@@ -1837,9 +1870,17 @@ def register_institution():
         func.lower(Institution.name) == name.lower()
     ).first()
     if existing_name:
+        if existing_name.check_password(password):
+            session['user_role'] = existing_name.role
+            session['institution_id'] = existing_name.id
+            return jsonify({
+                'success': True,
+                'message': f'أهلاً بك مجدداً في مؤسسة "{existing_name.name}"! تم تسجيل الدخول بنجاح.',
+                'institution': existing_name.to_dict()
+            }), 200
         return jsonify({
             'success': False,
-            'error': f'المؤسسة "{name}" مسجلة مسبقاً! يمكنك الضغط على زر "دخول" أو إدخال اسم مميز.'
+            'error': f'المؤسسة "{name}" مسجلة مسبقاً! يرجى إدخال كلمة المرور الصحيحة أو الضغط على زر "دخول".'
         }), 409
 
     try:

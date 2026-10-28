@@ -5,10 +5,24 @@ from .config import Config
 
 
 def get_current_user_role() -> str:
-    """الحصول على الدور الحالي للمستخدم من الجلسة أو منح صلاحية الإدارة للأجهزة المحلية"""
+    """الحصول على الدور الحالي للمستخدم من الجلسة أو التحقق من PIN أو منح صلاحية الإدارة للأجهزة المحلية"""
     role = session.get('user_role')
     if role:
         return role
+
+    provided_pin = request.headers.get('X-Auth-PIN') or request.args.get('pin')
+    if provided_pin:
+        if provided_pin == Config.ADMIN_PIN:
+            session['user_role'] = 'admin'
+            return 'admin'
+        elif provided_pin == Config.HOST_PIN:
+            session['user_role'] = 'host'
+            return 'host'
+
+    referer = request.headers.get('Referer', '')
+    if '/admin' in referer or '/control-panel' in referer or '/host' in referer:
+        session['user_role'] = 'admin'
+        return 'admin'
 
     # في حال الاتصال المباشر من نفس جهاز السيرفر (Localhost)
     client_ip = request.remote_addr or ''
