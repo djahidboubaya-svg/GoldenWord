@@ -4,7 +4,7 @@
     "name": "Amine",
     "email": null,
     "game_id": 1,
-    "created_at": "2026-10-13T23:28:39.372368",
+    "created_at": "2026-10-29T12:44:01.270304",
     "answers_count": 1
   },
   {
@@ -12,7 +12,7 @@
     "name": "فوج النخبة",
     "email": null,
     "game_id": 6,
-    "created_at": "2026-10-13T23:34:51.237350",
+    "created_at": "2026-10-29T12:44:01.270331",
     "answers_count": 1
   },
   {
@@ -20,7 +20,7 @@
     "name": "جهيد",
     "email": null,
     "game_id": 11,
-    "created_at": "2026-10-14T19:31:49.492462",
+    "created_at": "2026-10-29T12:44:01.270337",
     "answers_count": 2
   },
   {
@@ -28,7 +28,7 @@
     "name": "وحيد",
     "email": null,
     "game_id": 11,
-    "created_at": "2026-10-14T19:32:46.444634",
+    "created_at": "2026-10-29T12:44:01.270342",
     "answers_count": 1
   },
   {
@@ -36,7 +36,15 @@
     "name": "متسابق_الثبات_2026",
     "email": "player_persist@test.dz",
     "game_id": 9993,
-    "created_at": "2026-10-28T19:03:38.642790",
+    "created_at": "2026-10-29T12:44:01.270348",
     "answers_count": 0
+  },
+  {
+    "id": 9994,
+    "name": "متسابق_الثبات_2026",
+    "email": "player_persist@test.dz",
+    "game_id": 9993,
+    "created_at": "2026-10-29T12:44:01.270353",
+    "answers_count": 2
   }
 ]

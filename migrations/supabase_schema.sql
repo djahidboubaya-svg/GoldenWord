@@ -142,33 +142,43 @@ ALTER TABLE answer ENABLE ROW LEVEL SECURITY;
 ALTER TABLE system_settings ENABLE ROW LEVEL SECURITY;
 
 -- Allow full access to backend service role
+DROP POLICY IF EXISTS "Backend service role full access on institution" ON institution;
 CREATE POLICY "Backend service role full access on institution" ON institution
     FOR ALL TO service_role USING (true) WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Backend service role full access on quote" ON quote;
 CREATE POLICY "Backend service role full access on quote" ON quote
     FOR ALL TO service_role USING (true) WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Backend service role full access on room" ON room;
 CREATE POLICY "Backend service role full access on room" ON room
     FOR ALL TO service_role USING (true) WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Backend service role full access on game" ON game;
 CREATE POLICY "Backend service role full access on game" ON game
     FOR ALL TO service_role USING (true) WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Backend service role full access on player" ON player;
 CREATE POLICY "Backend service role full access on player" ON player
     FOR ALL TO service_role USING (true) WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Backend service role full access on answer" ON answer;
 CREATE POLICY "Backend service role full access on answer" ON answer
     FOR ALL TO service_role USING (true) WITH CHECK (true);
 
+DROP POLICY IF EXISTS "Backend service role full access on system_settings" ON system_settings;
 CREATE POLICY "Backend service role full access on system_settings" ON system_settings
     FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 -- Allow public read access to quotes, active rooms, and trial settings
+DROP POLICY IF EXISTS "Public read access on active quotes" ON quote;
 CREATE POLICY "Public read access on active quotes" ON quote
     FOR SELECT TO anon, authenticated USING (is_active = true);
 
+DROP POLICY IF EXISTS "Public read access on rooms" ON room;
 CREATE POLICY "Public read access on rooms" ON room
     FOR SELECT TO anon, authenticated USING (true);
 
+DROP POLICY IF EXISTS "Public read access on public settings" ON system_settings;
 CREATE POLICY "Public read access on public settings" ON system_settings
     FOR SELECT TO anon, authenticated USING (true);

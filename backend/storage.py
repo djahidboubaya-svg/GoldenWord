@@ -545,30 +545,33 @@ def sync_json_to_db(db_session, models) -> dict:
         # 1. Institutions
         if Institution:
             json_insts = load_institutions()
+            existing_ids = {r[0] for r in db_session.query(Institution.id).all()}
+            existing_names = {r[0].lower() for r in db_session.query(Institution.name).all() if r[0]}
             c = 0
             for it in json_insts:
                 i_id = it.get('id')
-                existing = None
+                name = it.get('name', '')
+                if (i_id and i_id in existing_ids) or (name and name.lower() in existing_names):
+                    continue
+                kwargs = {
+                    'name': name,
+                    'type': it.get('type', 'educational'),
+                    'username': it.get('username', f"user_{c}_{i_id or 0}"),
+                    'email': it.get('email', ''),
+                    'role': it.get('role', 'teacher')
+                }
                 if i_id:
-                    existing = Institution.query.filter_by(id=i_id).first()
-                if not existing and it.get('name'):
-                    existing = Institution.query.filter_by(name=it.get('name')).first()
-                if not existing:
-                    kwargs = {
-                        'name': it.get('name', ''),
-                        'type': it.get('type', 'educational'),
-                        'username': it.get('username', f"user_{c}_{i_id or 0}"),
-                        'email': it.get('email', ''),
-                        'role': it.get('role', 'teacher')
-                    }
-                    if i_id:
-                        kwargs['id'] = i_id
-                    new_inst = Institution(**kwargs)
-                    new_inst.password_hash = it.get('password_hash', '')
-                    if not new_inst.password_hash:
-                        new_inst.set_password('1234')
-                    db_session.add(new_inst)
-                    c += 1
+                    kwargs['id'] = i_id
+                new_inst = Institution(**kwargs)
+                new_inst.password_hash = it.get('password_hash', '')
+                if not new_inst.password_hash:
+                    new_inst.set_password('1234')
+                db_session.add(new_inst)
+                if i_id:
+                    existing_ids.add(i_id)
+                if name:
+                    existing_names.add(name.lower())
+                c += 1
             if c > 0:
                 db_session.commit()
             restored['institutions'] = c
@@ -576,32 +579,32 @@ def sync_json_to_db(db_session, models) -> dict:
         # 2. Quotes
         if Quote:
             json_quotes = load_quotes()
+            existing_ids = {r[0] for r in db_session.query(Quote.id).all()}
+            existing_texts = {r[0] for r in db_session.query(Quote.text).all() if r[0]}
             c = 0
             for it in json_quotes:
                 text_val = it.get('text') or it.get('quote')
                 q_id = it.get('id')
-                existing = None
+                if not text_val or (q_id and q_id in existing_ids) or (text_val in existing_texts):
+                    continue
+                kwargs = {
+                    'text': text_val,
+                    'language': it.get('language', 'ar'),
+                    'category': it.get('category', 'عام'),
+                    'author': it.get('author', 'حكمة'),
+                    'age_group': it.get('age_group', 'kids'),
+                    'educational_level': it.get('educational_level', 'التعليم المتوسط والابتدائي'),
+                    'is_active': it.get('is_active', True),
+                    'likes_count': it.get('likes_count', 0),
+                    'views_count': it.get('views_count', 0)
+                }
                 if q_id:
-                    existing = Quote.query.filter_by(id=q_id).first()
-                if not existing and text_val:
-                    existing = Quote.query.filter_by(text=text_val).first()
-                if not existing and text_val:
-                    kwargs = {
-                        'text': text_val,
-                        'language': it.get('language', 'ar'),
-                        'category': it.get('category', 'عام'),
-                        'author': it.get('author', 'حكمة'),
-                        'age_group': it.get('age_group', 'kids'),
-                        'educational_level': it.get('educational_level', 'التعليم المتوسط والابتدائي'),
-                        'is_active': it.get('is_active', True),
-                        'likes_count': it.get('likes_count', 0),
-                        'views_count': it.get('views_count', 0)
-                    }
-                    if q_id:
-                        kwargs['id'] = q_id
-                    q = Quote(**kwargs)
-                    db_session.add(q)
-                    c += 1
+                    kwargs['id'] = q_id
+                    existing_ids.add(q_id)
+                existing_texts.add(text_val)
+                q = Quote(**kwargs)
+                db_session.add(q)
+                c += 1
             if c > 0:
                 db_session.commit()
             restored['quotes'] = c
@@ -609,31 +612,31 @@ def sync_json_to_db(db_session, models) -> dict:
         # 3. Rooms
         if Room:
             json_rooms = load_rooms()
+            existing_ids = {r[0] for r in db_session.query(Room.id).all()}
+            existing_codes = {r[0].upper() for r in db_session.query(Room.room_code).all() if r[0]}
             c = 0
             for it in json_rooms:
                 code = str(it.get('room_code', '')).upper()
                 r_id = it.get('id')
-                existing = None
+                if not code or (r_id and r_id in existing_ids) or (code in existing_codes):
+                    continue
+                kwargs = {
+                    'room_code': code,
+                    'room_name': it.get('room_name', f'غرفة {code}'),
+                    'quote': it.get('quote', ''),
+                    'target_word': it.get('target_word', ''),
+                    'scrambled_letters': it.get('scrambled_letters', ''),
+                    'letter_order': it.get('letter_order', {}),
+                    'language': it.get('language', 'ar'),
+                    'institution': it.get('institution', '')
+                }
                 if r_id:
-                    existing = Room.query.filter_by(id=r_id).first()
-                if not existing and code:
-                    existing = Room.query.filter_by(room_code=code).first()
-                if not existing and code:
-                    kwargs = {
-                        'room_code': code,
-                        'room_name': it.get('room_name', f'غرفة {code}'),
-                        'quote': it.get('quote', ''),
-                        'target_word': it.get('target_word', ''),
-                        'scrambled_letters': it.get('scrambled_letters', ''),
-                        'letter_order': it.get('letter_order', {}),
-                        'language': it.get('language', 'ar'),
-                        'institution': it.get('institution', '')
-                    }
-                    if r_id and not Room.query.filter_by(id=r_id).first():
-                        kwargs['id'] = r_id
-                    r = Room(**kwargs)
-                    db_session.add(r)
-                    c += 1
+                    kwargs['id'] = r_id
+                    existing_ids.add(r_id)
+                existing_codes.add(code)
+                r = Room(**kwargs)
+                db_session.add(r)
+                c += 1
             if c > 0:
                 db_session.commit()
             restored['rooms'] = c
@@ -641,22 +644,24 @@ def sync_json_to_db(db_session, models) -> dict:
         # 4. Games
         if Game:
             json_games = load_games()
+            existing_ids = {r[0] for r in db_session.query(Game.id).all()}
             c = 0
             for it in json_games:
                 g_id = it.get('id')
-                existing = Game.query.filter_by(id=g_id).first() if g_id else None
-                if not existing:
-                    kwargs = {
-                        'language': it.get('language', 'ar'),
-                        'quote': it.get('quote', ''),
-                        'target_word': it.get('target_word', ''),
-                        'scrambled_letters': it.get('scrambled_letters', '')
-                    }
-                    if g_id:
-                        kwargs['id'] = g_id
-                    g = Game(**kwargs)
-                    db_session.add(g)
-                    c += 1
+                if g_id and g_id in existing_ids:
+                    continue
+                kwargs = {
+                    'language': it.get('language', 'ar'),
+                    'quote': it.get('quote', ''),
+                    'target_word': it.get('target_word', ''),
+                    'scrambled_letters': it.get('scrambled_letters', '')
+                }
+                if g_id:
+                    kwargs['id'] = g_id
+                    existing_ids.add(g_id)
+                g = Game(**kwargs)
+                db_session.add(g)
+                c += 1
             if c > 0:
                 db_session.commit()
             restored['games'] = c
@@ -664,22 +669,28 @@ def sync_json_to_db(db_session, models) -> dict:
         # 5. Players
         if Player:
             json_players = load_players()
+            existing_ids = {r[0] for r in db_session.query(Player.id).all()}
+            all_game_ids = {r[0] for r in db_session.query(Game.id).all()} if Game else set()
             c = 0
             for it in json_players:
                 p_id = it.get('id')
                 name = it.get('name')
-                existing = Player.query.filter_by(id=p_id).first() if p_id else None
-                if not existing and name:
-                    kwargs = {
-                        'name': name,
-                        'email': it.get('email', ''),
-                        'game_id': it.get('game_id')
-                    }
-                    if p_id:
-                        kwargs['id'] = p_id
-                    p = Player(**kwargs)
-                    db_session.add(p)
-                    c += 1
+                if not name or (p_id and p_id in existing_ids):
+                    continue
+                gid = it.get('game_id')
+                if gid and gid not in all_game_ids:
+                    gid = None
+                kwargs = {
+                    'name': name,
+                    'email': it.get('email', ''),
+                    'game_id': gid
+                }
+                if p_id:
+                    kwargs['id'] = p_id
+                    existing_ids.add(p_id)
+                p = Player(**kwargs)
+                db_session.add(p)
+                c += 1
             if c > 0:
                 db_session.commit()
             restored['players'] = c
@@ -687,33 +698,43 @@ def sync_json_to_db(db_session, models) -> dict:
         # 6. Answers
         if Answer:
             json_answers = load_answers()
+            existing_ids = {r[0] for r in db_session.query(Answer.id).all()}
+            all_player_ids = {r[0] for r in db_session.query(Player.id).all()} if Player else set()
+            all_game_ids = {r[0] for r in db_session.query(Game.id).all()} if Game else set()
             c = 0
             for it in json_answers:
                 a_id = it.get('id')
-                existing = Answer.query.filter_by(id=a_id).first() if a_id else None
-                if not existing:
-                    kwargs = {
-                        'player_id': it.get('player_id'),
-                        'game_id': it.get('game_id'),
-                        'room_code': it.get('room_code'),
-                        'submitted_word': it.get('submitted_word', ''),
-                        'suggested_price': it.get('suggested_price', 0),
-                        'calculated_price': it.get('calculated_price', 0),
-                        'final_score': it.get('final_score', 0),
-                        'is_valid': it.get('is_valid', False),
-                        'uses_valid_letters': it.get('uses_valid_letters', False),
-                        'is_word_accepted': it.get('is_word_accepted'),
-                        'is_price_correct': it.get('is_price_correct'),
-                        'player_rank': it.get('player_rank'),
-                        'is_winner': it.get('is_winner', False),
-                        'language': it.get('language', 'ar'),
-                        'scrambled_letters': it.get('scrambled_letters', '')
-                    }
-                    if a_id:
-                        kwargs['id'] = a_id
-                    a = Answer(**kwargs)
-                    db_session.add(a)
-                    c += 1
+                if a_id and a_id in existing_ids:
+                    continue
+                pid = it.get('player_id')
+                if pid and pid not in all_player_ids:
+                    pid = None
+                gid = it.get('game_id')
+                if gid and gid not in all_game_ids:
+                    gid = None
+                kwargs = {
+                    'player_id': pid,
+                    'game_id': gid,
+                    'room_code': it.get('room_code'),
+                    'submitted_word': it.get('submitted_word', ''),
+                    'suggested_price': it.get('suggested_price', 0),
+                    'calculated_price': it.get('calculated_price', 0),
+                    'final_score': it.get('final_score', 0),
+                    'is_valid': it.get('is_valid', False),
+                    'uses_valid_letters': it.get('uses_valid_letters', False),
+                    'is_word_accepted': it.get('is_word_accepted'),
+                    'is_price_correct': it.get('is_price_correct'),
+                    'player_rank': it.get('player_rank'),
+                    'is_winner': it.get('is_winner', False),
+                    'language': it.get('language', 'ar'),
+                    'scrambled_letters': it.get('scrambled_letters', '')
+                }
+                if a_id:
+                    kwargs['id'] = a_id
+                    existing_ids.add(a_id)
+                a = Answer(**kwargs)
+                db_session.add(a)
+                c += 1
             if c > 0:
                 db_session.commit()
             restored['answers'] = c

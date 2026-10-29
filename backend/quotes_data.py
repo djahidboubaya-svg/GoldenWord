@@ -300,9 +300,12 @@ def seed_quotes(db, quote_model):
 
     try:
         from sqlalchemy import text
+        # استعلام مجمع سريع لتفادي بطء الاستعلامات الفردية عبر الشبكة
+        existing_map = {q.text: q for q in quote_model.query.all()}
+
         for item in QUOTES_DATA:
             try:
-                existing = quote_model.query.filter_by(text=item['text']).first()
+                existing = existing_map.get(item['text'])
                 if not existing:
                     new_q = quote_model(
                         text=item['text'],
@@ -316,7 +319,7 @@ def seed_quotes(db, quote_model):
                         views_count=0
                     )
                     db.session.add(new_q)
-                    db.session.commit()
+                    existing_map[item['text']] = new_q
                     added_count += 1
                 else:
                     changed = False
@@ -333,29 +336,12 @@ def seed_quotes(db, quote_model):
                         existing.age_group = item['age_group']
                         changed = True
                     if changed:
-                        db.session.commit()
                         updated_count += 1
             except Exception as single_err:
-                db.session.rollback()
-                # محاولة الإدخال المباشر عبر SQL في حال تعثر ORM
-                try:
-                    with db.engine.begin() as conn:
-                        cursor = conn.execute(
-                            text("""INSERT OR IGNORE INTO quote (text, language, category, author, age_group, educational_level, is_active, likes_count, views_count)
-                                    VALUES (:text, :lang, :cat, :author, :age, :edu, 1, 0, 0)"""),
-                            {
-                                "text": item['text'],
-                                "lang": item['language'],
-                                "cat": item['category'],
-                                "author": item['author'],
-                                "age": item['age_group'],
-                                "edu": item['educational_level']
-                            }
-                        )
-                        if cursor.rowcount > 0:
-                            added_count += 1
-                except Exception as sql_err:
-                    print(f"⚠️ [خطأ في مقولة فردية] {sql_err}")
+                pass
+
+        if added_count > 0 or updated_count > 0:
+            db.session.commit()
 
         print(f"📚 [بنك المقولات] نجاح المزامنة: أضيفت {added_count} مقولة جديدة، وحُدثت {updated_count} مقولة قائمة.")
     except Exception as e:

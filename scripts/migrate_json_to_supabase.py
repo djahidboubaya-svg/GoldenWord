@@ -50,6 +50,10 @@ def run_migration(db_url):
     log("🚀 MIGRATION GOLDENWORD : FICHIERS JSON -> SUPABASE POSTGRESQL")
     log("=====================================================================")
 
+    # Définir explicitement DATABASE_URL dans l'environnement pour SQLAlchemy et les modules backend
+    os.environ["DATABASE_URL"] = db_url
+    os.environ["SUPABASE_DATABASE_URL"] = db_url
+
     # Masquer le mot de passe pour l'affichage de sécurité
     safe_url = db_url
     if "@" in safe_url and ":" in safe_url:
@@ -83,9 +87,7 @@ def run_migration(db_url):
         try:
             with open(schema_file, 'r', encoding='utf-8') as f:
                 schema_sql = f.read()
-            # Nettoyer et exécuter les blocs SQL
             with engine.connect() as conn:
-                # Exécution sécurisée
                 conn.execute(text(schema_sql))
                 conn.commit()
             log("✅ Schéma Supabase PostgreSQL appliqué avec succès (tables, index, RLS).")
@@ -116,28 +118,50 @@ def run_migration(db_url):
             with open(inst_file, 'r', encoding='utf-8') as f:
                 insts = json.load(f)
             log(f"\n📥 Migration de {len(insts)} institutions...")
+            existing_ids = {r[0] for r in session.execute(text("SELECT id FROM institution")).fetchall()}
+            existing_names = {r[0].lower() for r in session.execute(text("SELECT name FROM institution")).fetchall()}
+            existing_usernames = {r[0] for r in session.execute(text("SELECT username FROM institution")).fetchall()}
             c = 0
             for item in insts:
                 inst_id = item.get('id')
-                # Vérifier si l'institution existe déjà par nom ou ID
-                check_q = text("SELECT id FROM institution WHERE id = :id OR name = :name")
-                exists = session.execute(check_q, {'id': inst_id or -1, 'name': item.get('name', '')}).fetchone()
-                if not exists:
-                    insert_q = text("""
-                        INSERT INTO institution (name, type, username, password_hash, email, role, created_at)
-                        VALUES (:name, :type, :username, :password_hash, :email, :role, :created_at)
-                    """)
-                    created_at = item.get('created_at') or datetime.now(timezone.utc).isoformat()
-                    session.execute(insert_q, {
-                        'name': item.get('name', ''),
+                name = item.get('name', '')
+                if (inst_id and inst_id in existing_ids) or (name and name.lower() in existing_names):
+                    continue
+                username = item.get('username') or f"user_{inst_id or c}_{c}"
+                if username in existing_usernames:
+                    username = f"{username}_{c}"
+                existing_usernames.add(username)
+                
+                created_at = item.get('created_at') or datetime.now(timezone.utc).isoformat()
+                if inst_id:
+                    session.execute(text("""
+                        INSERT INTO institution (id, name, type, username, password_hash, email, role, created_at)
+                        VALUES (:id, :name, :type, :username, :password_hash, :email, :role, :created_at)
+                        ON CONFLICT (id) DO NOTHING
+                    """), {
+                        'id': inst_id,
+                        'name': name,
                         'type': item.get('type', 'educational'),
-                        'username': item.get('username') or f"user_{inst_id}_{c}",
+                        'username': username,
                         'password_hash': item.get('password_hash', 'pbkdf2:sha256:default'),
                         'email': item.get('email', ''),
                         'role': item.get('role', 'teacher'),
                         'created_at': created_at
                     })
-                    c += 1
+                else:
+                    session.execute(text("""
+                        INSERT INTO institution (name, type, username, password_hash, email, role, created_at)
+                        VALUES (:name, :type, :username, :password_hash, :email, :role, :created_at)
+                    """), {
+                        'name': name,
+                        'type': item.get('type', 'educational'),
+                        'username': username,
+                        'password_hash': item.get('password_hash', 'pbkdf2:sha256:default'),
+                        'email': item.get('email', ''),
+                        'role': item.get('role', 'teacher'),
+                        'created_at': created_at
+                    })
+                c += 1
             session.commit()
             migration_stats['institutions'] = c
             log(f"✅ {c} institutions insérées dans Supabase.")
@@ -148,20 +172,25 @@ def run_migration(db_url):
             with open(quotes_file, 'r', encoding='utf-8') as f:
                 quotes = json.load(f)
             log(f"\n📥 Migration de {len(quotes)} citations...")
+            existing_q_ids = {r[0] for r in session.execute(text("SELECT id FROM quote")).fetchall()}
+            existing_q_texts = {r[0] for r in session.execute(text("SELECT text FROM quote")).fetchall()}
             c = 0
             for item in quotes:
                 text_val = item.get('text') or item.get('quote')
                 if not text_val:
                     continue
                 q_id = item.get('id')
-                check_q = text("SELECT id FROM quote WHERE id = :id OR text = :text")
-                exists = session.execute(check_q, {'id': q_id or -1, 'text': text_val}).fetchone()
-                if not exists:
-                    insert_q = text("""
-                        INSERT INTO quote (text, language, category, author, age_group, educational_level, is_active, likes_count, views_count, created_at)
-                        VALUES (:text, :language, :category, :author, :age_group, :educational_level, :is_active, :likes_count, :views_count, :created_at)
-                    """)
-                    session.execute(insert_q, {
+                if (q_id and q_id in existing_q_ids) or (text_val in existing_q_texts):
+                    continue
+                existing_q_texts.add(text_val)
+                if q_id:
+                    existing_q_ids.add(q_id)
+                    session.execute(text("""
+                        INSERT INTO quote (id, text, language, category, author, age_group, educational_level, is_active, likes_count, views_count, created_at)
+                        VALUES (:id, :text, :language, :category, :author, :age_group, :educational_level, :is_active, :likes_count, :views_count, :created_at)
+                        ON CONFLICT (id) DO NOTHING
+                    """), {
+                        'id': q_id,
                         'text': text_val,
                         'language': item.get('language', 'ar'),
                         'category': item.get('category', 'عام'),
@@ -173,7 +202,23 @@ def run_migration(db_url):
                         'views_count': item.get('views_count', 0),
                         'created_at': item.get('created_at') or datetime.now(timezone.utc).isoformat()
                     })
-                    c += 1
+                else:
+                    session.execute(text("""
+                        INSERT INTO quote (text, language, category, author, age_group, educational_level, is_active, likes_count, views_count, created_at)
+                        VALUES (:text, :language, :category, :author, :age_group, :educational_level, :is_active, :likes_count, :views_count, :created_at)
+                    """), {
+                        'text': text_val,
+                        'language': item.get('language', 'ar'),
+                        'category': item.get('category', 'عام'),
+                        'author': item.get('author', 'حكمة'),
+                        'age_group': item.get('age_group', 'kids'),
+                        'educational_level': item.get('educational_level', 'التعليم المتوسط والابتدائي'),
+                        'is_active': bool(item.get('is_active', True)),
+                        'likes_count': item.get('likes_count', 0),
+                        'views_count': item.get('views_count', 0),
+                        'created_at': item.get('created_at') or datetime.now(timezone.utc).isoformat()
+                    })
+                c += 1
             session.commit()
             migration_stats['quotes'] = c
             log(f"✅ {c} citations insérées dans Supabase.")
@@ -184,20 +229,25 @@ def run_migration(db_url):
             with open(rooms_file, 'r', encoding='utf-8') as f:
                 rooms = json.load(f)
             log(f"\n📥 Migration de {len(rooms)} salles...")
+            existing_room_codes = {r[0].upper() for r in session.execute(text("SELECT room_code FROM room")).fetchall()}
+            existing_room_ids = {r[0] for r in session.execute(text("SELECT id FROM room")).fetchall()}
             c = 0
             for item in rooms:
                 code = str(item.get('room_code', '')).upper()
-                if not code:
+                if not code or code in existing_room_codes:
                     continue
-                check_q = text("SELECT id FROM room WHERE room_code = :code")
-                exists = session.execute(check_q, {'code': code}).fetchone()
-                if not exists:
-                    insert_q = text("""
-                        INSERT INTO room (room_code, room_name, quote, target_word, scrambled_letters, letter_order, language, institution, created_at)
-                        VALUES (:room_code, :room_name, :quote, :target_word, :scrambled_letters, :letter_order, :language, :institution, :created_at)
-                    """)
-                    letter_order_json = json.dumps(item.get('letter_order', {}))
-                    session.execute(insert_q, {
+                r_id = item.get('id')
+                if r_id and r_id in existing_room_ids:
+                    r_id = None
+                letter_order_json = json.dumps(item.get('letter_order', {}))
+                created_at = item.get('created_at') or datetime.now(timezone.utc).isoformat()
+                if r_id:
+                    session.execute(text("""
+                        INSERT INTO room (id, room_code, room_name, quote, target_word, scrambled_letters, letter_order, language, institution, created_at)
+                        VALUES (:id, :room_code, :room_name, :quote, :target_word, :scrambled_letters, :letter_order, :language, :institution, :created_at)
+                        ON CONFLICT (id) DO NOTHING
+                    """), {
+                        'id': r_id,
                         'room_code': code,
                         'room_name': item.get('room_name', f'غرفة {code}'),
                         'quote': item.get('quote', ''),
@@ -206,9 +256,25 @@ def run_migration(db_url):
                         'letter_order': letter_order_json,
                         'language': item.get('language', 'ar'),
                         'institution': item.get('institution', ''),
-                        'created_at': item.get('created_at') or datetime.now(timezone.utc).isoformat()
+                        'created_at': created_at
                     })
-                    c += 1
+                else:
+                    session.execute(text("""
+                        INSERT INTO room (room_code, room_name, quote, target_word, scrambled_letters, letter_order, language, institution, created_at)
+                        VALUES (:room_code, :room_name, :quote, :target_word, :scrambled_letters, :letter_order, :language, :institution, :created_at)
+                    """), {
+                        'room_code': code,
+                        'room_name': item.get('room_name', f'غرفة {code}'),
+                        'quote': item.get('quote', ''),
+                        'target_word': item.get('target_word', ''),
+                        'scrambled_letters': item.get('scrambled_letters', ''),
+                        'letter_order': letter_order_json,
+                        'language': item.get('language', 'ar'),
+                        'institution': item.get('institution', ''),
+                        'created_at': created_at
+                    })
+                existing_room_codes.add(code)
+                c += 1
             session.commit()
             migration_stats['rooms'] = c
             log(f"✅ {c} salles insérées dans Supabase.")
@@ -219,24 +285,39 @@ def run_migration(db_url):
             with open(games_file, 'r', encoding='utf-8') as f:
                 games = json.load(f)
             log(f"\n📥 Migration de {len(games)} parties/sessions...")
+            existing_game_ids = {r[0] for r in session.execute(text("SELECT id FROM game")).fetchall()}
             c = 0
             for item in games:
                 g_id = item.get('id')
-                check_q = text("SELECT id FROM game WHERE id = :id")
-                exists = session.execute(check_q, {'id': g_id or -1}).fetchone()
-                if not exists:
-                    insert_q = text("""
-                        INSERT INTO game (language, quote, target_word, scrambled_letters, created_at)
-                        VALUES (:language, :quote, :target_word, :scrambled_letters, :created_at)
-                    """)
-                    session.execute(insert_q, {
+                if g_id and g_id in existing_game_ids:
+                    continue
+                created_at = item.get('created_at') or datetime.now(timezone.utc).isoformat()
+                if g_id:
+                    session.execute(text("""
+                        INSERT INTO game (id, language, quote, target_word, scrambled_letters, created_at)
+                        VALUES (:id, :language, :quote, :target_word, :scrambled_letters, :created_at)
+                        ON CONFLICT (id) DO NOTHING
+                    """), {
+                        'id': g_id,
                         'language': item.get('language', 'ar'),
                         'quote': item.get('quote', ''),
                         'target_word': item.get('target_word', ''),
                         'scrambled_letters': item.get('scrambled_letters', ''),
-                        'created_at': item.get('created_at') or datetime.now(timezone.utc).isoformat()
+                        'created_at': created_at
                     })
-                    c += 1
+                    existing_game_ids.add(g_id)
+                else:
+                    session.execute(text("""
+                        INSERT INTO game (language, quote, target_word, scrambled_letters, created_at)
+                        VALUES (:language, :quote, :target_word, :scrambled_letters, :created_at)
+                    """), {
+                        'language': item.get('language', 'ar'),
+                        'quote': item.get('quote', ''),
+                        'target_word': item.get('target_word', ''),
+                        'scrambled_letters': item.get('scrambled_letters', ''),
+                        'created_at': created_at
+                    })
+                c += 1
             session.commit()
             migration_stats['games'] = c
             log(f"✅ {c} parties insérées dans Supabase.")
@@ -247,23 +328,55 @@ def run_migration(db_url):
             with open(players_file, 'r', encoding='utf-8') as f:
                 players = json.load(f)
             log(f"\n📥 Migration de {len(players)} joueurs...")
+            existing_player_ids = {r[0] for r in session.execute(text("SELECT id FROM player")).fetchall()}
+            all_game_ids = {r[0] for r in session.execute(text("SELECT id FROM game")).fetchall()}
             c = 0
             for item in players:
                 p_id = item.get('id')
-                check_q = text("SELECT id FROM player WHERE id = :id")
-                exists = session.execute(check_q, {'id': p_id or -1}).fetchone()
-                if not exists and item.get('name'):
-                    insert_q = text("""
+                if p_id and p_id in existing_player_ids:
+                    continue
+                name = item.get('name')
+                if not name:
+                    continue
+                
+                # Valider foreign key game_id
+                gid = item.get('game_id')
+                if gid:
+                    if gid not in all_game_ids:
+                        # Créer le jeu référencé pour préserver l'intégrité relationnelle
+                        session.execute(text("""
+                            INSERT INTO game (id, language, quote, target_word, scrambled_letters)
+                            VALUES (:id, 'ar', 'جلسة مسابقة سابقة', 'الكلمة', 'الكلمة')
+                            ON CONFLICT (id) DO NOTHING
+                        """), {'id': gid})
+                        session.commit()
+                        all_game_ids.add(gid)
+
+                created_at = item.get('created_at') or datetime.now(timezone.utc).isoformat()
+                if p_id:
+                    session.execute(text("""
+                        INSERT INTO player (id, name, email, game_id, created_at)
+                        VALUES (:id, :name, :email, :game_id, :created_at)
+                        ON CONFLICT (id) DO NOTHING
+                    """), {
+                        'id': p_id,
+                        'name': name,
+                        'email': item.get('email', ''),
+                        'game_id': gid,
+                        'created_at': created_at
+                    })
+                    existing_player_ids.add(p_id)
+                else:
+                    session.execute(text("""
                         INSERT INTO player (name, email, game_id, created_at)
                         VALUES (:name, :email, :game_id, :created_at)
-                    """)
-                    session.execute(insert_q, {
-                        'name': item.get('name'),
+                    """), {
+                        'name': name,
                         'email': item.get('email', ''),
-                        'game_id': item.get('game_id'),
-                        'created_at': item.get('created_at') or datetime.now(timezone.utc).isoformat()
+                        'game_id': gid,
+                        'created_at': created_at
                     })
-                    c += 1
+                c += 1
             session.commit()
             migration_stats['players'] = c
             log(f"✅ {c} joueurs insérés dans Supabase.")
@@ -274,28 +387,41 @@ def run_migration(db_url):
             with open(answers_file, 'r', encoding='utf-8') as f:
                 answers = json.load(f)
             log(f"\n📥 Migration de {len(answers)} réponses et scores...")
+            existing_answer_ids = {r[0] for r in session.execute(text("SELECT id FROM answer")).fetchall()}
+            all_player_ids = {r[0] for r in session.execute(text("SELECT id FROM player")).fetchall()}
+            all_game_ids = {r[0] for r in session.execute(text("SELECT id FROM game")).fetchall()}
             c = 0
             for item in answers:
                 a_id = item.get('id')
-                check_q = text("SELECT id FROM answer WHERE id = :id")
-                exists = session.execute(check_q, {'id': a_id or -1}).fetchone()
-                if not exists:
-                    insert_q = text("""
+                if a_id and a_id in existing_answer_ids:
+                    continue
+                
+                # Valider foreign keys
+                pid = item.get('player_id')
+                if pid and pid not in all_player_ids:
+                    pid = None
+                gid = item.get('game_id')
+                if gid and gid not in all_game_ids:
+                    gid = None
+
+                created_at = item.get('created_at') or datetime.now(timezone.utc).isoformat()
+                if a_id:
+                    session.execute(text("""
                         INSERT INTO answer (
-                            player_id, game_id, room_code, submitted_word, suggested_price,
+                            id, player_id, game_id, room_code, submitted_word, suggested_price,
                             calculated_price, final_score, is_valid, uses_valid_letters,
                             language, scrambled_letters, player_rank, is_winner,
                             is_word_accepted, is_price_correct, created_at
                         ) VALUES (
-                            :player_id, :game_id, :room_code, :submitted_word, :suggested_price,
+                            :id, :player_id, :game_id, :room_code, :submitted_word, :suggested_price,
                             :calculated_price, :final_score, :is_valid, :uses_valid_letters,
                             :language, :scrambled_letters, :player_rank, :is_winner,
                             :is_word_accepted, :is_price_correct, :created_at
-                        )
-                    """)
-                    session.execute(insert_q, {
-                        'player_id': item.get('player_id'),
-                        'game_id': item.get('game_id'),
+                        ) ON CONFLICT (id) DO NOTHING
+                    """), {
+                        'id': a_id,
+                        'player_id': pid,
+                        'game_id': gid,
                         'room_code': item.get('room_code'),
                         'submitted_word': item.get('submitted_word', ''),
                         'suggested_price': item.get('suggested_price', 0),
@@ -309,9 +435,41 @@ def run_migration(db_url):
                         'is_winner': bool(item.get('is_winner', False)),
                         'is_word_accepted': item.get('is_word_accepted'),
                         'is_price_correct': item.get('is_price_correct'),
-                        'created_at': item.get('created_at') or datetime.now(timezone.utc).isoformat()
+                        'created_at': created_at
                     })
-                    c += 1
+                    existing_answer_ids.add(a_id)
+                else:
+                    session.execute(text("""
+                        INSERT INTO answer (
+                            player_id, game_id, room_code, submitted_word, suggested_price,
+                            calculated_price, final_score, is_valid, uses_valid_letters,
+                            language, scrambled_letters, player_rank, is_winner,
+                            is_word_accepted, is_price_correct, created_at
+                        ) VALUES (
+                            :player_id, :game_id, :room_code, :submitted_word, :suggested_price,
+                            :calculated_price, :final_score, :is_valid, :uses_valid_letters,
+                            :language, :scrambled_letters, :player_rank, :is_winner,
+                            :is_word_accepted, :is_price_correct, :created_at
+                        )
+                    """), {
+                        'player_id': pid,
+                        'game_id': gid,
+                        'room_code': item.get('room_code'),
+                        'submitted_word': item.get('submitted_word', ''),
+                        'suggested_price': item.get('suggested_price', 0),
+                        'calculated_price': item.get('calculated_price', 0),
+                        'final_score': item.get('final_score', 0),
+                        'is_valid': bool(item.get('is_valid', False)),
+                        'uses_valid_letters': bool(item.get('uses_valid_letters', False)),
+                        'language': item.get('language', 'ar'),
+                        'scrambled_letters': item.get('scrambled_letters', ''),
+                        'player_rank': item.get('player_rank'),
+                        'is_winner': bool(item.get('is_winner', False)),
+                        'is_word_accepted': item.get('is_word_accepted'),
+                        'is_price_correct': item.get('is_price_correct'),
+                        'created_at': created_at
+                    })
+                c += 1
             session.commit()
             migration_stats['answers'] = c
             log(f"✅ {c} réponses et scores insérés dans Supabase.")

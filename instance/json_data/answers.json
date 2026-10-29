@@ -17,7 +17,7 @@
     "is_winner": false,
     "language": "ar",
     "scrambled_letters": "الاسلؤ",
-    "created_at": "2026-10-13T23:28:39.421455"
+    "created_at": "2026-10-29T12:44:01.312134"
   },
   {
     "id": 2,
@@ -37,7 +37,7 @@
     "is_winner": true,
     "language": "fr",
     "scrambled_letters": "TIBÂR",
-    "created_at": "2026-10-13T23:34:51.308291"
+    "created_at": "2026-10-29T12:44:01.312148"
   },
   {
     "id": 3,
@@ -57,7 +57,7 @@
     "is_winner": false,
     "language": "ar",
     "scrambled_letters": "لعالم",
-    "created_at": "2026-10-14T19:32:21.047531"
+    "created_at": "2026-10-29T12:44:01.312152"
   },
   {
     "id": 4,
@@ -77,7 +77,7 @@
     "is_winner": true,
     "language": "ar",
     "scrambled_letters": "لعالم",
-    "created_at": "2026-10-14T19:33:09.218996"
+    "created_at": "2026-10-29T12:44:01.312157"
   },
   {
     "id": 5,
@@ -97,6 +97,66 @@
     "is_winner": true,
     "language": "ar",
     "scrambled_letters": "",
-    "created_at": "2026-10-28T19:03:38.663293"
+    "created_at": "2026-10-29T12:44:01.312161"
+  },
+  {
+    "id": 9995,
+    "player_id": 9994,
+    "player_name": "متسابق_الثبات_2026",
+    "game_id": null,
+    "room_code": "PERSIST99",
+    "submitted_word": "الحكمة",
+    "suggested_price": 250,
+    "calculated_price": 250,
+    "final_score": 500,
+    "is_valid": true,
+    "uses_valid_letters": false,
+    "is_word_accepted": true,
+    "is_price_correct": true,
+    "player_rank": 1,
+    "is_winner": true,
+    "language": "ar",
+    "scrambled_letters": "",
+    "created_at": "2026-10-29T12:44:01.312164"
+  },
+  {
+    "id": 10003,
+    "player_id": 3,
+    "player_name": "جهيد",
+    "game_id": null,
+    "room_code": "PERSIST99",
+    "submitted_word": "كلمة_3",
+    "suggested_price": 0,
+    "calculated_price": 0,
+    "final_score": 30,
+    "is_valid": false,
+    "uses_valid_letters": false,
+    "is_word_accepted": null,
+    "is_price_correct": null,
+    "player_rank": null,
+    "is_winner": false,
+    "language": "ar",
+    "scrambled_letters": "",
+    "created_at": "2026-10-29T12:44:01.312167"
+  },
+  {
+    "id": 10024,
+    "player_id": null,
+    "player_name": "غير معروف",
+    "game_id": null,
+    "room_code": "PERSIST99",
+    "submitted_word": "كلمة_24",
+    "suggested_price": 0,
+    "calculated_price": 0,
+    "final_score": 240,
+    "is_valid": false,
+    "uses_valid_letters": false,
+    "is_word_accepted": null,
+    "is_price_correct": null,
+    "player_rank": null,
+    "is_winner": false,
+    "language": "ar",
+    "scrambled_letters": "",
+    "created_at": "2026-10-29T12:44:01.312173"
   }
 ]

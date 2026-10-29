@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "id": 1,
+    "language": "ar",
+    "quote": "جلسة مسابقة سابقة",
+    "target_word": "الكلمة",
+    "scrambled_letters": "الكلمة"
+  },
+  {
+    "id": 6,
+    "language": "ar",
+    "quote": "جلسة مسابقة سابقة",
+    "target_word": "الكلمة",
+    "scrambled_letters": "الكلمة"
+  },
+  {
+    "id": 11,
+    "language": "ar",
+    "quote": "جلسة مسابقة سابقة",
+    "target_word": "الكلمة",
+    "scrambled_letters": "الكلمة"
+  },
+  {
+    "id": 9993,
+    "language": "ar",
+    "quote": "جلسة مسابقة سابقة",
+    "target_word": "الكلمة",
+    "scrambled_letters": "الكلمة"
+  }
+]
