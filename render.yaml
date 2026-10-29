@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: golden-word-game
+    name: goldenword
     runtime: python
     plan: starter
     region: frankfurt
