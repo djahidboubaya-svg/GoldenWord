@@ -1228,15 +1228,36 @@
                         <p id="modalSelectedQuoteText" style="font-size: 1.25rem; font-weight: 700; color: #fff; margin: 10px 0; line-height: 1.6;">
                             جاري تحميل المقولات من قاعدة البيانات...
                         </p>
-                        <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-top: 15px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.12);">
-                            <div>
-                                <span style="color: #94a3b8; font-size: 0.9rem;">الكلمة الذهبية:</span>
-                                <strong id="modalSelectedWord" style="color: #ffd700; font-size: 1.15rem; margin-right: 6px;">—</strong>
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-top: 15px; padding-top: 15px; border-top: 1px dashed rgba(255,255,255,0.12); align-items: center; justify-content: space-between;">
+                            <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+                                <div>
+                                    <span style="color: #94a3b8; font-size: 0.9rem;">الكلمة الذهبية:</span>
+                                    <strong id="modalSelectedWord" style="color: #ffd700; font-size: 1.25rem; margin-right: 6px; letter-spacing: 1px;">—</strong>
+                                </div>
+                                <div>
+                                    <span style="color: #94a3b8; font-size: 0.9rem;">السعر المحسوب:</span>
+                                    <strong id="modalSelectedPrice" style="color: #10b981; font-size: 1.15rem; margin-right: 6px;">0</strong> نقطة
+                                </div>
                             </div>
-                            <div>
-                                <span style="color: #94a3b8; font-size: 0.9rem;">السعر المحسوب:</span>
-                                <strong id="modalSelectedPrice" style="color: #10b981; font-size: 1.15rem; margin-right: 6px;">0</strong> نقطة
+                            <!-- زر تغيير الكلمة المستهدفة وزر التعديل -->
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <button type="button" id="btnChangeModalTargetWord" onclick="changeModalTargetWord()" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border: 1px solid #38bdf8; color: #ffffff; padding: 7px 15px; border-radius: 10px; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35); transition: all 0.2s;" title="اختيار كلمة أخرى عشوائية من نفس المقولة لتكون هي الكلمة المستهدفة">
+                                    <span>🔀</span>
+                                    <span>تغيير الكلمة المستهدفة</span>
+                                </button>
+                                <button type="button" onclick="promptCustomModalTargetWord()" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #cbd5e1; padding: 7px 12px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; cursor: pointer;" title="كتابة كلمة مستهدفة مخصصة يدوياً">
+                                    <span>✏️</span>
+                                    <span>تعديل</span>
+                                </button>
                             </div>
+                        </div>
+
+                        <!-- شريط الكلمات المقترحة من المقولة للاختيار السريع -->
+                        <div id="modalSuggestedWordsBox" style="margin-top: 14px; padding-top: 12px; border-top: 1px dotted rgba(255,255,255,0.1); display: none;">
+                            <span style="font-size: 0.82rem; color: #94a3b8; display: block; margin-bottom: 6px; font-weight: 600;">
+                                💡 كلمات المقولة (انقر على أي كلمة لتحديدها مباشرة ككلمة مستهدفة):
+                            </span>
+                            <div id="modalSuggestedWordsList" style="display: flex; gap: 6px; flex-wrap: wrap;"></div>
                         </div>
                     </div>
 
@@ -1991,8 +2012,98 @@
             textEl.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
 
             const target = q.target_word || extractSmartWord(text, lang);
-            document.getElementById('modalSelectedWord').textContent = target;
-            document.getElementById('modalSelectedPrice').textContent = calculateWordPriceClient(target, lang);
+            setModalTargetWord(target);
+        }
+
+        function extractCandidateWordsFromQuote(text) {
+            if (!text) return [];
+            const clean = text.replace(/[,.:!?'"«»()[\]{}\-_/\\،؛؟]/g, ' ');
+            const raw = clean.split(/\s+/).map(w => w.trim()).filter(w => w.length >= 3 && w.length <= 14);
+            const unique = [];
+            const seen = new Set();
+            raw.forEach(w => {
+                const u = w.toUpperCase();
+                if (!seen.has(u)) {
+                    seen.add(u);
+                    unique.push(w);
+                }
+            });
+            return unique;
+        }
+
+        function renderModalWordPills(words, activeWord) {
+            const box = document.getElementById('modalSuggestedWordsBox');
+            const list = document.getElementById('modalSuggestedWordsList');
+            if (!box || !list) return;
+            if (!words || words.length <= 1) {
+                box.style.display = 'none';
+                return;
+            }
+            box.style.display = 'block';
+            list.innerHTML = '';
+            const currentUpper = (activeWord || '').toUpperCase().trim();
+            words.forEach(w => {
+                const pill = document.createElement('button');
+                pill.type = 'button';
+                const isCurrent = w.toUpperCase().trim() === currentUpper;
+                pill.style.cssText = `padding: 4px 11px; border-radius: 16px; font-size: 0.84rem; font-weight: 700; cursor: pointer; border: 1px solid ${isCurrent ? '#ffd700' : 'rgba(255,255,255,0.18)'}; background: ${isCurrent ? 'linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(245, 158, 11, 0.4))' : 'rgba(255,255,255,0.06)'}; color: ${isCurrent ? '#ffd700' : '#e2e8f0'}; transition: all 0.2s; font-family: 'Tajawal', sans-serif;`;
+                pill.textContent = w;
+                pill.title = `تعيين "${w}" ككلمة ذهبية مستهدفة`;
+                pill.onclick = () => setModalTargetWord(w);
+                list.appendChild(pill);
+            });
+        }
+
+        function setModalTargetWord(word) {
+            if (!word) return;
+            const lang = selectedModalQuote ? (selectedModalQuote.language || 'ar') : 'ar';
+            const cleanWord = word.trim().toUpperCase();
+            const wordEl = document.getElementById('modalSelectedWord');
+            if (wordEl) {
+                wordEl.textContent = cleanWord;
+                wordEl.style.transition = 'transform 0.2s, color 0.2s';
+                wordEl.style.transform = 'scale(1.2)';
+                wordEl.style.color = '#38bdf8';
+                setTimeout(() => {
+                    wordEl.style.transform = 'scale(1)';
+                    wordEl.style.color = '#ffd700';
+                }, 250);
+            }
+            const price = calculateWordPriceClient(cleanWord, lang);
+            const priceEl = document.getElementById('modalSelectedPrice');
+            if (priceEl) priceEl.textContent = price;
+
+            if (selectedModalQuote) {
+                const text = selectedModalQuote.text || selectedModalQuote.quote || '';
+                const words = extractCandidateWordsFromQuote(text);
+                renderModalWordPills(words, cleanWord);
+            }
+        }
+
+        function changeModalTargetWord() {
+            if (!selectedModalQuote) {
+                alert('الرجاء اختيار أو سحب مقولة أولاً');
+                return;
+            }
+            const text = selectedModalQuote.text || selectedModalQuote.quote || '';
+            const words = extractCandidateWordsFromQuote(text);
+            if (words.length === 0) {
+                alert('لا توجد كلمات كافية في هذه المقولة');
+                return;
+            }
+            const current = (document.getElementById('modalSelectedWord').textContent || '').trim().toUpperCase();
+            const remaining = words.filter(w => w.toUpperCase().trim() !== current);
+            const pool = remaining.length > 0 ? remaining : words;
+            const nextWord = pool[Math.floor(Math.random() * pool.length)];
+            setModalTargetWord(nextWord);
+        }
+
+        function promptCustomModalTargetWord() {
+            const current = (document.getElementById('modalSelectedWord').textContent || '').trim();
+            const custom = prompt('أدخل الكلمة المستهدفة الجديدة للنشاط:', (current && current !== '—') ? current : '');
+            if (custom && custom.trim()) {
+                setModalTargetWord(custom.trim());
+            }
         }
 
         function extractSmartWord(text, lang = 'ar') {

@@ -3512,8 +3512,15 @@
                             </div>
                         </div>
 
-                        <!-- زر الانتقال للمرحلة الموالية: تحديد الفائز والتتويج المطابق للبرنامج -->
-                        <div style="margin-top: 10px;">
+                        <!-- أزرار المرحلة الموالية: كشف الكلمة المستهدفة وتحديد الفائز والتتويج -->
+                        <div style="margin-top: 12px; display: flex; flex-direction: column; gap: 9px;">
+                            <!-- زر كشف الكلمة المستهدفة في واجهة التقييم وتحديد الفائز -->
+                            <button type="button" class="tv-btn tv-btn-reveal-target" id="btnEvalRevealTargetWord" onclick="handleToggleRevealTargetWord()" style="width: 100%; background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); color: #ffffff; font-weight: 900; font-size: 0.95rem; border: 2px solid #38bdf8; border-radius: 12px; padding: 11px 14px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.35); cursor: pointer; transition: all 0.2s;">
+                                <span id="evalRevealTargetIcon" style="font-size: 1.25rem;">🎯</span>
+                                <span id="evalRevealTargetText">كشف الكلمة المستهدفة على المسلاط</span>
+                            </button>
+
+                            <!-- زر الانتقال للمرحلة الموالية: تحديد الفائز والتتويج المطابق للبرنامج -->
                             <button type="button" class="tv-btn tv-btn-action" id="btnRemoteDetermineWinnerAction" onclick="handleRemoteDetermineWinner()" style="width: 100%; background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; font-weight: 900; font-size: 0.95rem; border: 2px solid #fbbf24; border-radius: 12px; padding: 11px 14px; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.35); cursor: pointer; transition: all 0.2s;">
                                 <span style="background: #0f172a; color: #fbbf24; border-radius: 50%; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 900;">4</span>
                                 <span style="font-size: 1.25rem;">👑</span>
@@ -3785,8 +3792,18 @@
                 <button class="btn-dialog-close" onclick="closePodiumModal()">✕</button>
             </div>
 
-            <!-- زر تتويج وإعلان الفائز النهائي على الشاشة الكبرى -->
-            <div class="ultimate-winner-action-box">
+            <!-- أزرار كشف الكلمة وتتويج الفائز النهائي على الشاشة الكبرى -->
+            <div class="ultimate-winner-action-box" style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- زر كشف الكلمة المستهدفة في واجهة منصة تحديد الفائز -->
+                <button type="button" class="btn-declare-final-winner" id="btnPodiumRevealTargetWord" onclick="handleToggleRevealTargetWord()" style="background: linear-gradient(135deg, #0369a1 0%, #075985 100%); border: 2px solid #38bdf8; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.35); cursor: pointer;">
+                    <span class="winner-hero-icon" id="podiumRevealIcon">🎯</span>
+                    <div class="winner-hero-text">
+                        <strong class="winner-hero-title" id="podiumRevealTitle">كشف الكلمة المستهدفة على المسلاط</strong>
+                        <span class="winner-hero-sub">الكلمة المستهدفة: <strong id="podiumTargetWordText" style="color: #ffd700; letter-spacing: 1px;">---</strong> (انقر للكشف أو الإخفاء)</span>
+                    </div>
+                </button>
+
+                <!-- زر تتويج وإعلان الفائز النهائي على الشاشة الكبرى -->
                 <button class="btn-declare-final-winner" id="btnDeclareFinalWinner" onclick="handleDeclareFinalWinnerOnScreen()">
                     <span class="winner-hero-icon">👑</span>
                     <div class="winner-hero-text">
@@ -4032,16 +4049,60 @@
             const btn = document.getElementById('btnRevealTargetWord');
             const icon = document.getElementById('revealTargetWordIcon');
             const text = document.getElementById('revealTargetWordText');
-            if (!btn) return;
+
+            const evalBtn = document.getElementById('btnEvalRevealTargetWord');
+            const evalIcon = document.getElementById('evalRevealTargetIcon');
+            const evalText = document.getElementById('evalRevealTargetText');
+
+            const podiumBtn = document.getElementById('btnPodiumRevealTargetWord');
+            const podiumIcon = document.getElementById('podiumRevealIcon');
+            const podiumTitle = document.getElementById('podiumRevealTitle');
 
             if (isTargetWordRevealedOnStage) {
-                btn.classList.add('is-revealed');
+                if (btn) {
+                    btn.classList.add('is-revealed');
+                }
                 if (icon) icon.textContent = '✕';
                 if (text) text.textContent = 'إخفاء الكلمة المستهدفة';
+
+                if (evalBtn) {
+                    evalBtn.style.background = 'linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)';
+                    evalBtn.style.borderColor = '#f87171';
+                }
+                if (evalIcon) evalIcon.textContent = '✕';
+                if (evalText) evalText.textContent = 'إخفاء الكلمة المستهدفة من المسلاط';
+
+                if (podiumBtn) {
+                    podiumBtn.style.background = 'linear-gradient(135deg, #ef4444 0%, #b91c1c 100%)';
+                    podiumBtn.style.borderColor = '#f87171';
+                }
+                if (podiumIcon) podiumIcon.textContent = '✕';
+                if (podiumTitle) podiumTitle.textContent = 'إخفاء الكلمة المستهدفة من المسلاط';
             } else {
-                btn.classList.remove('is-revealed');
+                if (btn) {
+                    btn.classList.remove('is-revealed');
+                }
                 if (icon) icon.textContent = '🎯';
                 if (text) text.textContent = 'كشف الكلمة المستهدفة';
+
+                if (evalBtn) {
+                    evalBtn.style.background = 'linear-gradient(135deg, #0284c7 0%, #0369a1 100%)';
+                    evalBtn.style.borderColor = '#38bdf8';
+                }
+                if (evalIcon) evalIcon.textContent = '🎯';
+                if (evalText) evalText.textContent = 'كشف الكلمة المستهدفة على المسلاط';
+
+                if (podiumBtn) {
+                    podiumBtn.style.background = 'linear-gradient(135deg, #0369a1 0%, #075985 100%)';
+                    podiumBtn.style.borderColor = '#38bdf8';
+                }
+                if (podiumIcon) podiumIcon.textContent = '🎯';
+                if (podiumTitle) podiumTitle.textContent = 'كشف الكلمة المستهدفة على المسلاط';
+            }
+
+            const podiumWord = document.getElementById('podiumTargetWordText');
+            if (podiumWord) {
+                podiumWord.textContent = (actualTargetWord && actualTargetWord !== '---') ? actualTargetWord : '---';
             }
         }
 
@@ -5453,6 +5514,7 @@
                 renderPodiumLocalFallback();
             }
 
+            updateRevealTargetWordUI();
             document.getElementById('podiumModal').style.display = 'flex';
         }
 
