@@ -784,13 +784,24 @@
         });
         updateMuteBtn();
 
-        document.getElementById('fsBtn').addEventListener('click', () => {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen();
-            } else {
-                document.exitFullscreen();
+        const fsBtn = document.getElementById('fsBtn');
+        function updateStageFsBtn() {
+            if (fsBtn) {
+                fsBtn.textContent = document.fullscreenElement ? '🗗' : '⤢';
+                fsBtn.title = document.fullscreenElement ? 'العودة للعرض الأصلي' : 'ملء الشاشة';
             }
-        });
+        }
+        if (fsBtn) {
+            fsBtn.addEventListener('click', () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(e => console.log(e));
+                } else {
+                    document.exitFullscreen().catch(e => console.log(e));
+                }
+            });
+        }
+        document.addEventListener('fullscreenchange', updateStageFsBtn);
+        document.addEventListener('webkitfullscreenchange', updateStageFsBtn);
 
         // مزامنة بيانات الغرفة من السيرفر
         async function syncRoomData(targetCode) {
@@ -1032,6 +1043,36 @@
             }
 
             switch (cmd) {
+                                case 'toggle_fullscreen':
+                case 'toggle_fs':
+                    if (payload && payload.state === 'enter') {
+                        if (!document.fullscreenElement) {
+                            document.documentElement.requestFullscreen().catch(e => console.log('Fullscreen enter error:', e));
+                        }
+                    } else if (payload && payload.state === 'exit') {
+                        if (document.fullscreenElement) {
+                            document.exitFullscreen().catch(e => console.log('Fullscreen exit error:', e));
+                        }
+                    } else {
+                        if (!document.fullscreenElement) {
+                            document.documentElement.requestFullscreen().catch(e => console.log('Fullscreen toggle error:', e));
+                        } else {
+                            document.exitFullscreen().catch(e => console.log('Fullscreen exit error:', e));
+                        }
+                    }
+                    break;
+                case 'enter_fullscreen':
+                case 'fullscreen_enter':
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen().catch(e => console.log('Fullscreen enter error:', e));
+                    }
+                    break;
+                case 'exit_fullscreen':
+                case 'fullscreen_exit':
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen().catch(e => console.log('Fullscreen exit error:', e));
+                    }
+                    break;
                 case 'set_mode':
                     setStageDisplayMode(payload.mode);
                     break;

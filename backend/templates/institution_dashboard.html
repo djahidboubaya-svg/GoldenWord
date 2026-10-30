@@ -2365,6 +2365,32 @@
             console.log('🏛️ [لوحة المؤسسة] استلام أمر تحكم من ريموت الأستاذ:', cmd, payload);
 
             switch (cmd) {
+                                case 'toggle_fullscreen':
+                case 'toggle_fs':
+                    if (payload && payload.state === 'enter') {
+                        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => console.log(e));
+                    } else if (payload && payload.state === 'exit') {
+                        if (document.fullscreenElement) document.exitFullscreen().catch(e => console.log(e));
+                    } else {
+                        if (!document.fullscreenElement) {
+                            document.documentElement.requestFullscreen().catch(e => console.log(e));
+                        } else {
+                            document.exitFullscreen().catch(e => console.log(e));
+                        }
+                    }
+                    break;
+                case 'enter_fullscreen':
+                case 'fullscreen_enter':
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen().catch(e => console.log(e));
+                    }
+                    break;
+                case 'exit_fullscreen':
+                case 'fullscreen_exit':
+                    if (document.fullscreenElement) {
+                        document.exitFullscreen().catch(e => console.log(e));
+                    }
+                    break;
                 // وضع العرض والتنقل بين واجهات المسابقة على الشاشة
                 case 'set_mode':
                     const destMode = payload.mode || '';

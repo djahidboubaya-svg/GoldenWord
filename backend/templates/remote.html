@@ -2888,6 +2888,8 @@
             justify-content: space-between;
             align-items: center;
             padding: 0 4px;
+            gap: 4px;
+            flex-wrap: wrap;
         }
 
         .tv-btn-aux {
@@ -2895,15 +2897,17 @@
             border: 1px solid #364868;
             border-bottom: 2.5px solid #090e17;
             border-radius: 18px;
-            padding: 6px 12px;
-            font-size: 0.74rem;
+            padding: 5px 9px;
+            font-size: 0.72rem;
             font-weight: 800;
             color: #cbd5e1;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+            transition: all 0.2s ease;
+            white-space: nowrap;
         }
 
         .tv-btn-aux:active {
@@ -2915,6 +2919,17 @@
             border-color: #34d399;
             color: #ffffff;
             box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .tv-btn-aux.fs-active {
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 100%);
+            border-color: #38bdf8;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+        }
+
+        .tv-btn-aux.fs-active #fsRemoteIcon {
+            color: #fde047;
         }
 
         /* عنوان قسم تكتيكي صغير في الريموت */
@@ -3333,7 +3348,7 @@
                     <span class="tv-remote-label">TV REMOTE</span>
                 </div>
 
-                <!-- 3. الصف العلوي للريموت: زر الطاقة ⏻ والموسيقى ورمز الغرفة -->
+                <!-- 3. الصف العلوي للريموت: زر الطاقة ⏻ والموسيقى والشاشة ورمز الغرفة -->
                 <div class="tv-top-control-row">
                     <button type="button" class="tv-btn-aux" id="btnAmbientMusic" onclick="toggleAmbientMusicRemote()" title="تشغيل / كتم الموسيقى الهادئة">
                         <span id="musicIcon">🎵</span>
@@ -3348,6 +3363,12 @@
                     <!-- زر الطاقة الدائري: إخلاء كافة النوافذ بالمسلاط والعودة للوحة -->
                     <button type="button" class="tv-btn-power" onclick="sendUniversalDismissAll()" title="إخلاء كافة النوافذ بالمسلاط والعودة للوحة القيادة ⏻">
                         ⏻
+                    </button>
+
+                    <!-- زر التحكم في ملء الشاشة أو العودة للعرض الأصلي -->
+                    <button type="button" class="tv-btn-aux" id="btnFullscreenRemote" onclick="toggleFullscreenRemote()" title="التحكم في ملء الشاشة أو العودة للعرض الأصلي (المسلاط والريموت)">
+                        <span id="fsRemoteIcon">⤢</span>
+                        <span id="fsRemoteText">ملء الشاشة</span>
                     </button>
 
                     <!-- زر رمز الغرفة -->
@@ -4402,6 +4423,9 @@
             });
 
             const labels = {
+                'toggle_fullscreen': '⤢ تبديل وضع ملء الشاشة بالمسلاط',
+                'enter_fullscreen': '⤢ ملء الشاشة بالمسلاط',
+                'exit_fullscreen': '🗗 العودة للعرض الأصلي بالمسلاط',
                 'dismiss_all_overlays': '🧹 إغلاق كافة النوافذ بالمسلاط واللوحة',
                 'dashboard_open_activity_setup': '🎯 فتح إعداد النشاط في اللوحة',
                 'dashboard_close_activity_setup': '✕ إغلاق إعداد النشاط',
@@ -4536,6 +4560,103 @@
 
             if (sound) sound.playClick();
         }
+
+        // =====================================================================
+        // التحكم في ملء الشاشة أو العودة للعرض الأصلي (شاشات العرض والريموت)
+        // =====================================================================
+        let isRemoteFullscreen = false;
+
+        function toggleFullscreenRemote() {
+            triggerHaptic();
+
+            const isDocFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+
+            if (isDocFs || isRemoteFullscreen) {
+                exitFullscreenMode();
+            } else {
+                enterFullscreenMode();
+            }
+        }
+
+        function enterFullscreenMode() {
+            isRemoteFullscreen = true;
+            updateFullscreenButtonUI(true);
+
+            // 1. إرسال أمر ملء الشاشة للمسلاط ولكافة شاشات العرض المفتوحة
+            sendStageCommand('enter_fullscreen', { room_code: activeRoom });
+            sendDashboardCommand('enter_fullscreen', { room_code: activeRoom });
+            sendStageCommand('toggle_fullscreen', { state: 'enter', room_code: activeRoom });
+
+            // 2. تفعيل ملء الشاشة محلياً للريموت إذا أمكن
+            try {
+                const el = document.documentElement;
+                if (el.requestFullscreen) {
+                    el.requestFullscreen().catch(err => console.log('Local FS:', err));
+                } else if (el.webkitRequestFullscreen) {
+                    el.webkitRequestFullscreen();
+                } else if (el.msRequestFullscreen) {
+                    el.msRequestFullscreen();
+                }
+            } catch (e) {
+                console.warn('Fullscreen request error:', e);
+            }
+
+            showStageToast('⤢ تفعيل وضع ملء الشاشة بالمسلاط والريموت');
+        }
+
+        function exitFullscreenMode() {
+            isRemoteFullscreen = false;
+            updateFullscreenButtonUI(false);
+
+            // 1. إرسال أمر العودة للعرض الأصلي للمسلاط ولكافة شاشات العرض
+            sendStageCommand('exit_fullscreen', { room_code: activeRoom });
+            sendDashboardCommand('exit_fullscreen', { room_code: activeRoom });
+            sendStageCommand('toggle_fullscreen', { state: 'exit', room_code: activeRoom });
+
+            // 2. إلغاء ملء الشاشة محلياً للريموت إذا كان مفعلاً
+            try {
+                if (document.exitFullscreen && (document.fullscreenElement || document.webkitFullscreenElement)) {
+                    document.exitFullscreen().catch(err => console.log('Exit FS:', err));
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            } catch (e) {
+                console.warn('Exit fullscreen error:', e);
+            }
+
+            showStageToast('🗗 العودة للعرض الأصلي');
+        }
+
+        function updateFullscreenButtonUI(isActive) {
+            const btn = document.getElementById('btnFullscreenRemote');
+            const icon = document.getElementById('fsRemoteIcon');
+            const text = document.getElementById('fsRemoteText');
+
+            if (isActive) {
+                if (btn) btn.classList.add('fs-active');
+                if (icon) icon.textContent = '🗗';
+                if (text) text.textContent = 'العرض الأصلي';
+                if (btn) btn.title = 'العودة إلى العرض الأصلي (المسلاط والريموت)';
+            } else {
+                if (btn) btn.classList.remove('fs-active');
+                if (icon) icon.textContent = '⤢';
+                if (text) text.textContent = 'ملء الشاشة';
+                if (btn) btn.title = 'التبديل إلى ملء الشاشة (المسلاط والريموت)';
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            const isDocFs = !!document.fullscreenElement;
+            isRemoteFullscreen = isDocFs;
+            updateFullscreenButtonUI(isDocFs);
+        });
+        document.addEventListener('webkitfullscreenchange', () => {
+            const isDocFs = !!document.webkitFullscreenElement;
+            isRemoteFullscreen = isDocFs;
+            updateFullscreenButtonUI(isDocFs);
+        });
 
         // =====================================================================
         // أوامر تحكم شاشة المسلاط (Projector Control)

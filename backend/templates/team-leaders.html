@@ -448,7 +448,26 @@
             const cmd = data.command;
             const payload = data.payload || {};
             const rCode = data.room_code || roomCode;
-            if (cmd === 'set_mode') {
+                        if (cmd === 'toggle_fullscreen' || cmd === 'toggle_fs') {
+                if (payload && payload.state === 'enter') {
+                    if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => console.log(e));
+                } else if (payload && payload.state === 'exit') {
+                    if (document.fullscreenElement) document.exitFullscreen().catch(e => console.log(e));
+                } else {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen().catch(e => console.log(e));
+                    } else {
+                        document.exitFullscreen().catch(e => console.log(e));
+                    }
+                }
+                return;
+            } else if (cmd === 'enter_fullscreen' || cmd === 'fullscreen_enter') {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => console.log(e));
+                return;
+            } else if (cmd === 'exit_fullscreen' || cmd === 'fullscreen_exit') {
+                if (document.fullscreenElement) document.exitFullscreen().catch(e => console.log(e));
+                return;
+            } else if (cmd === 'set_mode') {
                 if (payload.mode === 'leaders') return;
                 if (payload.mode === 'game') {
                     window.location.href = '/display' + (rCode ? '?room=' + encodeURIComponent(rCode) : '');
