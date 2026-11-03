@@ -1,10 +1,19 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="stage-projector-fullscreen">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الصالة الرئيسية - العرض الجماعي</title>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.0/dist/confetti.browser.min.js">
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'stage_fullscreen') {
+                if (typeof setGalleryFullscreen === 'function') {
+                    setGalleryFullscreen(event.data.is_fullscreen);
+                }
+            }
+        });
+    
+</script>
     <script src="/static/audio_effects.js"></script>
     <style>
         /* إعادة تعيين وتنسيق عام */
@@ -38,7 +47,7 @@
             overflow-x: hidden;
             font-size: 24px; /* زيادة حجم الخط */
             line-height: 1.6;
-            zoom: 1.2; /* تكبير المحتوى */
+            /* zoom: 1.2 replaced with responsive clamp */
         }
 
         /* تغيير لون النصوص */
@@ -995,9 +1004,108 @@
                 padding: 10px;
             }
         }
+    
+        html.stage-projector-fullscreen {
+            width: 100% !important;
+            height: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow-x: hidden !important;
+        }
+
+        body.stage-projector-fullscreen {
+            width: 100vw !important;
+            min-height: 100vh !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+        }
+
+        .stage-topbar {
+            width: 100%;
+            max-width: 1600px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255, 215, 0, 0.35);
+            border-radius: 22px;
+            padding: 8px 24px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            margin: 0 auto 16px auto;
+            transition: all 0.3s ease;
+        }
+
+        .stage-nav-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            z-index: 100;
+        }
+
+        .stage-nav-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 10px 26px;
+            border-radius: 16px;
+            font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+            font-weight: 900;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .btn-return-game {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            color: #ffffff;
+            border: 2px solid rgba(254, 202, 202, 0.5);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45);
+        }
+
+        .btn-return-game:hover {
+            background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 10px 28px rgba(239, 68, 68, 0.65), 0 0 15px rgba(248, 113, 113, 0.5);
+        }
+
+        .btn-return-game:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .btn-goto-eval {
+            background: linear-gradient(135deg, #ffd700 0%, #f59e0b 100%);
+            color: #0f172a;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.45);
+        }
+
+        .btn-goto-eval:hover {
+            background: linear-gradient(135deg, #fde047 0%, #d97706 100%);
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 10px 28px rgba(245, 158, 11, 0.65), 0 0 15px rgba(253, 224, 71, 0.6);
+        }
+
+        .btn-goto-eval:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .stage-nav-btn.active-view {
+            box-shadow: 0 0 0 3px #ffffff, 0 8px 30px rgba(255, 215, 0, 0.7);
+            position: relative;
+        }
     </style>
 </head>
-<body>
+<body class="stage-projector-fullscreen">
     <div id="root"></div>
 
     <!-- مكتبات React والاتصال اللحظي والصوتيات -->
@@ -1868,25 +1976,68 @@
             const evaluatedCount = evaluatedPlayers.size;
             const pendingCount = totalPlayers - evaluatedCount;
 
+            const isInsideIframe = (window.self !== window.top);
+
+            const handleReturnToGameStage = () => {
+                if (window.parent && window.parent !== window && typeof window.parent.returnToGameStage === 'function') {
+                    window.parent.returnToGameStage();
+                } else {
+                    window.location.href = '/institution' + (roomCode ? '?room=' + encodeURIComponent(roomCode) : '');
+                }
+            };
+
+            const handleSwitchToEvaluation = () => {
+                setShowEvaluation(false);
+                setShowCalculation(false);
+                setShowTargetWord(false);
+                setShowWinner(false);
+                setShowFinalResultModal(false);
+                setSelectedPlayer(null);
+            };
+
             return React.createElement('div', { className: 'main-screen' },
-                React.createElement('button', {
-                    className: 'fullscreen-btn',
-                    onClick: toggleFullscreen
-                }, isFullscreen ? '⤢' : '⤡'),
+                !isInsideIframe && React.createElement('div', {
+                    className: 'stage-topbar',
+                    style: {
+                        maxWidth: '1600px',
+                        margin: '0 auto 16px auto',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        zIndex: 100
+                    }
+                },
+                    React.createElement('div', { className: 'stage-nav-group' },
+                        React.createElement('button', {
+                            type: 'button',
+                            className: 'stage-nav-btn btn-return-game',
+                            onClick: handleReturnToGameStage,
+                            title: 'العودة لواجهة القيادة على اللعبة'
+                        },
+                            React.createElement('span', null, '🎮'),
+                            React.createElement('span', null, 'العودة لواجهة القيادة على اللعبة')
+                        ),
+                        React.createElement('button', {
+                            type: 'button',
+                            className: 'stage-nav-btn btn-goto-eval active-view',
+                            onClick: handleSwitchToEvaluation,
+                            title: 'واجهة التقييم'
+                        },
+                            React.createElement('span', null, '👥'),
+                            React.createElement('span', null, 'واجهة التقييم')
+                        )
+                    ),
+                    React.createElement('button', {
+                        className: 'fullscreen-btn',
+                        style: { position: 'static', margin: 0 },
+                        onClick: toggleFullscreen,
+                        title: 'ملء الشاشة'
+                    }, isFullscreen ? '⤢' : '⤡')
+                ),
 
                 React.createElement('div', { className: 'container' },
                     React.createElement('header', { className: 'main-header' },
-                        React.createElement('h1', { className: 'main-title enhanced-text' }, '🎮 الصالة الرئيسية للعرض الجماعي'),
-                        React.createElement('div', { className: 'room-info' },
-                            React.createElement('div', {
-                                style: {
-                                    fontSize: '1.3rem', /* تقليل حجم الخط */
-                                    color: '#94a3b8',
-                                    fontWeight: '600'
-                                }
-                            }, 'رقم الغرفة:'),
-                            React.createElement('div', { className: 'room-code clear-numbers' }, roomCode || '1234')
-                        )
+                        React.createElement('h1', { className: 'main-title enhanced-text' }, '👥 واجهة التقييم ولجنة التحكيم')
                     ),
 
                     React.createElement('div', { className: 'stats-grid' },
@@ -3049,31 +3200,18 @@
                     return;
                 }
                 switch (cmd) {
-                                        case 'toggle_fullscreen':
+                    case 'toggle_fullscreen':
                     case 'toggle_fs':
-                        if (payload && payload.state === 'enter') {
-                            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(e => console.log(e));
-                        } else if (payload && payload.state === 'exit') {
-                            if (document.fullscreenElement) document.exitFullscreen().catch(e => console.log(e));
-                        } else {
-                            if (!document.fullscreenElement) {
-                                document.documentElement.requestFullscreen().catch(e => console.log(e));
-                            } else {
-                                document.exitFullscreen().catch(e => console.log(e));
-                            }
-                        }
+                        const isGalleryFs = !!(document.fullscreenElement || document.documentElement.classList.contains('stage-projector-fullscreen'));
+                        setGalleryFullscreen(!isGalleryFs);
                         break;
                     case 'enter_fullscreen':
                     case 'fullscreen_enter':
-                        if (!document.fullscreenElement) {
-                            document.documentElement.requestFullscreen().catch(e => console.log(e));
-                        }
+                        setGalleryFullscreen(true);
                         break;
                     case 'exit_fullscreen':
                     case 'fullscreen_exit':
-                        if (document.fullscreenElement) {
-                            document.exitFullscreen().catch(e => console.log(e));
-                        }
+                        setGalleryFullscreen(false);
                         break;
                     case 'gallery_refresh':
                         window.galleryBridge.refreshPlayers();
@@ -3145,7 +3283,22 @@
                 }
             }
 
-            function handleGalleryRemoteNav(data) {
+            
+        function setGalleryFullscreen(enable) {
+            if (enable) {
+                document.documentElement.classList.add('stage-projector-fullscreen');
+                document.body.classList.add('stage-projector-fullscreen');
+                const reqFs = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+                if (reqFs && !document.fullscreenElement) reqFs.call(document.documentElement).catch(()=>{});
+            } else {
+                document.documentElement.classList.remove('stage-projector-fullscreen');
+                document.body.classList.remove('stage-projector-fullscreen');
+                const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+                if (exitFs && document.fullscreenElement) exitFs.call(document).catch(()=>{});
+            }
+        }
+
+        function handleGalleryRemoteNav(data) {
                 const cmd = data.command;
                 const payload = data.payload || {};
                 const rCode = data.room_code || roomCodeParam;
@@ -3176,6 +3329,56 @@
             }
             gallerySocket.on('display_control_command', handleGalleryRemoteNav);
             gallerySocket.on('dashboard_control_command', handleGalleryRemoteNav);
+
+                // اختصارات لوحة المفاتيح لصالة التحكيم
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+            if (e.code === 'KeyF' || e.key === 'F11') {
+                e.preventDefault();
+                const isFs = !document.fullscreenElement;
+                if (typeof setGalleryFullscreen === 'function') setGalleryFullscreen(isFs);
+            } else if (e.code === 'Escape' || e.code === 'KeyD' || e.code === 'KeyG') {
+                if (window.parent && window.parent !== window && typeof window.parent.returnToGameStage === 'function') {
+                    window.parent.returnToGameStage();
+                } else {
+                    const r = (roomCodeParam && roomCodeParam !== 'عام' && roomCodeParam !== '--') ? roomCodeParam : '';
+                    window.location.href = '/institution' + (r ? '?room=' + encodeURIComponent(r) : '');
+                }
+            }
+        });
+
+function enterGalleryFullscreenOnLoad() {
+            document.documentElement.classList.add('stage-projector-fullscreen');
+            document.body.classList.add('stage-projector-fullscreen');
+            const docEl = document.documentElement;
+            const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+            if (reqFs && !document.fullscreenElement) {
+                reqFs.call(docEl).catch(() => {});
+            }
+        }
+        window.addEventListener('DOMContentLoaded', enterGalleryFullscreenOnLoad);
+        window.addEventListener('load', enterGalleryFullscreenOnLoad);
+
+        const lockGalleryFsOnFirstInteraction = () => {
+            const docEl = document.documentElement;
+            const reqFs = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+            if (reqFs && !document.fullscreenElement) {
+                reqFs.call(docEl).catch(() => {});
+            }
+        };
+        window.addEventListener('click', lockGalleryFsOnFirstInteraction);
+        window.addEventListener('touchstart', lockGalleryFsOnFirstInteraction);
+        window.addEventListener('keydown', lockGalleryFsOnFirstInteraction);
+
+        document.addEventListener('fullscreenchange', () => {
+                if (typeof gallerySocket !== 'undefined' && gallerySocket && gallerySocket.connected) {
+                    gallerySocket.emit('stage_fullscreen_changed', {
+                        is_fullscreen: !!document.fullscreenElement,
+                        room_code: (typeof currentRoomCode !== 'undefined' && currentRoomCode) ? currentRoomCode : 'GLOBAL'
+                    });
+                }
+            });
 
             window.addEventListener('message', (event) => {
                 if (event.data && event.data.type === 'stage_command') {

@@ -1199,6 +1199,18 @@
             color: #ffd700;
             transform: translateY(-2px);
         }
+    
+        html.stage-projector-fullscreen,
+        body.stage-projector-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            overflow: hidden !important;
+            margin: 0 !important;
+            padding: 10px !important;
+            z-index: 999999 !important;
+        }
     </style>
 </head>
 <body>
@@ -3050,16 +3062,36 @@
                     }
                 } else if (cmd === 'redirect' && payload.url) {
                     window.location.href = payload.url;
-                } else if (cmd === 'toggle_fullscreen') {
-                    if (!document.fullscreenElement) {
-                        document.documentElement.requestFullscreen().catch(()=>{});
+                } else if (cmd === 'toggle_fullscreen' || cmd === 'enter_fullscreen') {
+                    const isCpFs = !!(document.fullscreenElement || document.documentElement.classList.contains('stage-projector-fullscreen'));
+                    const enable = (cmd === 'enter_fullscreen') ? true : !isCpFs;
+                    if (enable) {
+                        document.documentElement.classList.add('stage-projector-fullscreen');
+                        document.body.classList.add('stage-projector-fullscreen');
+                        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
                     } else {
+                        document.documentElement.classList.remove('stage-projector-fullscreen');
+                        document.body.classList.remove('stage-projector-fullscreen');
+                        if (document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+                    }
+                } else if (cmd === 'exit_fullscreen') {
+                    document.documentElement.classList.remove('stage-projector-fullscreen');
+                    document.body.classList.remove('stage-projector-fullscreen');
+                    if (document.fullscreenElement) {
                         document.exitFullscreen().catch(()=>{});
                     }
                 } else if (cmd === 'toggle_mute') {
                     if (window.gameSound) {
                         window.gameSound.setMuted(!window.gameSound.isMuted());
                     }
+                }
+            });
+            document.addEventListener('fullscreenchange', () => {
+                if (typeof hostSocket !== 'undefined' && hostSocket && hostSocket.connected) {
+                    hostSocket.emit('stage_fullscreen_changed', {
+                        is_fullscreen: !!document.fullscreenElement,
+                        room_code: (typeof activeRoomCode !== 'undefined' && activeRoomCode) ? activeRoomCode : 'GLOBAL'
+                    });
                 }
             });
         } catch (e) {

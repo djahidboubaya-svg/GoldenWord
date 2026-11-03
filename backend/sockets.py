@@ -407,6 +407,154 @@ def register_socket_events(socketio):
             'announced_at': datetime.now(UTC).isoformat()
         }, to=room_code)
 
+    # حالة ملء الشاشة للمسلاط على مستوى الخادم
+    _stage_fs_active = [False]
+
+    def is_window_fullscreen(hwnd, user32):
+        """التحقق الدقيق من كون نافذة المتصفح في وضع ملء الشاشة الكامل على مستوى نظام ويندوز"""
+        try:
+            from ctypes import wintypes
+            user32.MonitorFromWindow.restype = wintypes.HMONITOR
+            user32.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
+
+            class MONITORINFO(ctypes.Structure):
+                _fields_ = [
+                    ('cbSize', wintypes.DWORD),
+                    ('rcMonitor', wintypes.RECT),
+                    ('rcWork', wintypes.RECT),
+                    ('dwFlags', wintypes.DWORD)
+                ]
+
+            user32.GetMonitorInfoW.restype = wintypes.BOOL
+            user32.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.POINTER(MONITORINFO)]
+
+            rect = wintypes.RECT()
+            user32.GetWindowRect(hwnd, ctypes.byref(rect))
+            hMon = user32.MonitorFromWindow(hwnd, 2)  # MONITOR_DEFAULTTONEAREST
+            mi = MONITORINFO()
+            mi.cbSize = ctypes.sizeof(MONITORINFO)
+            user32.GetMonitorInfoW(hMon, ctypes.byref(mi))
+
+            # النافذة تغطي أبعاد الشاشة بالكامل (بدون شريط مهام أو أشرطة متصفح)
+            return (rect.left <= mi.rcMonitor.left and 
+                    rect.top <= mi.rcMonitor.top and 
+                    rect.right >= mi.rcMonitor.right and 
+                    rect.bottom >= mi.rcMonitor.bottom)
+        except Exception:
+            return False
+
+    def trigger_windows_fullscreen(action='toggle'):
+        """التحكم المباشر في ملء الشاشة للمسلاط عبر نظام ويندوز (F11) لضمان العمل التام وتجاوز قيود المتصفحات"""
+        if sys.platform != 'win32':
+            return
+        try:
+            import ctypes
+            from ctypes import wintypes
+            user32 = ctypes.windll.user32
+            kernel32 = ctypes.windll.kernel32
+
+            # ربط الثريد بسطح مكتب الإدخال التفاعلي (المسلاط والشاشات النشطة)
+            hInputDesk = user32.OpenInputDesktop(0, False, 0x01FF)
+            if hInputDesk:
+                user32.SetThreadDesktop(hInputDesk)
+
+            VK_F11 = 0x7A
+            VK_MENU = 0x12  # Alt key
+            KEYEVENTF_KEYUP = 0x0002
+
+            # البحث عن نافذة المتصفح التي تعرض اللعبة والمسلاط مع منح الأولوية لشاشات العرض المباشرة
+            high_priority_hwnds = []
+            browser_hwnds = []
+
+            def enum_cb(hwnd, lparam):
+                if user32.IsWindowVisible(hwnd):
+                    length = user32.GetWindowTextLengthW(hwnd)
+                    if length > 0:
+                        buff = ctypes.create_unicode_buffer(length + 1)
+                        user32.GetWindowTextW(hwnd, buff, length + 1)
+                        title = buff.value
+                        tl = title.lower()
+
+                        # استبعاد نوافذ الريموت أو لوحة التحكم أو برامج التطوير
+                        if any(ex in tl for ex in ['ريموت', 'remote', 'control_panel', 'لوحة التحكم', 'antigravity', 'visual studio', 'code', 'powershell', 'cmd']):
+                            return True
+
+                        # نوافذ العرض المباشر للمسلاط
+                        if any(w in tl for w in ['شاشة المسرح', 'عرض المباشر', 'display', 'عجلة اختيار رؤساء', 'صالة المتسابقين', 'goldenword', 'render']):
+                            high_priority_hwnds.append((hwnd, title))
+                        elif any(w in tl for w in ['الكلمة الذهبية']):
+                            high_priority_hwnds.append((hwnd, title))
+                        elif any(w in tl for w in ['chrome', 'edge', 'firefox', 'brave', 'opera']):
+                            browser_hwnds.append((hwnd, title))
+                return True
+
+            PROC = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+            if hInputDesk:
+                user32.EnumDesktopWindows(hInputDesk, PROC(enum_cb), 0)
+            else:
+                user32.EnumWindows.argtypes = [PROC, wintypes.LPARAM]
+                user32.EnumWindows.restype = wintypes.BOOL
+                user32.EnumWindows(PROC(enum_cb), 0)
+
+            target_tuple = (high_priority_hwnds[0] if high_priority_hwnds else 
+                            (browser_hwnds[0] if browser_hwnds else None))
+            target = target_tuple[0] if target_tuple else user32.GetForegroundWindow()
+
+            if not target:
+                print("⚠️ [ويندوز F11] لم يتم العثور على نافذة مناسبة للمسلاط", flush=True)
+                return
+
+            currently_fs = is_window_fullscreen(target, user32)
+
+            need_f11 = False
+            if action in ('enter', 'fullscreen_enter'):
+                if not currently_fs:
+                    need_f11 = True
+            elif action in ('exit', 'fullscreen_exit'):
+                if currently_fs:
+                    need_f11 = True
+            else:  # toggle
+                need_f11 = True
+
+            if need_f11:
+                # رفع نافذة العرض للمقدمة باستخدام AttachThreadInput وحيلة مفتاح Alt
+                fg = user32.GetForegroundWindow()
+                fg_thread = user32.GetWindowThreadProcessId(fg, None)
+                cur_thread = kernel32.GetCurrentThreadId()
+
+                if fg_thread and fg_thread != cur_thread:
+                    user32.AttachThreadInput(cur_thread, fg_thread, True)
+
+                user32.keybd_event(VK_MENU, 0x38, 0, 0)
+                user32.ShowWindow(target, 3)  # SW_MAXIMIZE
+                user32.SetForegroundWindow(target)
+                user32.SetFocus(target)
+                user32.keybd_event(VK_MENU, 0x38, KEYEVENTF_KEYUP, 0)
+
+                if fg_thread and fg_thread != cur_thread:
+                    user32.AttachThreadInput(cur_thread, fg_thread, False)
+
+                time.sleep(0.08)
+
+                # إرسال مفتاح F11 إلى نظام ويندوز مع Scan Code لضمان قبوله من كروم
+                scan_code = user32.MapVirtualKeyW(VK_F11, 0) or 0x57
+                user32.keybd_event(VK_F11, scan_code, 0, 0)
+                time.sleep(0.06)
+                user32.keybd_event(VK_F11, scan_code, KEYEVENTF_KEYUP, 0)
+
+                new_fs_state = (action == 'enter') if action in ('enter', 'exit') else (not currently_fs)
+                _stage_fs_active[0] = new_fs_state
+                socketio.emit('stage_fullscreen_status', {'is_fullscreen': new_fs_state, 'timestamp': datetime.now(UTC).isoformat()})
+                print(f"🖥️ [ويندوز F11] تم إرسال ضغطة ملء الشاشة للمسلاط بنجاح (الإجراء: {action}، نافذة: {target} - {target_tuple[1] if target_tuple else ''})", flush=True)
+            else:
+                new_fs_state = (action == 'enter')
+                _stage_fs_active[0] = new_fs_state
+                socketio.emit('stage_fullscreen_status', {'is_fullscreen': new_fs_state, 'timestamp': datetime.now(UTC).isoformat()})
+                print(f"🖥️ [ويندوز F11] نافذة المسلاط ({target}) في الحالة المطلوبة بالفعل (ممتلئة: {currently_fs})", flush=True)
+
+        except Exception as e:
+            print(f"⚠️ [ويندوز F11 خطأ] {e}", flush=True)
+
     @socketio.on('host_display_control')
     def handle_host_display_control(data):
         """تحكم ريموت الأستاذ بما يعرض على شاشة المسرح والمسلاط Data Show ولوحة المؤسسة مع ضمان البث الكامل"""
@@ -426,6 +574,15 @@ def register_socket_events(socketio):
 
         print(f"📡 [ريموت الأستاذ] استلام أمر تحكم بالمسلاط واللوحة: {command} | غرفة: {room_code} | تفاصيل: {payload}", flush=True)
 
+        # التحكم بنظام التشغيل لملء الشاشة فورياً
+        if command in ('enter_fullscreen', 'fullscreen_enter'):
+            trigger_windows_fullscreen('enter')
+        elif command in ('exit_fullscreen', 'fullscreen_exit'):
+            trigger_windows_fullscreen('exit')
+        elif command in ('toggle_fullscreen', 'toggle_fs'):
+            action = payload.get('state', 'toggle')
+            trigger_windows_fullscreen(action)
+
         # 1. إرسال إلى غرفة المسابقة المحددة
         if room_code and room_code != 'GLOBAL':
             emit('display_control_command', msg, to=room_code)
@@ -442,6 +599,23 @@ def register_socket_events(socketio):
         # 4. بث شامل ومباشر عبر socketio.emit لضمان وصول الأمر لكافة المتصفحات المفتوحة
         socketio.emit('display_control_command', msg)
         socketio.emit('dashboard_control_command', msg)
+
+    @socketio.on('stage_fullscreen_changed')
+    def handle_stage_fullscreen_changed(data):
+        """مزامنة حالة ملء الشاشة للمسلاط مع ريموت الأستاذ ولكافة شاشات التحكم"""
+        room_code = str(data.get('room_code', '')).strip().upper()
+        is_fullscreen = bool(data.get('is_fullscreen', False))
+        _stage_fs_active[0] = is_fullscreen
+        msg = {
+            'is_fullscreen': is_fullscreen,
+            'room_code': room_code,
+            'timestamp': datetime.now(UTC).isoformat()
+        }
+        if room_code and room_code != 'GLOBAL':
+            emit('stage_fullscreen_status', msg, to=room_code)
+        emit('stage_fullscreen_status', msg, to='global_projector_channel')
+        emit('stage_fullscreen_status', msg, broadcast=True)
+        socketio.emit('stage_fullscreen_status', msg)
 
     @socketio.on('host_dashboard_control')
     def handle_host_dashboard_control(data):

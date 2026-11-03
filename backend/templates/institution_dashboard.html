@@ -958,9 +958,6 @@
                     <p class="cmd-btn-desc">إدارة شاملة لبيانات المؤسسة فقط: سجل المتسابقين المسجلين • سجل الغرف المعتمدة • سجل المقولات والمقالات المختارة • استعراض وتصدير النتائج</p>
                 </div>
                 <div style="display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;">
-                    <button type="button" onclick="event.stopPropagation(); window.open('/admin', '_blank');" style="background: rgba(59, 130, 246, 0.2); border: 1px solid #3b82f6; color: #93c5fd; padding: 10px 18px; border-radius: 12px; font-weight: 800; font-size: 0.95rem; cursor: pointer;">
-                        🏛️ تسيير المؤسسات ↗
-                    </button>
                     <button type="button" style="background: linear-gradient(135deg, #ffd700, #f59e0b); color: #0f172a; border: none; padding: 12px 24px; border-radius: 14px; font-weight: 800; font-size: 1.05rem; cursor: pointer; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);">
                         فتح السجلات ↩
                     </button>
@@ -1064,10 +1061,7 @@
                 <button class="modal-tab-pill" id="tabInstActions" onclick="switchInstDbTab('actions')">
                     ⚙️ خيارات الأرشفة والتقرير
                 </button>
-                <button class="modal-tab-pill" style="color: #ffd700; border-color: rgba(255,215,0,0.5);" onclick="window.open('/admin', '_blank')">
-                    🏛️ تسيير المؤسسات وقاعدة البيانات ↗
-                </button>
-            </div>
+                </div>
 
             <!-- محتويات التبويبات -->
             <!-- 1. جدول المتسابقين -->
@@ -1085,12 +1079,15 @@
                                 <th>#</th>
                                 <th>اسم المتسابق</th>
                                 <th>الغرفة التابع لها</th>
+                                <th>إجابة المتسابق (الكلمة المقترحة)</th>
+                                <th>السعر المقترح</th>
+                                <th>النقطة النهائية</th>
                                 <th>البريد الإلكتروني</th>
                                 <th>تاريخ الانضمام</th>
                             </tr>
                         </thead>
                         <tbody id="instPlayersTableBody">
-                            <tr><td colspan="5" style="text-align: center; color: #94a3b8;">جاري تحميل سجل المتسابقين...</td></tr>
+                            <tr><td colspan="8" style="text-align: center; color: #94a3b8;">جاري تحميل سجل المتسابقين...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -1726,17 +1723,30 @@
         function renderInstPlayersTable(players) {
             const tbody = document.getElementById('instPlayersTableBody');
             tbody.innerHTML = '';
-            if (players.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #94a3b8; padding: 25px;">لا يوجد متسابقون مسجلون في أنشطة هذه المؤسسة حتى الآن</td></tr>';
+            if (!players || players.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #94a3b8; padding: 25px;">لا يوجد متسابقون مسجلون في أنشطة هذه المؤسسة حتى الآن</td></tr>';
                 return;
             }
             players.forEach((p, idx) => {
                 const tr = document.createElement('tr');
                 const d = p.created_at ? new Date(p.created_at).toLocaleDateString('ar-SA') : '—';
+                const word = (p.submitted_word && p.submitted_word !== '—')
+                    ? `<strong style="color: #38bdf8; font-size: 1.05rem;">${p.submitted_word}</strong>`
+                    : '<span style="color: #64748b;">—</span>';
+                const price = (p.suggested_price !== undefined && p.suggested_price !== '—' && p.suggested_price !== null)
+                    ? `<span style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; padding: 2px 8px; border-radius: 6px; font-weight: 700;">${p.suggested_price} نقطة</span>`
+                    : '<span style="color: #64748b;">—</span>';
+                const score = (p.final_score !== undefined && p.final_score !== null)
+                    ? `<strong style="color: #22c55e; font-size: 1.1rem; background: rgba(34, 197, 94, 0.12); padding: 2px 10px; border-radius: 20px; border: 1px solid rgba(34, 197, 94, 0.3);">${p.final_score}</strong>`
+                    : '<span style="color: #64748b;">0</span>';
+
                 tr.innerHTML = `
                     <td>${idx + 1}</td>
                     <td><strong style="color: #ffd700;">${p.name}</strong></td>
                     <td><span style="background: rgba(255,215,0,0.15); padding: 2px 8px; border-radius: 6px; font-family: monospace;">${p.room_code || 'عام'}</span></td>
+                    <td>${word}</td>
+                    <td>${price}</td>
+                    <td>${score}</td>
                     <td>${p.email || '—'}</td>
                     <td>${d}</td>
                 `;
@@ -1859,7 +1869,83 @@
         }
 
         function printInstitutionReport() {
-            window.print();
+            const instName = localStorage.getItem('golden_institution_name') || 'المؤسسة';
+            const players = (institutionDataCache && institutionDataCache.players) ? institutionDataCache.players : [];
+            const printWin = window.open('', '_blank', 'width=950,height=750');
+            if (!printWin) {
+                window.print();
+                return;
+            }
+            let rowsHtml = '';
+            if (players.length === 0) {
+                rowsHtml = '<tr><td colspan="7" style="text-align: center; padding: 25px; color: #64748b;">لا توجد سجلات متسابقين مسجلة حتى الآن</td></tr>';
+            } else {
+                players.forEach((p, idx) => {
+                    const word = p.submitted_word || '—';
+                    const price = (p.suggested_price !== undefined && p.suggested_price !== '—' && p.suggested_price !== null) ? `${p.suggested_price} نقطة` : '—';
+                    const score = (p.final_score !== undefined && p.final_score !== null) ? p.final_score : 0;
+                    const date = p.created_at ? new Date(p.created_at).toLocaleDateString('ar-SA') : '—';
+                    rowsHtml += `
+                        <tr style="border-bottom: 1px solid #e2e8f0; text-align: center;">
+                            <td style="padding: 10px;">${idx + 1}</td>
+                            <td style="padding: 10px; font-weight: bold; color: #0f172a;">${p.name}</td>
+                            <td style="padding: 10px; font-family: monospace;">${p.room_code || 'عام'}</td>
+                            <td style="padding: 10px; color: #0284c7; font-weight: bold;">${word}</td>
+                            <td style="padding: 10px; font-weight: bold; color: #d97706;">${price}</td>
+                            <td style="padding: 10px; color: #16a34a; font-weight: bold; font-size: 1.1em;">${score}</td>
+                            <td style="padding: 10px; color: #64748b;">${date}</td>
+                        </tr>
+                    `;
+                });
+            }
+            printWin.document.write(`<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>كشف نتائج وسجلات المتسابقين — ${instName}</title>
+    <style>
+        body { font-family: 'Cairo', 'Tajawal', sans-serif; padding: 30px; direction: rtl; color: #1e293b; background: #fff; }
+        h1 { color: #0f172a; margin-bottom: 6px; font-size: 22px; }
+        .meta { color: #64748b; font-size: 14px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th { background: #f8fafc; color: #334155; padding: 12px; border: 1px solid #cbd5e1; font-weight: 700; font-size: 14px; }
+        td { border: 1px solid #e2e8f0; font-size: 13px; }
+        @media print {
+            body { padding: 10px; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 15px;">
+        <div>
+            <h1>🏆 الكلمة الذهبية — كشف وسجل نتائج المتسابقين</h1>
+            <div class="meta">المؤسسة: <strong>${instName}</strong> • تاريخ الاستخراج: ${new Date().toLocaleDateString('ar-SA')}</div>
+        </div>
+        <button class="no-print" onclick="window.print()" style="background: #0284c7; color: #fff; border: none; padding: 8px 18px; border-radius: 8px; font-weight: bold; cursor: pointer;">🖨️ طباعة</button>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>اسم المتسابق</th>
+                <th>الغرفة</th>
+                <th>إجابة المتسابق (الكلمة المقترحة)</th>
+                <th>السعر المقترح</th>
+                <th>النقطة النهائية</th>
+                <th>تاريخ المشاركة</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${rowsHtml}
+        </tbody>
+    </table>
+</body>
+</html>`);
+            printWin.document.close();
+            setTimeout(() => {
+                printWin.print();
+            }, 350);
         }
 
         async function confirmClearCurrentSession() {

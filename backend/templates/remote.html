@@ -3366,7 +3366,7 @@
                     </button>
 
                     <!-- زر التحكم في ملء الشاشة أو العودة للعرض الأصلي -->
-                    <button type="button" class="tv-btn-aux" id="btnFullscreenRemote" onclick="toggleFullscreenRemote()" title="التحكم في ملء الشاشة أو العودة للعرض الأصلي (المسلاط والريموت)">
+                    <button type="button" class="tv-btn-aux" id="btnFullscreenRemote" onclick="toggleFullscreenRemote()" title="التحكم في ملء الشاشة وعرض المسلاط (المسلاط والريموت)">
                         <span id="fsRemoteIcon">⤢</span>
                         <span id="fsRemoteText">ملء الشاشة</span>
                     </button>
@@ -4562,16 +4562,15 @@
         }
 
         // =====================================================================
-        // التحكم في ملء الشاشة أو العودة للعرض الأصلي (شاشات العرض والريموت)
+        // التحكم في ملء الشاشة وعرض الشاشة على المسلاط (المسلاط والريموت)
         // =====================================================================
         let isRemoteFullscreen = false;
+        let isStageFullscreen = false;
 
         function toggleFullscreenRemote() {
             triggerHaptic();
 
-            const isDocFs = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
-
-            if (isDocFs || isRemoteFullscreen) {
+            if (isStageFullscreen) {
                 exitFullscreenMode();
             } else {
                 enterFullscreenMode();
@@ -4580,12 +4579,11 @@
 
         function enterFullscreenMode() {
             isRemoteFullscreen = true;
+            isStageFullscreen = true;
             updateFullscreenButtonUI(true);
 
-            // 1. إرسال أمر ملء الشاشة للمسلاط ولكافة شاشات العرض المفتوحة
+            // 1. إرسال أمر موحد لملء الشاشة وعرض المسلاط
             sendStageCommand('enter_fullscreen', { room_code: activeRoom });
-            sendDashboardCommand('enter_fullscreen', { room_code: activeRoom });
-            sendStageCommand('toggle_fullscreen', { state: 'enter', room_code: activeRoom });
 
             // 2. تفعيل ملء الشاشة محلياً للريموت إذا أمكن
             try {
@@ -4602,16 +4600,18 @@
             }
 
             showStageToast('⤢ تفعيل وضع ملء الشاشة بالمسلاط والريموت');
+            if (typeof updateScreenMirror === 'function') {
+                updateScreenMirror('⤢ شاشة المسلاط في وضع ملء الشاشة الكامل', 'normal');
+            }
         }
 
         function exitFullscreenMode() {
             isRemoteFullscreen = false;
+            isStageFullscreen = false;
             updateFullscreenButtonUI(false);
 
-            // 1. إرسال أمر العودة للعرض الأصلي للمسلاط ولكافة شاشات العرض
+            // 1. إرسال أمر موحد للعودة للعرض الأصلي للمسلاط
             sendStageCommand('exit_fullscreen', { room_code: activeRoom });
-            sendDashboardCommand('exit_fullscreen', { room_code: activeRoom });
-            sendStageCommand('toggle_fullscreen', { state: 'exit', room_code: activeRoom });
 
             // 2. إلغاء ملء الشاشة محلياً للريموت إذا كان مفعلاً
             try {
@@ -4626,7 +4626,10 @@
                 console.warn('Exit fullscreen error:', e);
             }
 
-            showStageToast('🗗 العودة للعرض الأصلي');
+            showStageToast('🗗 العودة للعرض الأصلي بالمسلاط');
+            if (typeof updateScreenMirror === 'function') {
+                updateScreenMirror('📺 شاشة المسلاط في العرض القياسي', 'normal');
+            }
         }
 
         function updateFullscreenButtonUI(isActive) {
@@ -4643,19 +4646,28 @@
                 if (btn) btn.classList.remove('fs-active');
                 if (icon) icon.textContent = '⤢';
                 if (text) text.textContent = 'ملء الشاشة';
-                if (btn) btn.title = 'التبديل إلى ملء الشاشة (المسلاط والريموت)';
+                if (btn) btn.title = 'التبديل إلى ملء الشاشة وعرض المسلاط';
             }
         }
 
         document.addEventListener('fullscreenchange', () => {
             const isDocFs = !!document.fullscreenElement;
             isRemoteFullscreen = isDocFs;
-            updateFullscreenButtonUI(isDocFs);
         });
         document.addEventListener('webkitfullscreenchange', () => {
             const isDocFs = !!document.webkitFullscreenElement;
             isRemoteFullscreen = isDocFs;
-            updateFullscreenButtonUI(isDocFs);
+        });
+
+        // مزامنة حالة ملء الشاشة للمسلاط تلقائياً مع ريموت الأستاذ
+        socket.on('stage_fullscreen_status', (data) => {
+            if (data && typeof data.is_fullscreen !== 'undefined') {
+                isStageFullscreen = !!data.is_fullscreen;
+                updateFullscreenButtonUI(isStageFullscreen);
+                if (typeof updateScreenMirror === 'function') {
+                    updateScreenMirror(isStageFullscreen ? '⤢ شاشة المسلاط في وضع ملء الشاشة' : '📺 شاشة المسلاط في العرض القياسي', 'normal');
+                }
+            }
         });
 
         // =====================================================================

@@ -8,13 +8,13 @@
     "target_word": "السؤال",
     "scrambled_letters": "الاسلؤ",
     "letter_order": {
-      "ؤ": 33,
       "ا": 1,
+      "ل": 23,
       "س": 12,
-      "ل": 23
+      "ؤ": 33
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211151"
+    "created_at": "2026-10-13T00:20:22.149536"
   },
   {
     "id": 2,
@@ -26,12 +26,12 @@
     "scrambled_letters": "eeigx",
     "letter_order": {
       "e": 5,
-      "g": 7,
       "i": 9,
+      "g": 7,
       "x": 24
     },
     "language": "fr",
-    "created_at": "2026-10-29T12:44:01.211162"
+    "created_at": "2026-10-13T20:29:44.416290"
   },
   {
     "id": 3,
@@ -43,7 +43,7 @@
     "scrambled_letters": "",
     "letter_order": {},
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211166"
+    "created_at": "2026-10-13T22:18:59.897231"
   },
   {
     "id": 4,
@@ -54,14 +54,14 @@
     "target_word": "classe",
     "scrambled_letters": "lsscea",
     "letter_order": {
-      "a": 1,
+      "l": 12,
+      "s": 19,
       "c": 3,
       "e": 5,
-      "l": 12,
-      "s": 19
+      "a": 1
     },
     "language": "fr",
-    "created_at": "2026-10-29T12:44:01.211170"
+    "created_at": "2026-10-13T22:21:46.736494"
   },
   {
     "id": 5,
@@ -72,14 +72,14 @@
     "target_word": "Sirocco",
     "scrambled_letters": "oScoirc",
     "letter_order": {
+      "o": 15,
       "S": 19,
       "c": 3,
       "i": 9,
-      "o": 15,
       "r": 18
     },
     "language": "fr",
-    "created_at": "2026-10-29T12:44:01.211173"
+    "created_at": "2026-10-13T22:36:21.706644"
   },
   {
     "id": 6,
@@ -90,13 +90,13 @@
     "target_word": "BÂTIR",
     "scrambled_letters": "TIBÂR",
     "letter_order": {
-      "B": 2,
+      "T": 20,
       "I": 9,
-      "R": 18,
-      "T": 20
+      "B": 2,
+      "R": 18
     },
     "language": "fr",
-    "created_at": "2026-10-29T12:44:01.211177"
+    "created_at": "2026-10-13T23:34:51.096727"
   },
   {
     "id": 7,
@@ -108,7 +108,7 @@
     "scrambled_letters": "",
     "letter_order": {},
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211180"
+    "created_at": "2026-10-13T23:42:14.858683"
   },
   {
     "id": 8,
@@ -119,15 +119,15 @@
     "target_word": "souffle",
     "scrambled_letters": "sflefuo",
     "letter_order": {
-      "e": 5,
+      "s": 19,
       "f": 6,
       "l": 12,
-      "o": 15,
-      "s": 19,
-      "u": 21
+      "e": 5,
+      "u": 21,
+      "o": 15
     },
     "language": "fr",
-    "created_at": "2026-10-29T12:44:01.211184"
+    "created_at": "2026-10-13T23:44:47.423781"
   },
   {
     "id": 9,
@@ -139,7 +139,7 @@
     "scrambled_letters": "",
     "letter_order": {},
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211187"
+    "created_at": "2026-10-14T11:24:54.026504"
   },
   {
     "id": 10,
@@ -150,15 +150,15 @@
     "target_word": "SAVOIR",
     "scrambled_letters": "VARSOI",
     "letter_order": {
+      "V": 22,
       "A": 1,
-      "I": 9,
-      "O": 15,
       "R": 18,
       "S": 19,
-      "V": 22
+      "O": 15,
+      "I": 9
     },
     "language": "fr",
-    "created_at": "2026-10-29T12:44:01.211191"
+    "created_at": "2026-10-14T12:23:25.401504"
   },
   {
     "id": 11,
@@ -170,12 +170,12 @@
     "scrambled_letters": "لعالم",
     "letter_order": {
       "ا": 1,
-      "ع": 18,
       "ل": 23,
+      "ع": 18,
       "م": 24
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211195"
+    "created_at": "2026-10-14T12:35:49.529506"
   },
   {
     "id": 12,
@@ -186,17 +186,32 @@
     "target_word": "والجهل",
     "scrambled_letters": "لاجهول",
     "letter_order": {
+      "ل": 23,
       "ا": 1,
       "ج": 5,
-      "ل": 23,
       "ه": 26,
       "و": 27
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211198"
+    "created_at": "2026-10-28T14:07:36.505836"
   },
   {
     "id": 13,
+    "room_code": "PERSIST99",
+    "room_name": "غرفة اختبار الثبات الذهبي",
+    "institution": "معهد النخبة التجريبي 2026",
+    "quote": "الحكمة ضالة المؤمن",
+    "target_word": "الحكمة",
+    "scrambled_letters": "ة م ك ح ل ا",
+    "letter_order": {
+      "ا": 1,
+      "ل": 2
+    },
+    "language": "ar",
+    "created_at": "2026-10-28T19:03:38.477743"
+  },
+  {
+    "id": 14,
     "room_code": "3246",
     "room_name": "نهائي مسابقة الكلمة الذهبية",
     "institution": "",
@@ -204,15 +219,15 @@
     "target_word": "نور",
     "scrambled_letters": "ونر",
     "letter_order": {
-      "ر": 10,
+      "و": 27,
       "ن": 25,
-      "و": 27
+      "ر": 10
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211202"
+    "created_at": "2026-10-28T20:19:45.393308"
   },
   {
-    "id": 14,
+    "id": 15,
     "room_code": "9136",
     "room_name": "غرفة الاختبار",
     "institution": "",
@@ -226,10 +241,10 @@
       "و": 27
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211205"
+    "created_at": "2026-10-28T20:19:45.408514"
   },
   {
-    "id": 15,
+    "id": 16,
     "room_code": "9486",
     "room_name": "غرفة الأسئلة",
     "institution": "",
@@ -237,16 +252,16 @@
     "target_word": "السؤال",
     "scrambled_letters": "لاسؤلا",
     "letter_order": {
-      "ؤ": 33,
+      "ل": 23,
       "ا": 1,
       "س": 12,
-      "ل": 23
+      "ؤ": 33
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211208"
+    "created_at": "2026-10-28T20:19:45.418786"
   },
   {
-    "id": 16,
+    "id": 17,
     "room_code": "4479",
     "room_name": "غرفة التتويج",
     "institution": "",
@@ -256,14 +271,14 @@
     "letter_order": {
       "ة": 30,
       "ح": 6,
-      "ك": 22,
-      "م": 24
+      "م": 24,
+      "ك": 22
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211212"
+    "created_at": "2026-10-28T20:19:45.428942"
   },
   {
-    "id": 17,
+    "id": 18,
     "room_code": "5752",
     "room_name": "نهائي مسابقة الكلمة الذهبية",
     "institution": "",
@@ -271,16 +286,16 @@
     "target_word": "كتاب",
     "scrambled_letters": "باكت",
     "letter_order": {
-      "ا": 1,
       "ب": 2,
-      "ت": 3,
-      "ك": 22
+      "ا": 1,
+      "ك": 22,
+      "ت": 3
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211216"
+    "created_at": "2026-10-28T20:19:45.441497"
   },
   {
-    "id": 18,
+    "id": 19,
     "room_code": "2151",
     "room_name": "غرفة الاختبار",
     "institution": "",
@@ -288,16 +303,16 @@
     "target_word": "كتاب",
     "scrambled_letters": "تابك",
     "letter_order": {
+      "ت": 3,
       "ا": 1,
       "ب": 2,
-      "ت": 3,
       "ك": 22
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211219"
+    "created_at": "2026-10-28T20:19:45.451655"
   },
   {
-    "id": 19,
+    "id": 20,
     "room_code": "4968",
     "room_name": "غرفة الأسئلة",
     "institution": "",
@@ -310,22 +325,7 @@
       "و": 27
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211222"
-  },
-  {
-    "id": 20,
-    "room_code": "PERSIST99",
-    "room_name": "غرفة اختبار الثبات الذهبي",
-    "institution": "معهد النخبة التجريبي 2026",
-    "quote": "الحكمة ضالة المؤمن",
-    "target_word": "الحكمة",
-    "scrambled_letters": "ة م ك ح ل ا",
-    "letter_order": {
-      "ا": 1,
-      "ل": 2
-    },
-    "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211226"
+    "created_at": "2026-10-28T20:19:45.457577"
   },
   {
     "id": 21,
@@ -341,7 +341,7 @@
       "ق": 21
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211229"
+    "created_at": "2026-11-03T22:12:28.167267"
   },
   {
     "id": 22,
@@ -358,7 +358,7 @@
       "ا": 1
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211233"
+    "created_at": "2026-11-03T22:12:28.167297"
   },
   {
     "id": 23,
@@ -374,7 +374,7 @@
       "ن": 25
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211236"
+    "created_at": "2026-11-03T22:12:28.167306"
   },
   {
     "id": 24,
@@ -390,6 +390,72 @@
       "و": 27
     },
     "language": "ar",
-    "created_at": "2026-10-29T12:44:01.211240"
+    "created_at": "2026-11-03T22:12:28.167313"
+  },
+  {
+    "id": 25,
+    "room_code": "2068",
+    "room_name": "غرفة التتويج",
+    "institution": "",
+    "quote": "",
+    "target_word": "حكمة",
+    "scrambled_letters": "كمةح",
+    "letter_order": {
+      "ك": 22,
+      "م": 24,
+      "ة": 30,
+      "ح": 6
+    },
+    "language": "ar",
+    "created_at": "2026-11-03T22:12:28.167321"
+  },
+  {
+    "id": 26,
+    "room_code": "3132",
+    "room_name": "نهائي مسابقة الكلمة الذهبية",
+    "institution": "",
+    "quote": "",
+    "target_word": "وطن",
+    "scrambled_letters": "ونط",
+    "letter_order": {
+      "و": 27,
+      "ن": 25,
+      "ط": 16
+    },
+    "language": "ar",
+    "created_at": "2026-11-03T22:12:28.167327"
+  },
+  {
+    "id": 27,
+    "room_code": "8654",
+    "room_name": "غرفة الاختبار",
+    "institution": "",
+    "quote": "",
+    "target_word": "السؤال",
+    "scrambled_letters": "ؤلاسال",
+    "letter_order": {
+      "ؤ": 33,
+      "ل": 23,
+      "ا": 1,
+      "س": 12
+    },
+    "language": "ar",
+    "created_at": "2026-11-03T22:12:28.167334"
+  },
+  {
+    "id": 28,
+    "room_code": "7368",
+    "room_name": "غرفة الأسئلة",
+    "institution": "",
+    "quote": "",
+    "target_word": "قلم",
+    "scrambled_letters": "لقم",
+    "letter_order": {
+      "ل": 23,
+      "ق": 21,
+      "م": 24
+    },
+    "language": "ar",
+    "created_at": "2026-11-03T22:12:28.167340"
   }
 ]

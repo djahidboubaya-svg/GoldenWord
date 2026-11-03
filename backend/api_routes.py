@@ -720,9 +720,58 @@ def get_institution_data():
         # جلب المتسابقين
         players = Player.query.filter(Player.game_id.in_(room_ids)).order_by(Player.created_at.desc()).all() if room_ids else []
         player_dict_map = {p.id: p.name for p in players}
+        player_email_map = {p.id: (p.email or '—') for p in players}
 
         # جلب الإجابات
         answers = Answer.query.filter(Answer.room_code.in_(room_codes)).order_by(Answer.final_score.desc()).all() if room_codes else []
+
+        # بناء سجلات المتسابقين وإجاباتهم وأسعارهم ونقاطهم
+        records = []
+        recorded_player_rooms = set()
+
+        ordered_answers = Answer.query.filter(Answer.room_code.in_(room_codes)).order_by(Answer.created_at.desc(), Answer.id.desc()).all() if room_codes else []
+        for a in ordered_answers:
+            p_name = player_dict_map.get(a.player_id)
+            p_email = player_email_map.get(a.player_id)
+            if not p_name and a.player:
+                p_name = a.player.name
+                p_email = a.player.email if a.player.email else p_email
+            if (not p_name or not p_email) and a.player_id:
+                p_obj = Player.query.get(a.player_id)
+                if p_obj:
+                    p_name = p_name or p_obj.name
+                    p_email = p_email or (p_obj.email if p_obj.email else '—')
+            p_name = p_name or 'متسابق'
+            p_email = p_email or '—'
+
+            recorded_player_rooms.add((p_name, a.room_code))
+            records.append({
+                'id': a.id,
+                'name': p_name,
+                'room_code': a.room_code or 'عام',
+                'submitted_word': a.submitted_word or '—',
+                'suggested_price': a.suggested_price if a.suggested_price is not None else '—',
+                'calculated_price': a.calculated_price or 0,
+                'final_score': a.final_score if a.final_score is not None else 0,
+                'email': p_email,
+                'created_at': a.created_at.isoformat() if a.created_at else None
+            })
+
+        for p in players:
+            r_obj = Room.query.get(p.game_id) if p.game_id else None
+            r_code = r_obj.room_code if r_obj else 'عام'
+            if (p.name, r_code) not in recorded_player_rooms:
+                records.append({
+                    'id': p.id,
+                    'name': p.name,
+                    'room_code': r_code,
+                    'submitted_word': '—',
+                    'suggested_price': '—',
+                    'calculated_price': 0,
+                    'final_score': 0,
+                    'email': p.email or '—',
+                    'created_at': p.created_at.isoformat() if p.created_at else None
+                })
 
         top_answers = []
         for a in answers:
@@ -753,12 +802,12 @@ def get_institution_data():
             'institution': institution or 'المؤسسة العامة',
             'stats': {
                 'total_rooms': len(rooms),
-                'total_players': len(players),
+                'total_players': len(records),
                 'total_answers': len(answers),
                 'top_score': answers[0].final_score if answers else 0
             },
             'rooms': [r.to_dict() for r in rooms],
-            'players': [p.to_dict() for p in players],
+            'players': records,
             'answers': [a.to_dict() for a in answers],
             'top_winners': top_answers,
             'selected_quotes': selected_quotes,

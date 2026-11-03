@@ -622,47 +622,6 @@
             }
         }
 
-        /* الشريط العلوي البارز لصفحة البداية */
-        .start-top-bar-sticky {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 22px;
-            padding: 12px 22px;
-            background: rgba(15, 23, 42, 0.85);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 2px solid rgba(255, 215, 0, 0.35);
-            border-radius: 50px;
-            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 215, 0, 0.15);
-            flex-wrap: wrap;
-            gap: 14px;
-        }
-
-        .start-portal-badge {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: #ffd700;
-            font-weight: 800;
-            font-size: 1rem;
-            letter-spacing: 0.3px;
-        }
-
-        .live-dot {
-            width: 10px;
-            height: 10px;
-            background: #22c55e;
-            border-radius: 50%;
-            display: inline-block;
-            box-shadow: 0 0 12px #22c55e;
-            animation: pulseDot 2s infinite;
-        }
-
-        @keyframes pulseDot {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.35; transform: scale(0.8); }
-        }
 
         /* زر الدخول الخاص بالمدير العام في صفحة البداية */
         .director-login-btn {
@@ -829,20 +788,6 @@
     <div class="floating-letters" id="floatingLetters"></div>
 
     <div class="start-wrapper">
-        <!-- الشريط العلوي البارز: هوية البوابة وزر دخول المدير العام -->
-        <div class="start-top-bar-sticky">
-            <div class="start-portal-badge">
-                <span class="live-dot"></span>
-                <span>🏛️ بوابة الانطلاق الرسمية للجلسة</span>
-            </div>
-            <!-- زر الدخول الخاص بالمدير العام للمنصة -->
-            <button type="button" class="director-login-btn" onclick="openPlatformDirectorModal()" title="دخول المدير العام للمنصة إلى لوحة القيادة الشاملة">
-                <span class="director-crown">👑</span>
-                <span>دخول المدير العام للمنصة</span>
-                <span class="director-pill">Boubaaya</span>
-            </button>
-        </div>
-
         <div class="portal-card">
             <!-- ترويسة البوابة -->
             <div class="portal-header">
