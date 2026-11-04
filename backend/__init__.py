@@ -89,6 +89,16 @@ def create_app(config_class=Config):
     })
 
     # تهيئة قاعدة البيانات والإضافات
+    db_uri = app.config.get('SQLALCHEMY_DATABASE_URI', '')
+    if str(db_uri).startswith('sqlite'):
+        app.config['SQLALCHEMY_ENGINE_OPTIONS'] = {
+            'pool_pre_ping': True,
+            'connect_args': {
+                'check_same_thread': False,
+                'timeout': 30
+            }
+        }
+
     db.init_app(app)
     socketio.init_app(
         app,
@@ -188,6 +198,8 @@ def create_app(config_class=Config):
                         conn.execute(text("ALTER TABLE room ADD COLUMN language VARCHAR(2) DEFAULT 'ar'"))
                     if 'institution' not in r_cols:
                         conn.execute(text("ALTER TABLE room ADD COLUMN institution VARCHAR(150) DEFAULT ''"))
+                    if 'activity' not in r_cols:
+                        conn.execute(text("ALTER TABLE room ADD COLUMN activity VARCHAR(150) DEFAULT ''"))
                     if 'created_at' not in r_cols:
                         conn.execute(text("ALTER TABLE room ADD COLUMN created_at DATETIME"))
                         conn.execute(text("UPDATE room SET created_at = CURRENT_TIMESTAMP WHERE created_at IS NULL"))
@@ -242,6 +254,11 @@ def create_app(config_class=Config):
     
                     conn.commit()
                 print("✅ [قاعدة البيانات] تم التحقق من سلامة واكتمال جميع حقول الجداول بنجاح.")
+            else:
+                with db.engine.connect() as conn:
+                    conn.execute(text("ALTER TABLE room ADD COLUMN IF NOT EXISTS activity VARCHAR(150) DEFAULT ''"))
+                    conn.commit()
+                print("🐘 [Supabase PostgreSQL] تم التحقق من وجود حقل النشاط (activity) في جدول room بنجاح.")
         except Exception as mig_err:
             print(f"ℹ️ [ملاحظة في تحديث هيكل الجداول] {mig_err}")
 

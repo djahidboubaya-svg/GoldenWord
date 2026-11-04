@@ -1628,6 +1628,13 @@
                         </select>
                     </div>
 
+                    <div style="margin-bottom: 18px;">
+                        <label style="display: block; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 8px; font-weight: 700;">
+                            🎯 النشاط:
+                        </label>
+                        <input type="text" id="modalBankActivity" placeholder="اكتب اسم النشاط (مثال: مسابقة الكلمة الذهبية، تحدي المفردات...)" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; font-size: 1rem; font-family: 'Tajawal', sans-serif; font-weight: 700;">
+                    </div>
+
                     <div>
                         <label style="display: block; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 8px; font-weight: 700;">
                             اسم أو عنوان الجلسة (اختياري):
@@ -1650,7 +1657,14 @@
                     <div style="display: flex; flex-direction: column; gap: 18px;">
                         <div>
                             <label style="display: block; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 6px; font-weight: 700;">
-                                عنوان النشاط / اسم الجلسة:
+                                🎯 النشاط:
+                            </label>
+                            <input type="text" id="customActivityName" placeholder="اكتب اسم النشاط (مثال: مسابقة الكلمة الذهبية، تحدي المفردات...)" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; font-size: 1rem; font-family: 'Tajawal', sans-serif; font-weight: 700;">
+                        </div>
+
+                        <div>
+                            <label style="display: block; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 6px; font-weight: 700;">
+                                عنوان الجلسة (اختياري):
                             </label>
                             <input type="text" id="customActivityTitle" placeholder="مثال: مسابقة الفوج أ - الفصل الثاني" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-size: 1rem; font-family: 'Tajawal', sans-serif;">
                         </div>
@@ -2015,8 +2029,10 @@
         function applyActiveRoom(room) {
             if (!room) return;
             const code = (room.room_code || room.code_room || '').toUpperCase();
+            const actName = room.activity || room.room_name || room.title || 'مسابقة الكلمة الذهبية';
             currentActiveRoom = {
                 room_code: code,
+                activity: actName,
                 room_name: room.room_name || room.title || 'جلسة المسابقة المباشرة',
                 language: room.language || 'ar',
                 quote: room.quote || '',
@@ -2024,6 +2040,11 @@
                 calculated_price: room.calculated_price || calculateWordPriceClient(room.target_word, room.language || 'ar'),
                 player_count: room.player_count || 0
             };
+
+            const bAct = document.getElementById('modalBankActivity');
+            if (bAct) bAct.value = actName;
+            const cAct = document.getElementById('customActivityName');
+            if (cAct) cAct.value = actName;
 
             localStorage.setItem('goldenOneLastRoom', code);
 
@@ -2317,6 +2338,7 @@
             btn.innerHTML = 'جاري إعداد النشاط...';
             btn.disabled = true;
 
+            const customActivity = document.getElementById('modalBankActivity') ? document.getElementById('modalBankActivity').value.trim() : '';
             const customName = document.getElementById('modalBankRoomName').value.trim();
             const text = selectedModalQuote.text || selectedModalQuote.quote || '';
             const lang = selectedModalQuote.language || 'ar';
@@ -2327,7 +2349,8 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        room_name: customName || `نشاط: ${selectedModalQuote.category || 'المسابقة الذهبية'}`,
+                        activity: customActivity || customName || `نشاط: ${selectedModalQuote.category || 'المسابقة الذهبية'}`,
+                        room_name: customName || customActivity || `نشاط: ${selectedModalQuote.category || 'المسابقة الذهبية'}`,
                         language: lang,
                         quote: text,
                         target_word: targetWord
@@ -2402,12 +2425,15 @@
                 return;
             }
 
+            const customActivity = document.getElementById('customActivityName') ? document.getElementById('customActivityName').value.trim() : '';
+
             try {
                 const res = await fetch('/api/rooms', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        room_name: title || `مسابقة مخصصة - ${new Date().toLocaleTimeString('ar-SA')}`,
+                        activity: customActivity || title || `مسابقة مخصصة - ${new Date().toLocaleTimeString('ar-SA')}`,
+                        room_name: title || customActivity || `مسابقة مخصصة - ${new Date().toLocaleTimeString('ar-SA')}`,
                         language: lang,
                         quote: quote,
                         target_word: targetWord

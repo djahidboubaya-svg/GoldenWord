@@ -545,7 +545,10 @@ def handle_rooms():
     if request.method == 'POST':
         try:
             data = request.get_json() or {}
-            room_name = data.get('room_name') or data.get('title') or f"غرفة {datetime.now(UTC).strftime('%H:%M')}"
+            activity = str(data.get('activity') or data.get('activity_name') or '').strip()
+            room_name = data.get('room_name') or data.get('title') or activity or f"غرفة {datetime.now(UTC).strftime('%H:%M')}"
+            if not activity:
+                activity = room_name
             language = data.get('language', 'ar')
             institution = str(data.get('institution', '')).strip()
 
@@ -590,42 +593,59 @@ def handle_rooms():
                 except Exception as inst_err:
                     print(f"⚠️ [تنبيه تسجيل المؤسسة]: {inst_err}", flush=True)
 
-            new_room = Room(
-                room_code=room_code.upper(),
-                room_name=room_name,
-                quote=quote,
-                target_word=target_word,
-                scrambled_letters=scrambled,
-                letter_order=letter_order,
-                language=language,
-                institution=institution
-            )
-            db.session.add(new_room)
+            existing_room = Room.query.filter_by(room_code=room_code.upper()).first()
+            if existing_room:
+                target_room = existing_room
+                target_room.room_name = room_name
+                target_room.activity = activity
+                target_room.quote = quote
+                target_room.target_word = target_word
+                target_room.scrambled_letters = scrambled
+                target_room.letter_order = letter_order
+                target_room.language = language
+                if institution:
+                    target_room.institution = institution
+            else:
+                target_room = Room(
+                    room_code=room_code.upper(),
+                    room_name=room_name,
+                    activity=activity,
+                    quote=quote,
+                    target_word=target_word,
+                    scrambled_letters=scrambled,
+                    letter_order=letter_order,
+                    language=language,
+                    institution=institution
+                )
+                db.session.add(target_room)
+
             db.session.commit()
             try:
-                storage.upsert_room(new_room.to_dict())
+                storage.upsert_room(target_room.to_dict())
             except Exception as st_err:
                 print(f"⚠️ [JSON storage room warning]: {st_err}")
 
-            room_dict = new_room.to_dict()
-            room_dict['code_room'] = new_room.room_code
-            room_dict['title'] = new_room.room_name
+            room_dict = target_room.to_dict()
+            room_dict['code_room'] = target_room.room_code
+            room_dict['title'] = target_room.room_name
+            room_dict['activity'] = target_room.activity
             room_dict['calculated_price'] = calculate_word_price(target_word, language)
 
             return jsonify({
                 'success': True,
                 'message': 'تم إنشاء وضبط النشاط بنجاح',
-                'id': new_room.id,
-                'room_code': new_room.room_code,
-                'room_name': new_room.room_name,
-                'institution': new_room.institution,
-                'quote': new_room.quote,
-                'target_word': new_room.target_word,
-                'scrambled_letters': new_room.scrambled_letters,
+                'id': target_room.id,
+                'room_code': target_room.room_code,
+                'room_name': target_room.room_name,
+                'activity': target_room.activity,
+                'institution': target_room.institution,
+                'quote': target_room.quote,
+                'target_word': target_room.target_word,
+                'scrambled_letters': target_room.scrambled_letters,
                 'calculated_price': room_dict['calculated_price'],
-                'language': new_room.language,
+                'language': target_room.language,
                 'room': room_dict,
-                'created_at': new_room.created_at.isoformat() if new_room.created_at else None
+                'created_at': target_room.created_at.isoformat() if target_room.created_at else None
             }), 201
         except Exception as e:
             db.session.rollback()
@@ -657,7 +677,7 @@ def handle_rooms():
         try:
             with db.engine.connect() as conn:
                 rows = conn.execute(
-                    text("SELECT id, room_code, room_name, quote, target_word, scrambled_letters, language, created_at FROM room ORDER BY id DESC")
+                    text("SELECT id, room_code, room_name, quote, target_word, scrambled_letters, language, created_at, COALESCE(activity, room_name, '') FROM room ORDER BY id DESC")
                 ).fetchall()
                 results = []
                 for row in rows:
@@ -668,6 +688,7 @@ def handle_rooms():
                         'code_room': row[1],
                         'room_name': row[2] or '',
                         'title': row[2] or '',
+                        'activity': row[8] or row[2] or '',
                         'quote': row[3] or '',
                         'target_word': row[4] or '',
                         'scrambled_letters': row[5] or '',
@@ -680,7 +701,7 @@ def handle_rooms():
             return jsonify({'error': str(sql_err), 'rooms': []}), 500
 
 
-@api_blueprint.route('/rooms/<room_code>', methods=['GET', 'DELETE'])
+@api_blueprint.route('/rooms/<room_code>', methods=['GET', 'PUT', 'DELETE'])
 def get_or_delete_room(room_code):
     room = Room.query.filter_by(room_code=room_code.strip().upper()).first()
     if not room:
@@ -689,12 +710,48 @@ def get_or_delete_room(room_code):
     if request.method == 'DELETE':
         db.session.delete(room)
         db.session.commit()
+        try:
+            storage.delete_room(room_code)
+        except Exception:
+            pass
         return jsonify({'success': True, 'message': f'تم حذف الغرفة {room_code} بنجاح'})
+
+    if request.method == 'PUT':
+        data = request.get_json() or {}
+        if 'activity' in data:
+            room.activity = str(data.get('activity', '')).strip()
+        if 'room_name' in data:
+            room.room_name = str(data.get('room_name', '')).strip()
+        elif 'title' in data:
+            room.room_name = str(data.get('title', '')).strip()
+        if 'quote' in data:
+            room.quote = str(data.get('quote', '')).strip()
+        if 'target_word' in data:
+            room.target_word = str(data.get('target_word', '')).strip()
+            room.scrambled_letters = scramble_word(room.target_word)
+            room.letter_order = get_letter_order(room.scrambled_letters, room.language)
+        if 'language' in data:
+            room.language = data.get('language')
+        if 'institution' in data:
+            room.institution = str(data.get('institution', '')).strip()
+
+        db.session.commit()
+        try:
+            storage.upsert_room(room.to_dict())
+        except Exception:
+            pass
+        d = room.to_dict()
+        d['player_count'] = Player.query.filter_by(game_id=room.id).count()
+        d['code_room'] = room.room_code
+        d['title'] = room.room_name
+        d['activity'] = room.activity or ''
+        return jsonify({'success': True, 'room': d, **d})
 
     d = room.to_dict()
     d['player_count'] = Player.query.filter_by(game_id=room.id).count()
     d['code_room'] = room.room_code
     d['title'] = room.room_name
+    d['activity'] = room.activity or ''
     return jsonify({
         'success': True,
         'room': d,
@@ -1035,9 +1092,12 @@ def create_multiplayer_game():
     room_code = generate_unique_room_code(existing_codes)
     scrambled = scramble_word(target_word)
 
+    room_title = data.get('room_name') or f"مسابقة {room_code}"
+    activity_title = data.get('activity') or data.get('activity_name') or room_title
     room = Room(
         room_code=room_code,
-        room_name=data.get('room_name') or f"مسابقة {room_code}",
+        room_name=room_title,
+        activity=activity_title,
         quote=data.get('quote', ''),
         target_word=target_word,
         scrambled_letters=scrambled,
@@ -1046,10 +1106,15 @@ def create_multiplayer_game():
     )
     db.session.add(room)
     db.session.commit()
+    try:
+        storage.upsert_room(room.to_dict())
+    except Exception:
+        pass
 
     return jsonify({
         'room_code': room.room_code,
         'room_name': room.room_name,
+        'activity': room.activity,
         'quote': room.quote,
         'target_word': room.target_word,
         'scrambled_letters': scrambled,

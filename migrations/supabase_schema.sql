@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS room (
     id SERIAL PRIMARY KEY,
     room_code VARCHAR(10) UNIQUE NOT NULL,
     room_name VARCHAR(100) DEFAULT '',
+    activity VARCHAR(150) DEFAULT '',
     quote VARCHAR(500) NOT NULL DEFAULT '',
     target_word VARCHAR(100) NOT NULL DEFAULT '',
     scrambled_letters VARCHAR(200) NOT NULL DEFAULT '',
@@ -64,8 +65,11 @@ CREATE TABLE IF NOT EXISTS room (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+ALTER TABLE room ADD COLUMN IF NOT EXISTS activity VARCHAR(150) DEFAULT '';
+
 CREATE INDEX IF NOT EXISTS idx_room_code ON room(room_code);
 CREATE INDEX IF NOT EXISTS idx_room_institution ON room(institution);
+CREATE INDEX IF NOT EXISTS idx_room_activity ON room(activity);
 
 -- -----------------------------------------------------------------------------
 -- 4. TABLE: game (جلسات ومجموعات المسابقة التاريخية)

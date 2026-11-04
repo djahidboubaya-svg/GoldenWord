@@ -623,6 +623,7 @@ def sync_json_to_db(db_session, models) -> dict:
                 kwargs = {
                     'room_code': code,
                     'room_name': it.get('room_name', f'غرفة {code}'),
+                    'activity': it.get('activity') or it.get('room_name', f'غرفة {code}'),
                     'quote': it.get('quote', ''),
                     'target_word': it.get('target_word', ''),
                     'scrambled_letters': it.get('scrambled_letters', ''),

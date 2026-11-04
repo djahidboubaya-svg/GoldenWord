@@ -241,15 +241,17 @@ def run_migration(db_url):
                     r_id = None
                 letter_order_json = json.dumps(item.get('letter_order', {}))
                 created_at = item.get('created_at') or datetime.now(timezone.utc).isoformat()
+                activity_val = item.get('activity') or item.get('room_name', f'غرفة {code}')
                 if r_id:
                     session.execute(text("""
-                        INSERT INTO room (id, room_code, room_name, quote, target_word, scrambled_letters, letter_order, language, institution, created_at)
-                        VALUES (:id, :room_code, :room_name, :quote, :target_word, :scrambled_letters, :letter_order, :language, :institution, :created_at)
+                        INSERT INTO room (id, room_code, room_name, activity, quote, target_word, scrambled_letters, letter_order, language, institution, created_at)
+                        VALUES (:id, :room_code, :room_name, :activity, :quote, :target_word, :scrambled_letters, :letter_order, :language, :institution, :created_at)
                         ON CONFLICT (id) DO NOTHING
                     """), {
                         'id': r_id,
                         'room_code': code,
                         'room_name': item.get('room_name', f'غرفة {code}'),
+                        'activity': activity_val,
                         'quote': item.get('quote', ''),
                         'target_word': item.get('target_word', ''),
                         'scrambled_letters': item.get('scrambled_letters', ''),
@@ -260,11 +262,12 @@ def run_migration(db_url):
                     })
                 else:
                     session.execute(text("""
-                        INSERT INTO room (room_code, room_name, quote, target_word, scrambled_letters, letter_order, language, institution, created_at)
-                        VALUES (:room_code, :room_name, :quote, :target_word, :scrambled_letters, :letter_order, :language, :institution, :created_at)
+                        INSERT INTO room (room_code, room_name, activity, quote, target_word, scrambled_letters, letter_order, language, institution, created_at)
+                        VALUES (:room_code, :room_name, :activity, :quote, :target_word, :scrambled_letters, :letter_order, :language, :institution, :created_at)
                     """), {
                         'room_code': code,
                         'room_name': item.get('room_name', f'غرفة {code}'),
+                        'activity': activity_val,
                         'quote': item.get('quote', ''),
                         'target_word': item.get('target_word', ''),
                         'scrambled_letters': item.get('scrambled_letters', ''),

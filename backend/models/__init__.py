@@ -148,6 +148,7 @@ class Room(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     room_code = db.Column(db.String(6), unique=True, nullable=False)
     room_name = db.Column(db.String(100), nullable=True)
+    activity = db.Column(db.String(150), nullable=True, default='')
     quote = db.Column(db.String(500), nullable=False, default='')
     target_word = db.Column(db.String(50), nullable=False, default='')
     scrambled_letters = db.Column(db.String(200), nullable=False, default='')
@@ -164,6 +165,7 @@ class Room(db.Model):
             'id': self.id,
             'room_code': self.room_code,
             'room_name': self.room_name,
+            'activity': self.activity or '',
             'institution': self.institution or '',
             'quote': self.quote,
             'target_word': self.target_word,

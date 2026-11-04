@@ -824,29 +824,12 @@
             </div>
 
             <div class="inst-user-section">
-                <!-- مؤشر تحكم ريموت الأستاذ باللوحة لحظياً -->
-                <div class="remote-sync-indicator" id="remoteSyncIndicator" title="حالة اتصال وتحكم ريموت الأستاذ باللوحة مباشرة">
-                    <span class="sync-dot-live"></span>
-                    <span>ريموت الأستاذ:</span>
-                    <strong id="remoteSyncStatus">متصل وجاهز للتحكم 📱</strong>
-                </div>
-
-                <span class="inst-user-pill" id="instUserPill">
-                    <span id="instRoleIcon">👨‍🏫</span>
-                    <span id="instRoleText">أستاذ</span>:
-                    <strong id="instUserName" style="color: #ffd700; margin-right: 4px;">المشرف</strong>
+                <!-- عرض النشاط المعتمد للجلسة النشطة -->
+                <span class="inst-user-pill" id="instActivityPill" title="النشاط الحالي للجلسة" style="background: rgba(255, 215, 0, 0.12); border: 1.5px solid rgba(255, 215, 0, 0.45); color: #f8fafc; font-size: 0.95rem; font-weight: 800; padding: 7px 18px; box-shadow: 0 4px 15px rgba(255, 215, 0, 0.15);">
+                    <span id="instActivityIcon" style="font-size: 1.15rem;">🎯</span>
+                    <span id="instActivityLabel" style="color: #cbd5e1; font-weight: 700;">النشاط:</span>
+                    <strong id="dashboardActivityDisplay" style="color: #ffd700; margin-right: 4px; font-size: 1.05rem;">جاري التحميل...</strong>
                 </span>
-
-                <a href="/" class="inst-change-btn" title="تعديل المؤسسة أو تغيير الحساب">
-                    <i class="fas fa-edit"></i>
-                    <span>تغيير المؤسسة</span>
-                </a>
-
-                <!-- زر خاص بالمدير العام للمنصة -->
-                <button class="platform-director-btn" onclick="openPlatformDirectorModal()" title="دخول المدير العام إلى الواجهة الشاملة الحالية">
-                    <i class="fas fa-crown"></i>
-                    <span>المدير العام للمنصة</span>
-                </button>
             </div>
         </header>
 
@@ -974,7 +957,6 @@
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <button class="sound-btn" onclick="triggerStudioSound('roundStart')">🔔 جرس الانطلاق</button>
                 <button class="sound-btn" onclick="triggerStudioSound('tick')">⏱️ دقات المؤقت</button>
-                <button class="sound-btn" onclick="triggerStudioSound('reveal')">✨ كشف الكلمة</button>
                 <button class="sound-btn" onclick="triggerStudioSound('correct')">👏 تصفيق الجمهور</button>
                 <button class="sound-btn" onclick="triggerStudioSound('fanfare')">🎺 نغمة الفوز</button>
             </div>
@@ -1267,6 +1249,13 @@
                         </select>
                     </div>
 
+                    <div style="margin-bottom: 18px;">
+                        <label style="display: block; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 8px; font-weight: 700;">
+                            🎯 النشاط:
+                        </label>
+                        <input type="text" id="modalBankActivity" placeholder="اكتب اسم النشاط (مثال: مسابقة الكلمة الذهبية، تحدي المفردات...)" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; font-size: 1rem; font-weight: 700;">
+                    </div>
+
                     <div style="margin-bottom: 24px;">
                         <label style="display: block; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 8px; font-weight: 700;">
                             اسم أو عنوان الجلسة (اختياري):
@@ -1289,7 +1278,14 @@
                     <div style="display: flex; flex-direction: column; gap: 18px;">
                         <div>
                             <label style="display: block; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 6px; font-weight: 700;">
-                                عنوان النشاط / اسم الجلسة:
+                                🎯 النشاط:
+                            </label>
+                            <input type="text" id="customActivityName" placeholder="اكتب اسم النشاط (مثال: مسابقة الكلمة الذهبية، تحدي المفردات...)" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; font-size: 1rem; font-weight: 700;">
+                        </div>
+
+                        <div>
+                            <label style="display: block; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 6px; font-weight: 700;">
+                                عنوان الجلسة (اختياري):
                             </label>
                             <input type="text" id="customActivityTitle" placeholder="مثال: مسابقة الحكمة والبيان" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.2); color: #fff; font-size: 1rem;">
                         </div>
@@ -1497,8 +1493,10 @@
         function applyActiveRoom(room) {
             if (!room) return;
             const code = (room.room_code || room.code_room || 'DEMO').toUpperCase();
+            const actName = room.activity || room.room_name || room.title || 'مسابقة الكلمة الذهبية';
             currentActiveRoom = {
                 room_code: code,
+                activity: actName,
                 room_name: room.room_name || room.title || 'جلسة المسابقة المباشرة',
                 language: room.language || 'ar',
                 quote: room.quote || '',
@@ -1508,6 +1506,18 @@
             };
 
             localStorage.setItem('goldenOneLastRoom', code);
+
+            // تحديث عرض النشاط في رأس الواجهة
+            const activityDisplay = document.getElementById('dashboardActivityDisplay');
+            if (activityDisplay) {
+                activityDisplay.textContent = actName;
+            }
+
+            // مزامنة حقول الإدخال في نوافذ الإعداد لتعرض دائماً النشاط المحفوظ
+            const bAct = document.getElementById('modalBankActivity');
+            if (bAct) bAct.value = actName;
+            const cAct = document.getElementById('customActivityName');
+            if (cAct) cAct.value = actName;
 
             document.getElementById('heroRoomCode').textContent = code;
             document.getElementById('heroTargetWord').textContent = currentActiveRoom.target_word || 'غير محدد';
@@ -1559,6 +1569,12 @@
         // 1. إعداد النشاط
         function openActivitySetupModal(tab = 'bank') {
             document.getElementById('activitySetupModal').style.display = 'flex';
+            if (currentActiveRoom && currentActiveRoom.activity) {
+                const bAct = document.getElementById('modalBankActivity');
+                if (bAct && !bAct.value) bAct.value = currentActiveRoom.activity;
+                const cAct = document.getElementById('customActivityName');
+                if (cAct && !cAct.value) cAct.value = currentActiveRoom.activity;
+            }
             switchSetupTab(tab);
         }
 
@@ -1767,7 +1783,7 @@
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td><strong style="color: #ffd700; font-family: monospace; font-size: 1.05rem;">🔑 ${code}</strong></td>
-                    <td>${r.room_name || r.title || 'جلسة مسابقة'}</td>
+                    <td>${r.activity || r.room_name || r.title || 'جلسة مسابقة'}</td>
                     <td><strong style="color: #38bdf8;">${r.target_word || '—'}</strong></td>
                     <td>${r.calculated_price || 0} نقطة</td>
                     <td>${r.player_count || 0} متسابق</td>
@@ -2218,6 +2234,7 @@
             btn.disabled = true;
             btn.innerHTML = 'جاري الإطلاق...';
 
+            const customActivity = document.getElementById('modalBankActivity').value.trim();
             const customName = document.getElementById('modalBankRoomName').value.trim();
             const text = selectedModalQuote.text || selectedModalQuote.quote || '';
             const lang = selectedModalQuote.language || 'ar';
@@ -2229,7 +2246,8 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        room_name: customName || `نشاط: ${target}`,
+                        activity: customActivity || customName || `نشاط: ${target}`,
+                        room_name: customName || customActivity || `نشاط: ${target}`,
                         language: lang,
                         quote: text,
                         target_word: target,
@@ -2269,6 +2287,7 @@
         }
 
         async function startCustomActivity() {
+            const customActivity = document.getElementById('customActivityName').value.trim();
             const quote = document.getElementById('customActivityQuote').value.trim();
             const target = document.getElementById('customActivityTargetWord').value.trim();
             const lang = document.getElementById('customActivityLang').value;
@@ -2285,7 +2304,8 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        room_name: title || `مسابقة مخصصة: ${target}`,
+                        activity: customActivity || title || `مسابقة مخصصة: ${target}`,
+                        room_name: title || customActivity || `مسابقة مخصصة: ${target}`,
                         language: lang,
                         quote: quote,
                         target_word: target,
@@ -2324,7 +2344,7 @@
                     card.innerHTML = `
                         <div>
                             <span style="color: #ffd700; font-family: monospace; font-weight: 800; margin-left: 8px;">🔑 ${code}</span>
-                            <strong style="color: #fff;">${r.room_name || r.title || 'جلسة مسابقة'}</strong>
+                            <strong style="color: #fff;">${r.activity || r.room_name || r.title || 'جلسة مسابقة'}</strong>
                             <span style="color: #94a3b8; font-size: 0.85rem; margin-right: 8px;">(الكلمة: ${r.target_word})</span>
                         </div>
                         <button onclick="applyActiveRoomFromPrevious('${code}')" style="background: rgba(255,215,0,0.2); border: 1px solid #ffd700; color: #ffd700; padding: 6px 14px; border-radius: 8px; font-weight: 700; cursor: pointer;">
@@ -2376,18 +2396,7 @@
         }
 
         function updateRemoteSyncStatus(text, isOnline = true) {
-            const statusEl = document.getElementById('remoteSyncStatus');
-            const syncInd = document.getElementById('remoteSyncIndicator');
-            if (statusEl) statusEl.textContent = text;
-            if (syncInd) {
-                if (isOnline) {
-                    syncInd.style.borderColor = 'rgba(16, 185, 129, 0.45)';
-                    syncInd.style.color = '#6ee7b7';
-                } else {
-                    syncInd.style.borderColor = 'rgba(239, 68, 68, 0.45)';
-                    syncInd.style.color = '#fca5a5';
-                }
-            }
+            // مؤشر ريموت الأستاذ تم حذفه من واجهة اللوحة
         }
 
         function joinDashboardSocketRoom() {
