@@ -366,17 +366,7 @@
 </head>
 <body class="stage-projector-fullscreen">
 
-    <div class="stage-topbar" id="leadersTopbar" style="width: 100%; max-width: 1200px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; z-index: 100;">
-        <div class="stage-nav-group">
-            <button type="button" onclick="navigateBackToGameStage()" class="stage-nav-btn btn-return-game" title="العودة لواجهة القيادة على اللعبة">
-                <span>🎮</span>
-                <span>العودة لواجهة القيادة على اللعبة</span>
-            </button>
-            <button type="button" onclick="navigateToEvaluationView()" class="stage-nav-btn btn-goto-eval" title="الانتقال إلى واجهة التقييم">
-                <span>👥</span>
-                <span>واجهة التقييم</span>
-            </button>
-        </div>
+    <div class="stage-topbar" id="leadersTopbar" style="width: 100%; max-width: 1200px; display: flex; justify-content: flex-end; align-items: center; margin-bottom: 15px; z-index: 100;">
         <div class="top-controls">
             <button type="button" onclick="toggleFullscreenWheel()" title="ملء الشاشة" style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); color: #fff; width: 44px; height: 44px; border-radius: 12px; font-size: 1.4rem; cursor: pointer;">⤢</button>
         </div>
@@ -591,7 +581,7 @@
             const cmd = data.command;
             const payload = data.payload || {};
             const rCode = data.room_code || roomCode;
-                        function setLeadersFullscreen(enable) {
+            function setLeadersFullscreen(enable) {
                 if (enable) {
                     document.documentElement.classList.add('stage-projector-fullscreen');
                     document.body.classList.add('stage-projector-fullscreen');

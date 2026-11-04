@@ -766,8 +766,8 @@
 <body class="stage-projector-fullscreen">
 
     <!-- الشريط العلوي للمسرح -->
-    <div class="stage-topbar">
-        <div class="stage-nav-group">
+    <div class="stage-topbar" style="justify-content: flex-end;">
+        <div class="stage-nav-group" style="display: none !important;">
             <button type="button" onclick="goToGameCommandDashboard()" class="stage-nav-btn btn-return-game" title="العودة لواجهة القيادة على اللعبة (D)">
                 <span>🎮</span>
                 <span>العودة لواجهة القيادة على اللعبة</span>
@@ -779,6 +779,8 @@
         </div>
 
         <div class="top-controls">
+            <button class="top-btn" id="dashboardNavBtn" onclick="goToGameCommandDashboard()" title="العودة لواجهة القيادة (D)">🎮</button>
+            <button class="top-btn" id="evalNavBtn" onclick="switchToEvaluationView()" title="واجهة التقييم (E)">👥</button>
             <button class="top-btn" id="muteBtn" onclick="toggleStageMute()" title="كتم/تشغيل الصوت (M)">🔔</button>
             <button class="top-btn" id="fsBtn" onclick="toggleStageFullscreenAction()" title="ملء الشاشة للمسلاط (F)">⤢</button>
         </div>
@@ -832,7 +834,7 @@
     </div>
 
     <!-- شريط الترتيب التلفزيوني المباشر (TV Live Ticker) -->
-    <div class="stage-ticker-bar" id="stageTickerBar">
+    <div class="stage-ticker-bar" id="stageTickerBar" style="display: none !important;">
         <div class="ticker-badge">🏆 الترتيب التلفزيوني المباشر</div>
         <div class="ticker-content" id="tickerContent">
             <span class="ticker-team-pill">في انتظار إجابات الأفواج المباشرة... ⚡</span>
@@ -954,11 +956,13 @@
     <div id="stageIframeContainer" style="display: none; position: fixed; inset: 0; z-index: 3500; background: #0b0f19; flex-direction: column;">
         <div style="height: 68px; background: linear-gradient(90deg, #0f172a, #1e1b4b); border-bottom: 2px solid var(--gold); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; box-shadow: 0 6px 25px rgba(0,0,0,0.6); z-index: 10;">
             <div style="display: flex; align-items: center; gap: 14px;">
-                <button type="button" onclick="returnToGameStage()" class="stage-nav-btn btn-return-game" title="العودة لشاشة التحدي والمسرح (Esc)">
+                <button class="top-btn" onclick="returnToGameStage()" title="العودة لواجهة القيادة على اللعبة (Esc)">🎮</button>
+                <button class="top-btn" onclick="switchToEvaluationView()" title="واجهة التقييم">👥</button>
+                <button type="button" style="display: none;" onclick="returnToGameStage()" class="stage-nav-btn btn-return-game" title="العودة لشاشة التحدي والمسرح (Esc)">
                     <span>🎮</span>
                     <span>العودة لواجهة القيادة على اللعبة</span>
                 </button>
-                <button type="button" onclick="switchToEvaluationView()" class="stage-nav-btn btn-goto-eval active-view" title="واجهة التقييم نشطة">
+                <button type="button" style="display: none;" onclick="switchToEvaluationView()" class="stage-nav-btn btn-goto-eval active-view" title="واجهة التقييم نشطة">
                     <span>👥</span>
                     <span>واجهة التقييم</span>
                 </button>
@@ -980,7 +984,8 @@
         const urlParams = new URLSearchParams(window.location.search);
         let roomCode = (urlParams.get('room') || '{{ request.args.get("room", "") }}').toUpperCase();
 
-        document.getElementById('roomCodeDisplay').textContent = roomCode || 'عام';
+        const rcdElem = document.getElementById('roomCodeDisplay');
+        if (rcdElem) rcdElem.textContent = roomCode || 'عام';
 
         // الصوت والملء الكامل
         const muteBtn = document.getElementById('muteBtn');
@@ -1405,8 +1410,8 @@ function switchToEvaluationView() {
         const connText = document.getElementById('connText');
 
         socket.on('connect', () => {
-            connDot.style.background = '#22c55e';
-            connText.textContent = 'متصل بالبث المباشر';
+            if (connDot) connDot.style.background = '#22c55e';
+            if (connText) connText.textContent = 'متصل بالبث المباشر';
 
             // دائماً ننضم لقناة المسلاط العامة لضمان استقبال كل أوامر ريموت الأستاذ فوراً
             socket.emit('join_game_room', {
@@ -1422,8 +1427,8 @@ function switchToEvaluationView() {
         });
 
         socket.on('disconnect', () => {
-            connDot.style.background = '#ef4444';
-            connText.textContent = 'جاري إعادة الاتصال...';
+            if (connDot) connDot.style.background = '#ef4444';
+            if (connText) connText.textContent = 'جاري إعادة الاتصال...';
         });
 
         // 1. استقبال حدث بدء جولة جديدة
