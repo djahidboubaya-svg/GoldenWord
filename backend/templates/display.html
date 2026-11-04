@@ -114,9 +114,9 @@
         }
 
         body.stage-projector-fullscreen .stage-timer-box {
-            bottom: 2vh !important;
-            left: 2.5vw !important;
-            padding: 1vh 2vw !important;
+            bottom: auto !important; position: relative !important;
+            left: auto !important;
+            padding: 4px 18px !important;
         }
 
         body.stage-projector-fullscreen #stageIframeContainer {
@@ -420,13 +420,31 @@
         }
 
         /* موقت المسرح التلفزيوني الكبير */
+        /* موقت المسرح التلفزيوني في الأعلى */
         .stage-timer-box {
+            position: relative !important;
+            top: auto !important;
+            bottom: auto !important;
+            left: auto !important;
+            right: auto !important;
+            z-index: 101;
+            margin: 0;
+            background: rgba(15, 23, 42, 0.92);
+            border: 3px solid #3b82f6;
+            padding: 4px 24px;
+            border-radius: 50px;
+            box-shadow: 0 0 25px rgba(59, 130, 246, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .stage-timer-box-old {
             position: absolute;
-            bottom: 25px;
-            left: 40px;
+            z-index: 101;
+            margin: 0;
             background: rgba(15, 23, 42, 0.85);
             border: 3px solid #3b82f6;
-            padding: 12px 30px;
+            padding: 4px 18px;
             border-radius: 20px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
             display: flex;
@@ -435,10 +453,11 @@
         }
 
         .timer-icon {
-            font-size: 2.5rem;
+            font-size: 1.6rem;
         }
 
         .stage-timer-val {
+            font-size: 2.6rem !important;
             font-size: 3.2rem;
             font-weight: 900;
             color: #60a5fa;
@@ -766,7 +785,30 @@
 <body class="stage-projector-fullscreen">
 
     <!-- الشريط العلوي للمسرح -->
-    <div class="stage-topbar" style="justify-content: flex-end;">
+    <div class="stage-topbar" style="display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 8px 25px; box-sizing: border-box; z-index: 100;">
+        <!-- اليمين: معلومات الغرفة والاتصال -->
+        <div class="stage-badges" style="display: flex; gap: 12px; align-items: center;">
+            <div class="badge room-badge" style="padding: 6px 18px; font-size: 1.15rem;">
+                <span>🎮</span>
+                <span>الغرفة:</span>
+                <strong id="roomCodeDisplay">عام</strong>
+            </div>
+            <div class="badge network-badge" style="padding: 6px 14px; font-size: 0.95rem;">
+                <span class="online-dot" id="connDot"></span>
+                <span id="connText">متصل بالبث</span>
+            </div>
+        </div>
+        <!-- موقت الشاشة في الأعلى -->
+        <div class="stage-timer-box" id="timerBox" style="display: flex !important; margin: 0 auto;">
+            <span class="timer-icon">⏳</span>
+            <span class="stage-timer-val" id="stageTimer">03:00</span>
+        </div>
+        <template style="display: none;" id="unusedTopbarNav">
+        <!-- old timer removed -->
+    <div style="display: none;" id="timerBoxOld">
+            <span class="timer-icon">⏳</span>
+            <span class="stage-timer-val" id="stageTimer">03:00</span>
+        </div>
         <div class="stage-nav-group" style="display: none !important;">
             <button type="button" onclick="goToGameCommandDashboard()" class="stage-nav-btn btn-return-game" title="العودة لواجهة القيادة على اللعبة (D)">
                 <span>🎮</span>
@@ -777,6 +819,8 @@
                 <span>واجهة التقييم</span>
             </button>
         </div>
+
+        </template>
 
         <div class="top-controls">
             <button class="top-btn" id="dashboardNavBtn" onclick="goToGameCommandDashboard()" title="العودة لواجهة القيادة (D)">🎮</button>
@@ -827,14 +871,15 @@
         </div>
     </div>
 
-    <!-- موقت الشاشة الكبيرة -->
-    <div class="stage-timer-box" id="timerBox">
+    <!-- موقت الشاشة السابق ملغى --> <template>
+    <!-- old timer removed -->
+    <div style="display: none;" id="timerBoxOld">
         <span class="timer-icon">⏳</span>
         <span class="stage-timer-val" id="stageTimer">03:00</span>
     </div>
 
     <!-- شريط الترتيب التلفزيوني المباشر (TV Live Ticker) -->
-    <div class="stage-ticker-bar" id="stageTickerBar" style="display: none !important;">
+    </template> <div class="stage-ticker-bar" id="stageTickerBar" style="display: none !important;">
         <div class="ticker-badge">🏆 الترتيب التلفزيوني المباشر</div>
         <div class="ticker-content" id="tickerContent">
             <span class="ticker-team-pill">في انتظار إجابات الأفواج المباشرة... ⚡</span>
@@ -1023,11 +1068,18 @@
             }
         }
 
-                function goToGameCommandDashboard() {
+        function goToGameCommandDashboard() {
             const r = (typeof roomCode !== 'undefined' && roomCode && roomCode !== 'عام' && roomCode !== '--')
                 ? roomCode
                 : (new URLSearchParams(window.location.search).get('room') || localStorage.getItem('goldenOneLastRoom') || '');
-            window.location.href = '/institution' + (r ? '?room=' + encodeURIComponent(r) : '');
+            const url = '/institution' + (r ? '?room=' + encodeURIComponent(r) : '');
+            try {
+                if (window.top && window.top !== window) {
+                    window.top.location.href = url;
+                    return;
+                }
+            } catch (e) {}
+            window.location.href = url;
         }
 
         function toggleStageMute() {
@@ -1065,9 +1117,20 @@
             }
         });
 
-function switchToEvaluationView() {
-            const targetUrl = '/players-gallery' + (roomCode && roomCode !== 'عام' ? '?room=' + encodeURIComponent(roomCode) : '');
-            openStageInterfaceView(targetUrl, 'واجهة التقييم والتحكيم', '👥');
+        window.goToGameCommandDashboard = goToGameCommandDashboard;
+        function switchToEvaluationView() {
+            window.switchToEvaluationView = switchToEvaluationView;
+            const r = (typeof roomCode !== 'undefined' && roomCode && roomCode !== 'عام' && roomCode !== '--')
+                ? roomCode
+                : (new URLSearchParams(window.location.search).get('room') || localStorage.getItem('goldenOneLastRoom') || '');
+            const url = '/players-gallery' + (r ? '?room=' + encodeURIComponent(r) : '');
+            try {
+                if (window.top && window.top !== window) {
+                    window.top.location.href = url;
+                    return;
+                }
+            } catch (e) {}
+            window.location.href = url;
         }
 
         function setStageFullscreen(enable, payload = {}) {
@@ -1155,7 +1218,16 @@ function switchToEvaluationView() {
             if (isFs) {
                 document.documentElement.classList.add('stage-projector-fullscreen');
                 document.body.classList.add('stage-projector-fullscreen');
-                hideFullscreenGesturePrompt();
+                // fs prompt
+            } else {
+                document.documentElement.classList.remove('stage-projector-fullscreen');
+                document.body.classList.remove('stage-projector-fullscreen');
+            }
+            updateStageFsBtn();
+            notifyStageFullscreenChange(isFs);
+        }
+
+        /* DUPLICATE_CODE_COMMENTED_OUT
             } else {
                 document.documentElement.classList.remove('stage-projector-fullscreen');
                 document.body.classList.remove('stage-projector-fullscreen');
@@ -1252,6 +1324,8 @@ function switchToEvaluationView() {
         }
 
         if (fsBtn) {
+        */
+        if (fsBtn) {
             fsBtn.addEventListener('click', () => {
                 const isFs = isStageFullscreenActive();
                 setStageFullscreen(!isFs);
@@ -1259,6 +1333,15 @@ function switchToEvaluationView() {
         }
         document.addEventListener('fullscreenchange', handleStageFullscreenChange);
         document.addEventListener('webkitfullscreenchange', handleStageFullscreenChange);
+
+        const dashNavBtn = document.getElementById('dashboardNavBtn');
+        if (dashNavBtn) {
+            dashNavBtn.addEventListener('click', goToGameCommandDashboard);
+        }
+        const evalNavBtn = document.getElementById('evalNavBtn');
+        if (evalNavBtn) {
+            evalNavBtn.addEventListener('click', switchToEvaluationView);
+        }
 
         // أي نقرة أو ضغطة مفتاح على شاشة المسلاط تفعّل وتثبت ملء الشاشة الأصلي للمتصفح فوراً
         function ensureStageBrowserFullscreen() {
@@ -1726,6 +1809,7 @@ function switchToEvaluationView() {
                 openStageInterfaceView(targetUrl, 'عجلة اختيار رؤساء وقادة الأفواج', '👑');
                 if (window.gameSound) window.gameSound.playRoundStart();
             } else if (mode === 'gallery') {
+                window.switchToEvaluationView = switchToEvaluationView;
                 const targetUrl = '/players-gallery' + (roomCode && roomCode !== 'عام' ? '?room=' + encodeURIComponent(roomCode) : '');
                 openStageInterfaceView(targetUrl, 'صالة عرض المتسابقين وإجابات الأفواج المباشرة', '👥');
                 if (window.gameSound) window.gameSound.playRoundStart();
