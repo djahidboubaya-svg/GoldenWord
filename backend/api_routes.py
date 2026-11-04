@@ -551,6 +551,7 @@ def handle_rooms():
                 activity = room_name
             language = data.get('language', 'ar')
             institution = str(data.get('institution', '')).strip()
+            host_name = str(data.get('host_name') or data.get('host') or data.get('userName') or '').strip()
 
             existing_codes = set()
             try:
@@ -603,6 +604,8 @@ def handle_rooms():
                 target_room.scrambled_letters = scrambled
                 target_room.letter_order = letter_order
                 target_room.language = language
+                if host_name:
+                    target_room.host_name = host_name
                 if institution:
                     target_room.institution = institution
             else:
@@ -615,7 +618,8 @@ def handle_rooms():
                     scrambled_letters=scrambled,
                     letter_order=letter_order,
                     language=language,
-                    institution=institution
+                    institution=institution,
+                    host_name=host_name
                 )
                 db.session.add(target_room)
 
@@ -639,6 +643,7 @@ def handle_rooms():
                 'room_name': target_room.room_name,
                 'activity': target_room.activity,
                 'institution': target_room.institution,
+                'host_name': target_room.host_name or '',
                 'quote': target_room.quote,
                 'target_word': target_room.target_word,
                 'scrambled_letters': target_room.scrambled_letters,
@@ -1946,6 +1951,17 @@ def admin_manage_single_institution(inst_id):
                 return jsonify({'success': False, 'error': 'كلمة المرور يجب أن تتكون من 4 خانات على الأقل'}), 400
             inst.set_password(password)
 
+        if 'validity_days' in data and data['validity_days'] is not None:
+            try:
+                inst.validity_days = max(1, int(data['validity_days']))
+            except (ValueError, TypeError):
+                pass
+        elif data.get('extend_days'):
+            try:
+                inst.validity_days = (inst.validity_days or 10) + int(data['extend_days'])
+            except (ValueError, TypeError):
+                pass
+
         try:
             db.session.commit()
             d = inst.to_dict()
@@ -1963,6 +1979,27 @@ def admin_manage_single_institution(inst_id):
     d = inst.to_dict()
     d['rooms_count'] = Room.query.filter(Room.institution == inst.name).count()
     return jsonify(d)
+
+
+@api_blueprint.route('/admin/institutions/<int:inst_id>/extend', methods=['POST'])
+@require_role(['admin', 'host'])
+def admin_extend_institution_validity(inst_id):
+    """تمديد صلاحية تسجيل مؤسسة مباشرة لـ 10 أيام إضافية أو عدد محدد من الأيام"""
+    inst = Institution.query.get_or_404(inst_id)
+    data = request.get_json(silent=True) or {}
+    days_to_add = int(data.get('days') or 10)
+
+    inst.validity_days = (inst.validity_days or 10) + days_to_add
+    try:
+        db.session.commit()
+        return jsonify({
+            'success': True,
+            'message': f'تم تمديد صلاحية مؤسسة "{inst.name}" بنجاح لمدة {days_to_add} أيام إضافية (الصلاحية الإجمالية: {inst.validity_days} يوماً).',
+            'institution': inst.to_dict()
+        })
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': f'تعذر تمديد الصلاحية: {str(e)}'}), 500
 
 
 # ==============================================================================

@@ -75,8 +75,27 @@ with engine.connect() as conn:
     else:
         print("[INFO] 'renewal_request' table already exists in Supabase.", flush=True)
 
-    # 3. Verify total institutions
+    # 3. Check/Add host_name to room
+    room_cols_res = conn.execute(text("""
+        SELECT column_name 
+        FROM information_schema.columns 
+        WHERE table_name = 'room';
+    """)).fetchall()
+    room_cols = [r[0] for r in room_cols_res]
+    print(f"Current room columns: {room_cols}", flush=True)
+
+    if 'host_name' not in room_cols:
+        print("Adding column 'host_name' to 'room' table in Supabase...", flush=True)
+        conn.execute(text("ALTER TABLE room ADD COLUMN host_name VARCHAR(100) DEFAULT '';"))
+        conn.commit()
+        print("[OK] Added 'host_name' column to room in Supabase successfully!", flush=True)
+    else:
+        print("[INFO] 'host_name' column already exists in room.", flush=True)
+
+    # 4. Verify total institutions and rooms
     count_inst = conn.execute(text("SELECT COUNT(*) FROM institution;")).scalar()
+    count_rooms = conn.execute(text("SELECT COUNT(*) FROM room;")).scalar()
     print(f"Total institutions currently in Supabase: {count_inst}", flush=True)
+    print(f"Total rooms currently in Supabase: {count_rooms}", flush=True)
 
     print("\n[SUCCESS] Supabase database schema updated and fully synchronized successfully!", flush=True)

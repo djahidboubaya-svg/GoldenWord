@@ -200,6 +200,8 @@ def create_app(config_class=Config):
                         conn.execute(text("ALTER TABLE room ADD COLUMN institution VARCHAR(150) DEFAULT ''"))
                     if 'activity' not in r_cols:
                         conn.execute(text("ALTER TABLE room ADD COLUMN activity VARCHAR(150) DEFAULT ''"))
+                    if 'host_name' not in r_cols:
+                        conn.execute(text("ALTER TABLE room ADD COLUMN host_name VARCHAR(100) DEFAULT ''"))
                     if 'created_at' not in r_cols:
                         conn.execute(text("ALTER TABLE room ADD COLUMN created_at DATETIME"))
                         conn.execute(text("UPDATE room SET created_at = CURRENT_TIMESTAMP WHERE created_at IS NULL"))
@@ -278,6 +280,7 @@ def create_app(config_class=Config):
             else:
                 with db.engine.connect() as conn:
                     conn.execute(text("ALTER TABLE room ADD COLUMN IF NOT EXISTS activity VARCHAR(150) DEFAULT ''"))
+                    conn.execute(text("ALTER TABLE room ADD COLUMN IF NOT EXISTS host_name VARCHAR(100) DEFAULT ''"))
                     conn.execute(text("ALTER TABLE institution ADD COLUMN IF NOT EXISTS validity_days INTEGER DEFAULT 10"))
                     conn.execute(text("""
                         CREATE TABLE IF NOT EXISTS renewal_request (

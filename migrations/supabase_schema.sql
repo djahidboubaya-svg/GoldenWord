@@ -65,14 +65,17 @@ CREATE TABLE IF NOT EXISTS room (
     letter_order JSONB NOT NULL DEFAULT '{}'::jsonb,
     language VARCHAR(10) NOT NULL DEFAULT 'ar',
     institution VARCHAR(150) DEFAULT '',
+    host_name VARCHAR(100) DEFAULT '',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
 ALTER TABLE room ADD COLUMN IF NOT EXISTS activity VARCHAR(150) DEFAULT '';
+ALTER TABLE room ADD COLUMN IF NOT EXISTS host_name VARCHAR(100) DEFAULT '';
 
 CREATE INDEX IF NOT EXISTS idx_room_code ON room(room_code);
 CREATE INDEX IF NOT EXISTS idx_room_institution ON room(institution);
 CREATE INDEX IF NOT EXISTS idx_room_activity ON room(activity);
+CREATE INDEX IF NOT EXISTS idx_room_host_name ON room(host_name);
 
 -- -----------------------------------------------------------------------------
 -- 4. TABLE: game (جلسات ومجموعات المسابقة التاريخية)
