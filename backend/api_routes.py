@@ -11,7 +11,7 @@ from datetime import datetime
 from sqlalchemy import text, func
 
 from . import db, storage
-from .models import Room, Player, Answer, Quote, Game, Institution
+from .models import Room, Player, Answer, Quote, Game, Institution, RenewalRequest
 from .auth import require_role
 from .game_logic import (
     calculate_word_price, scramble_word, get_letter_images,
@@ -2081,6 +2081,132 @@ def login_institution():
         'success': True,
         'message': f'مرحباً بك مجدداً في {inst.name}',
         'institution': inst.to_dict()
+    })
+
+
+@api_blueprint.route('/institution/validity', methods=['GET'])
+def get_institution_validity():
+    """التحقق من فترة صلاحية تسجيل المؤسسة (10 أيام قابلة للتجديد في اليوم العاشر)"""
+    name = (request.args.get('name') or request.args.get('institution') or '').strip()
+    inst_id = request.args.get('id')
+    director_email = os.getenv('PLATFORM_DIRECTOR_EMAIL', 'boubaaya.director@gmail.com')
+
+    inst = None
+    if inst_id:
+        try:
+            inst = Institution.query.get(int(inst_id))
+        except Exception:
+            pass
+    if not inst and name:
+        inst = Institution.query.filter(func.lower(Institution.name) == name.lower()).first()
+
+    if inst:
+        validity = inst.get_validity_info()
+        return jsonify({
+            'success': True,
+            'institution': inst.name,
+            'email': inst.email or '',
+            'role': inst.role,
+            'validity': validity
+        })
+    else:
+        # بيانات افتراضية إذا لم تكن مسجلة في قاعدة البيانات بعد
+        return jsonify({
+            'success': True,
+            'institution': name or 'المؤسسة المنظمة',
+            'email': '',
+            'role': 'teacher',
+            'validity': {
+                'validity_days': 10,
+                'current_day': 1,
+                'days_remaining': 10,
+                'is_day_10': False,
+                'is_expired': False,
+                'should_show_renewal': False,
+                'director_email': director_email
+            }
+        })
+
+
+@api_blueprint.route('/institution/renewal-request', methods=['POST'])
+def submit_renewal_request():
+    """استلام استمارة طلب تجديد تسجيل المؤسسة الموجهة لمدير المنصة عبر البريد الإلكتروني"""
+    data = request.get_json() or {}
+    inst_name = (data.get('institution_name') or data.get('institutionName') or data.get('name') or '').strip()
+    host_name = (data.get('host_name') or data.get('hostName') or data.get('user_name') or '').strip()
+    email = (data.get('email') or data.get('userEmail') or '').strip()
+    requested_days = int(data.get('requested_days') or data.get('requestedDays') or 10)
+    message = (data.get('message') or '').strip()
+
+    if not inst_name:
+        return jsonify({'success': False, 'error': 'يرجى تحديد اسم المؤسسة'}), 400
+
+    director_email = os.getenv('PLATFORM_DIRECTOR_EMAIL', 'boubaaya.director@gmail.com')
+
+    inst = Institution.query.filter(func.lower(Institution.name) == inst_name.lower()).first()
+    inst_id = inst.id if inst else None
+
+    try:
+        req = RenewalRequest(
+            institution_id=inst_id,
+            institution_name=inst_name,
+            host_name=host_name,
+            email=email,
+            requested_days=requested_days,
+            message=message,
+            status='pending'
+        )
+        db.session.add(req)
+        db.session.commit()
+
+        print(f"📧 [استمارة تجديد] تم استلام طلب تجديد من مؤسسة '{inst_name}' (المشرف/المنشط: {host_name}) موجه لمدير المنصة: {director_email}")
+
+        return jsonify({
+            'success': True,
+            'message': 'تم إرسال طلب التجديد بنجاح لمدير المنصة عبر البريد الإلكتروني وسيتم تمديد الصلاحية قريباً.',
+            'request': req.to_dict(),
+            'director_email': director_email
+        }), 201
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'success': False, 'error': f'تعذر حفظ طلب التجديد: {str(e)}'}), 500
+
+
+@api_blueprint.route('/admin/renewal-requests', methods=['GET'])
+@require_role(['admin', 'host'])
+def list_renewal_requests():
+    """عرض قائمة طلبات التجديد لمدير المنصة"""
+    requests = RenewalRequest.query.order_by(RenewalRequest.created_at.desc()).all()
+    return jsonify({
+        'success': True,
+        'requests': [r.to_dict() for r in requests]
+    })
+
+
+@api_blueprint.route('/admin/renewal-requests/<int:req_id>/approve', methods=['POST'])
+@require_role(['admin', 'host'])
+def approve_renewal_request(req_id):
+    """الموافقة على طلب تجديد تسجيل المؤسسة وتمديد صلاحيتها لـ 10 أيام إضافية أو أكثر"""
+    req = RenewalRequest.query.get_or_404(req_id)
+    days_to_add = req.requested_days or 10
+
+    inst = None
+    if req.institution_id:
+        inst = Institution.query.get(req.institution_id)
+    if not inst and req.institution_name:
+        inst = Institution.query.filter(func.lower(Institution.name) == req.institution_name.lower()).first()
+
+    if inst:
+        inst.validity_days = (inst.validity_days or 10) + days_to_add
+    
+    req.status = 'approved'
+    db.session.commit()
+
+    return jsonify({
+        'success': True,
+        'message': f'تمت الموافقة وتمديد صلاحية المؤسسة {req.institution_name} لمدة {days_to_add} أيام إضافية بنجاح.',
+        'request': req.to_dict(),
+        'institution': inst.to_dict() if inst else None
     })
 
 

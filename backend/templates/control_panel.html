@@ -1292,18 +1292,11 @@
                         <span class="hero-lang-badge" id="heroLangDisplay">🇩🇿 العربية</span>
                     </div>
 
-                    <!-- إمكانية التبديل السريع بكود يدوي -->
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <input
-                            type="text"
-                            id="roomCode"
-                            placeholder="كود آخر"
-                            maxlength="8"
-                            style="text-transform: uppercase; font-weight: 800; font-size: 1.1rem; text-align: center; letter-spacing: 2px; padding: 8px 14px; border-radius: 10px; border: 2px solid rgba(255, 215, 0, 0.5); background: rgba(0,0,0,0.5); color: #ffd700; width: 120px;"
-                            title="أدخل كود أي غرفة للتحول إليها مباشرة"
-                        >
-                        <button onclick="applyManualRoomCode()" style="background: rgba(255, 215, 0, 0.2); border: 1px solid #ffd700; color: #ffd700; padding: 8px 14px; border-radius: 10px; font-weight: 800; cursor: pointer;">
-                            تطبيق ↩
+                    <!-- زر تغيير النشاط لفتح واجهة إعداد النشاط للسماح للمنشط بإعداد نشاط آخر (عوض كود وتطبيق) -->
+                    <div>
+                        <button type="button" class="btn-change-activity" onclick="openActivitySetupModal('bank')" title="تغيير النشاط الحالي وإعداد نشاط مسابقة آخر" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.3) 0%, rgba(217, 119, 6, 0.5) 100%); border: 1.5px solid #ffd700; color: #ffd700; padding: 8px 18px; border-radius: 12px; font-weight: 800; font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25); transition: all 0.2s ease;">
+                            <span style="font-size: 1.1rem;">🔄</span>
+                            <span>تغيير النشاط</span>
                         </button>
                     </div>
                 </div>
@@ -1318,19 +1311,17 @@
                         «قراءة نصف السؤال هي نصف الإجابة، وقراءة السؤال كاملاً بتمعن توفر عليك نظرة الحيرة الطويلة أمام ورقة الامتحان!»
                     </div>
 
-                    <div class="hero-meta-row">
-                        <div class="hero-meta-tag">
-                            <span>🎯 الكلمة المستهدفة:</span>
-                            <strong id="heroTargetDisplay">السؤال</strong>
+                    <div class="hero-meta-row" style="display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap;">
+                        <div class="hero-meta-tag" style="min-width: 220px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
+                            <span>🎯 الكلمة الذهبية:</span>
+                            <strong id="heroTargetDisplay" style="letter-spacing: 3px; font-size: 1.25rem; color: #ffd700;">••••••</strong>
                         </div>
-                        <div class="hero-meta-tag">
-                            <span>💰 السعر الذهبي:</span>
-                            <strong id="heroPriceDisplay">145</strong> نقطة
-                        </div>
-                        <div class="hero-meta-tag">
-                            <span>👥 الأفواج والمتسابقون:</span>
-                            <strong id="heroPlayersCount">0</strong> متسابق
-                        </div>
+
+                        <!-- خانة اختيار لكشف أو إخفاء الكلمة الذهبية (الافتراضي: مخفية) -->
+                        <label class="reveal-toggle-label" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; background: rgba(255, 215, 0, 0.1); padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.35); color: #f8fafc; font-size: 0.95rem; font-weight: 700; user-select: none; transition: all 0.2s ease;">
+                            <input type="checkbox" id="toggleRevealTargetWord" onchange="toggleGoldenWordVisibility(this.checked)" style="width: 18px; height: 18px; accent-color: #ffd700; cursor: pointer;">
+                            <span id="revealWordLabelText">👁️ كشف الكلمة الذهبية</span>
+                        </label>
                     </div>
 
                     <!-- أزرار العمليات المباشرة والباركوود للنشاط -->
@@ -1630,9 +1621,9 @@
 
                     <div style="margin-bottom: 18px;">
                         <label style="display: block; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 8px; font-weight: 700;">
-                            🎯 النشاط:
+                            🎤 اسم المنشط:
                         </label>
-                        <input type="text" id="modalBankActivity" placeholder="اكتب اسم النشاط (مثال: مسابقة الكلمة الذهبية، تحدي المفردات...)" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; font-size: 1rem; font-family: 'Tajawal', sans-serif; font-weight: 700;">
+                        <input type="text" id="modalBankHostName" placeholder="اكتب اسم المنشط (مثال: أ. بن سالم / المنشط أحمد...)" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; font-size: 1rem; font-family: 'Tajawal', sans-serif; font-weight: 700;">
                     </div>
 
                     <div>
@@ -1657,9 +1648,9 @@
                     <div style="display: flex; flex-direction: column; gap: 18px;">
                         <div>
                             <label style="display: block; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 6px; font-weight: 700;">
-                                🎯 النشاط:
+                                🎤 اسم المنشط:
                             </label>
-                            <input type="text" id="customActivityName" placeholder="اكتب اسم النشاط (مثال: مسابقة الكلمة الذهبية، تحدي المفردات...)" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; font-size: 1rem; font-family: 'Tajawal', sans-serif; font-weight: 700;">
+                            <input type="text" id="customHostName" placeholder="اكتب اسم المنشط (مثال: أ. بن سالم / المنشط أحمد...)" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; font-size: 1rem; font-family: 'Tajawal', sans-serif; font-weight: 700;">
                         </div>
 
                         <div>
@@ -2026,6 +2017,30 @@
             }
         }
 
+        // حالة إظهار / إخفاء الكلمة الذهبية (الافتراضي: مخفية)
+        let isTargetWordRevealed = false;
+        let actualTargetWord = '';
+
+        function toggleGoldenWordVisibility(revealed) {
+            isTargetWordRevealed = !!revealed;
+            updateGoldenWordDisplay();
+        }
+
+        function updateGoldenWordDisplay() {
+            const wordEl = document.getElementById('heroTargetDisplay');
+            const labelEl = document.getElementById('revealWordLabelText');
+            if (!wordEl) return;
+            if (isTargetWordRevealed) {
+                wordEl.textContent = actualTargetWord || 'غير محدد';
+                wordEl.style.letterSpacing = 'normal';
+                if (labelEl) labelEl.textContent = '🙈 إخفاء الكلمة الذهبية';
+            } else {
+                wordEl.textContent = actualTargetWord ? '••••••••' : '••••••';
+                wordEl.style.letterSpacing = '3px';
+                if (labelEl) labelEl.textContent = '👁️ كشف الكلمة الذهبية';
+            }
+        }
+
         function applyActiveRoom(room) {
             if (!room) return;
             const code = (room.room_code || room.code_room || '').toUpperCase();
@@ -2041,17 +2056,21 @@
                 player_count: room.player_count || 0
             };
 
-            const bAct = document.getElementById('modalBankActivity');
-            if (bAct) bAct.value = actName;
-            const cAct = document.getElementById('customActivityName');
-            if (cAct) cAct.value = actName;
+            const savedHost = localStorage.getItem('golden_user_name') || '';
+            const bHost = document.getElementById('modalBankHostName');
+            if (bHost) bHost.value = savedHost;
+            const cHost = document.getElementById('customHostName');
+            if (cHost) cHost.value = savedHost;
 
             localStorage.setItem('goldenOneLastRoom', code);
 
             // تحديث واجهة Hero Hub
-            document.getElementById('heroRoomCodeDisplay').textContent = code || '----';
-            document.getElementById('roomCode').value = code || '';
-            document.getElementById('heroTitleText').textContent = currentActiveRoom.room_name;
+            const roomCodeDisplay = document.getElementById('heroRoomCodeDisplay');
+            if (roomCodeDisplay) roomCodeDisplay.textContent = code || '----';
+            const roomCodeInput = document.getElementById('roomCode');
+            if (roomCodeInput) roomCodeInput.value = code || '';
+            const heroTitleText = document.getElementById('heroTitleText');
+            if (heroTitleText) heroTitleText.textContent = currentActiveRoom.room_name;
             
             const quoteEl = document.getElementById('heroQuoteDisplay');
             if (quoteEl) {
@@ -2069,9 +2088,16 @@
                 langDisplay.textContent = langLabels[currentActiveRoom.language] || currentActiveRoom.language;
             }
 
-            document.getElementById('heroTargetDisplay').textContent = currentActiveRoom.target_word || 'غير محدد';
-            document.getElementById('heroPriceDisplay').textContent = currentActiveRoom.calculated_price || 0;
-            document.getElementById('heroPlayersCount').textContent = currentActiveRoom.player_count || 0;
+            actualTargetWord = currentActiveRoom.target_word || '';
+            const chk = document.getElementById('toggleRevealTargetWord');
+            if (chk) chk.checked = false;
+            isTargetWordRevealed = false;
+            updateGoldenWordDisplay();
+
+            const pPrice = document.getElementById('heroPriceDisplay');
+            if (pPrice) pPrice.textContent = currentActiveRoom.calculated_price || 0;
+            const pCount = document.getElementById('heroPlayersCount');
+            if (pCount) pCount.textContent = currentActiveRoom.player_count || 0;
         }
 
         async function applyManualRoomCode() {
@@ -2338,7 +2364,12 @@
             btn.innerHTML = 'جاري إعداد النشاط...';
             btn.disabled = true;
 
-            const customActivity = document.getElementById('modalBankActivity') ? document.getElementById('modalBankActivity').value.trim() : '';
+            const hostName = (document.getElementById('modalBankHostName')?.value || '').trim();
+            if (hostName) {
+                localStorage.setItem('golden_user_name', hostName);
+                const instUserName = document.getElementById('instUserName');
+                if (instUserName) instUserName.textContent = hostName;
+            }
             const customName = document.getElementById('modalBankRoomName').value.trim();
             const text = selectedModalQuote.text || selectedModalQuote.quote || '';
             const lang = selectedModalQuote.language || 'ar';
@@ -2349,8 +2380,8 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        activity: customActivity || customName || `نشاط: ${selectedModalQuote.category || 'المسابقة الذهبية'}`,
-                        room_name: customName || customActivity || `نشاط: ${selectedModalQuote.category || 'المسابقة الذهبية'}`,
+                        activity: customName || `نشاط: ${selectedModalQuote.category || 'المسابقة الذهبية'}`,
+                        room_name: customName || `نشاط: ${selectedModalQuote.category || 'المسابقة الذهبية'}`,
                         language: lang,
                         quote: text,
                         target_word: targetWord
@@ -2425,15 +2456,20 @@
                 return;
             }
 
-            const customActivity = document.getElementById('customActivityName') ? document.getElementById('customActivityName').value.trim() : '';
+            const hostName = (document.getElementById('customHostName')?.value || '').trim();
+            if (hostName) {
+                localStorage.setItem('golden_user_name', hostName);
+                const instUserName = document.getElementById('instUserName');
+                if (instUserName) instUserName.textContent = hostName;
+            }
 
             try {
                 const res = await fetch('/api/rooms', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        activity: customActivity || title || `مسابقة مخصصة - ${new Date().toLocaleTimeString('ar-SA')}`,
-                        room_name: title || customActivity || `مسابقة مخصصة - ${new Date().toLocaleTimeString('ar-SA')}`,
+                        activity: title || `مسابقة مخصصة - ${new Date().toLocaleTimeString('ar-SA')}`,
+                        room_name: title || `مسابقة مخصصة - ${new Date().toLocaleTimeString('ar-SA')}`,
                         language: lang,
                         quote: quote,
                         target_word: targetWord

@@ -21,8 +21,11 @@ CREATE TABLE IF NOT EXISTS institution (
     password_hash VARCHAR(255) NOT NULL,
     email VARCHAR(120) DEFAULT '',
     role VARCHAR(50) NOT NULL DEFAULT 'teacher',
+    validity_days INTEGER DEFAULT 10,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
+
+ALTER TABLE institution ADD COLUMN IF NOT EXISTS validity_days INTEGER DEFAULT 10;
 
 CREATE INDEX IF NOT EXISTS idx_institution_username ON institution(username);
 CREATE INDEX IF NOT EXISTS idx_institution_type ON institution(type);
@@ -134,7 +137,25 @@ CREATE TABLE IF NOT EXISTS system_settings (
 );
 
 -- -----------------------------------------------------------------------------
--- 8. ROW LEVEL SECURITY (RLS) POLICIES
+-- 8. TABLE: renewal_request (استمارات طلب تجديد تسجيل المؤسسة)
+-- -----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS renewal_request (
+    id SERIAL PRIMARY KEY,
+    institution_id INTEGER REFERENCES institution(id) ON DELETE SET NULL,
+    institution_name VARCHAR(150) NOT NULL,
+    host_name VARCHAR(100) DEFAULT '',
+    email VARCHAR(120) DEFAULT '',
+    requested_days INTEGER DEFAULT 10,
+    message TEXT,
+    status VARCHAR(50) DEFAULT 'pending',
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_renewal_status ON renewal_request(status);
+CREATE INDEX IF NOT EXISTS idx_renewal_institution ON renewal_request(institution_name);
+
+-- -----------------------------------------------------------------------------
+-- 9. ROW LEVEL SECURITY (RLS) POLICIES
 -- -----------------------------------------------------------------------------
 -- Enable RLS on all tables
 ALTER TABLE institution ENABLE ROW LEVEL SECURITY;
@@ -144,6 +165,12 @@ ALTER TABLE game ENABLE ROW LEVEL SECURITY;
 ALTER TABLE player ENABLE ROW LEVEL SECURITY;
 ALTER TABLE answer ENABLE ROW LEVEL SECURITY;
 ALTER TABLE system_settings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE renewal_request ENABLE ROW LEVEL SECURITY;
+
+-- Allow full access to backend service role
+DROP POLICY IF EXISTS "Backend service role full access on renewal_request" ON renewal_request;
+CREATE POLICY "Backend service role full access on renewal_request" ON renewal_request
+    FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 -- Allow full access to backend service role
 DROP POLICY IF EXISTS "Backend service role full access on institution" ON institution;

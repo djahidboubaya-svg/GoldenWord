@@ -135,7 +135,7 @@ def create_app(config_class=Config):
             print("🐘 [قاعدة البيانات] تم الاتصال بنجاح بقاعدة بيانات Supabase PostgreSQL السحابية.")
 
         # استيراد النماذج وإنشاء الجداول غير الموجودة
-        from .models import Room, Player, Answer, Quote, Game, Institution, SystemSetting
+        from .models import Room, Player, Answer, Quote, Game, Institution, SystemSetting, RenewalRequest
         db.create_all()
 
         # فحص وتحديث هيكل الجداول بشكل آمن ومكتمل (Comprehensive Auto-migration)
@@ -248,6 +248,27 @@ def create_app(config_class=Config):
                             password_hash VARCHAR(255) NOT NULL,
                             email VARCHAR(120) DEFAULT '',
                             role VARCHAR(50) NOT NULL DEFAULT 'teacher',
+                            validity_days INTEGER DEFAULT 10,
+                            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+                        )
+                    """))
+
+                    # فحص حقل validity_days في institution
+                    inst_cols = {row[1] for row in conn.execute(text("PRAGMA table_info(institution)")).fetchall()}
+                    if 'validity_days' not in inst_cols:
+                        conn.execute(text("ALTER TABLE institution ADD COLUMN validity_days INTEGER DEFAULT 10"))
+
+                    # 6. ترقية وضمان وجود جدول استمارات تجديد التسجيل renewal_request
+                    conn.execute(text("""
+                        CREATE TABLE IF NOT EXISTS renewal_request (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            institution_id INTEGER,
+                            institution_name VARCHAR(150) NOT NULL,
+                            host_name VARCHAR(100) DEFAULT '',
+                            email VARCHAR(120) DEFAULT '',
+                            requested_days INTEGER DEFAULT 10,
+                            message TEXT,
+                            status VARCHAR(50) DEFAULT 'pending',
                             created_at DATETIME DEFAULT CURRENT_TIMESTAMP
                         )
                     """))
@@ -257,8 +278,22 @@ def create_app(config_class=Config):
             else:
                 with db.engine.connect() as conn:
                     conn.execute(text("ALTER TABLE room ADD COLUMN IF NOT EXISTS activity VARCHAR(150) DEFAULT ''"))
+                    conn.execute(text("ALTER TABLE institution ADD COLUMN IF NOT EXISTS validity_days INTEGER DEFAULT 10"))
+                    conn.execute(text("""
+                        CREATE TABLE IF NOT EXISTS renewal_request (
+                            id SERIAL PRIMARY KEY,
+                            institution_id INTEGER,
+                            institution_name VARCHAR(150) NOT NULL,
+                            host_name VARCHAR(100) DEFAULT '',
+                            email VARCHAR(120) DEFAULT '',
+                            requested_days INTEGER DEFAULT 10,
+                            message TEXT,
+                            status VARCHAR(50) DEFAULT 'pending',
+                            created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+                        )
+                    """))
                     conn.commit()
-                print("🐘 [Supabase PostgreSQL] تم التحقق من وجود حقل النشاط (activity) في جدول room بنجاح.")
+                print("🐘 [Supabase PostgreSQL] تم التحقق من سلامة الجداول وحقول التجديد وصلاحية المؤسسة بنجاح.")
         except Exception as mig_err:
             print(f"ℹ️ [ملاحظة في تحديث هيكل الجداول] {mig_err}")
 

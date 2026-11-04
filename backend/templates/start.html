@@ -1006,7 +1006,7 @@
                             <i class="fas fa-arrow-left action-arrow"></i>
                         </button>
                     </div>
-                    <p class="btn-sub-note">اضغط «تسجيل» لحفظ حساب مؤسستك لأول مرة، أو «دخول» إذا كانت مؤسستك مسجلة بالفعل</p>
+                    <p class="btn-sub-note">اضغط «تسجيل» لحفظ حساب مؤسستك (صالح لمدة 10 أيام، وقابل للتجديد بطلب لمدير المنصة في اليوم العاشر)</p>
                 </div>
             </form>
 
@@ -1225,6 +1225,7 @@
                         localStorage.setItem('golden_user_role', userRole);
                         localStorage.setItem('golden_user_role_label', userRole === 'teacher' ? 'أستاذ' : 'منشط');
                         localStorage.setItem('golden_session_timestamp', new Date().toISOString());
+                        localStorage.setItem('golden_registered_at', (data.institution && data.institution.created_at) ? data.institution.created_at : new Date().toISOString());
                     } catch (err) {
                         console.warn('تعذر الكتابة في localStorage:', err);
                     }
@@ -1343,6 +1344,7 @@
                         localStorage.setItem('golden_user_role', inst.role || 'teacher');
                         localStorage.setItem('golden_user_role_label', inst.role === 'teacher' ? 'أستاذ' : 'منشط');
                         localStorage.setItem('golden_session_timestamp', new Date().toISOString());
+                        localStorage.setItem('golden_registered_at', inst.created_at || new Date().toISOString());
                     } catch (e) {
                         console.warn('تعذر الكتابة في localStorage:', e);
                     }

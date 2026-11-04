@@ -824,12 +824,21 @@
             </div>
 
             <div class="inst-user-section">
-                <!-- عرض النشاط المعتمد للجلسة النشطة -->
-                <span class="inst-user-pill" id="instActivityPill" title="النشاط الحالي للجلسة" style="background: rgba(255, 215, 0, 0.12); border: 1.5px solid rgba(255, 215, 0, 0.45); color: #f8fafc; font-size: 0.95rem; font-weight: 800; padding: 7px 18px; box-shadow: 0 4px 15px rgba(255, 215, 0, 0.15);">
-                    <span id="instActivityIcon" style="font-size: 1.15rem;">🎯</span>
-                    <span id="instActivityLabel" style="color: #cbd5e1; font-weight: 700;">النشاط:</span>
-                    <strong id="dashboardActivityDisplay" style="color: #ffd700; margin-right: 4px; font-size: 1.05rem;">جاري التحميل...</strong>
+                <!-- شارة المنشط / المشرف التربوي (تم حذف عنوان النشاط من الشريط العلوي) -->
+                <span class="inst-role-badge" id="instRoleBadge" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); padding: 7px 16px; border-radius: 50px; font-size: 0.95rem; font-weight: 700;">
+                    <span id="instRoleIcon">🎤</span>
+                    <span id="instRoleText">المنشط</span>:
+                    <strong id="instUserName" style="margin-right: 4px; color: #ffd700;">المشرف</strong>
                 </span>
+                <!-- زر طلب التجديد السريع عند حلول اليوم العاشر -->
+                <button type="button" id="headerRenewalBtn" onclick="openRenewalModal()" style="display: none; background: linear-gradient(135deg, #f59e0b, #d97706); border: 1px solid #ffd700; color: #fff; padding: 7px 16px; border-radius: 50px; font-weight: 800; font-size: 0.88rem; cursor: pointer; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);">
+                    <span>⏳</span>
+                    <span id="headerRenewalBtnText">طلب التجديد (اليوم 10)</span>
+                </button>
+                <a href="/" class="inst-change-btn" title="تعديل المؤسسة أو تغيير المشرف" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); color: #cbd5e1; padding: 7px 14px; border-radius: 50px; text-decoration: none; font-size: 0.9rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+                    <span>✏️</span>
+                    <span>تغيير المؤسسة</span>
+                </a>
             </div>
         </header>
 
@@ -853,17 +862,11 @@
                     <span id="heroLangDisplay" style="color: #cbd5e1; font-weight: 700;">🇩🇿 العربية</span>
                 </div>
 
-                <!-- إمكانية التبديل السريع بكود يدوي -->
-                <div style="display: flex; gap: 8px; align-items: center;">
-                    <input
-                        type="text"
-                        id="manualRoomCodeInput"
-                        placeholder="كود آخر"
-                        maxlength="8"
-                        style="text-transform: uppercase; font-weight: 800; font-size: 1rem; text-align: center; padding: 6px 12px; border-radius: 10px; border: 2px solid rgba(255, 215, 0, 0.4); background: rgba(0,0,0,0.5); color: #ffd700; width: 110px;"
-                    >
-                    <button onclick="applyManualRoomCode()" style="background: rgba(255, 215, 0, 0.2); border: 1px solid #ffd700; color: #ffd700; padding: 6px 14px; border-radius: 10px; font-weight: 800; cursor: pointer;">
-                        تطبيق ↩
+                <!-- زر تغيير النشاط لفتح واجهة إعداد النشاط للسماح للمنشط بإعداد نشاط آخر (عوض كود وتطبيق) -->
+                <div>
+                    <button type="button" class="btn-change-activity" onclick="openActivitySetupModal('bank')" title="تغيير النشاط الحالي وإعداد نشاط مسابقة آخر" style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.3) 0%, rgba(217, 119, 6, 0.5) 100%); border: 1.5px solid #ffd700; color: #ffd700; padding: 8px 18px; border-radius: 12px; font-weight: 800; font-size: 0.95rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.25); transition: all 0.2s ease;">
+                        <span style="font-size: 1.1rem;">🔄</span>
+                        <span>تغيير النشاط</span>
                     </button>
                 </div>
             </div>
@@ -872,21 +875,40 @@
                 «قراءة نصف السؤال هي نصف الإجابة، وقراءة السؤال كاملاً توفر عليك نظرة الحيرة الطويلة أمام ورقة الامتحان!»
             </div>
 
-            <div class="hero-meta-strip">
-                <div class="meta-stat-pill">
+            <div class="hero-meta-strip" style="display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap;">
+                <div class="meta-stat-pill" style="min-width: 220px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;">
                     <span>🎯 الكلمة الذهبية:</span>
-                    <strong id="heroTargetWord">السؤال</strong>
+                    <strong id="heroTargetWord" style="letter-spacing: 3px; font-size: 1.25rem; color: #ffd700;">••••••</strong>
                 </div>
-                <div class="meta-stat-pill">
-                    <span>💰 السعر الذهبي:</span>
-                    <strong id="heroWordPrice">145</strong> نقطة
-                </div>
-                <div class="meta-stat-pill">
-                    <span>👥 المتسابقون المشاركون:</span>
-                    <strong id="heroPlayersCount">0</strong> متسابق
-                </div>
+
+                <!-- خانة اختيار لكشف أو إخفاء الكلمة الذهبية (الافتراضي: مخفية) -->
+                <label class="reveal-toggle-label" style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; background: rgba(255, 215, 0, 0.1); padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(255, 215, 0, 0.35); color: #f8fafc; font-size: 0.95rem; font-weight: 700; user-select: none; transition: all 0.2s ease;">
+                    <input type="checkbox" id="toggleRevealTargetWord" onchange="toggleGoldenWordVisibility(this.checked)" style="width: 18px; height: 18px; accent-color: #ffd700; cursor: pointer;">
+                    <span id="revealWordLabelText">👁️ كشف الكلمة الذهبية</span>
+                </label>
             </div>
         </section>
+
+        <!-- شريط تنبيه اليوم العاشر وصلاحية تسجيل المؤسسة (صلاحية 10 أيام قابلة للتجديد) -->
+        <div id="institutionRenewalBanner" style="display: none; margin-top: 15px; margin-bottom: 25px; background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.35) 100%); border: 2px solid #ffd700; border-radius: 16px; padding: 16px 22px; color: #fff; box-shadow: 0 8px 25px rgba(245, 158, 11, 0.25);">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 14px;">
+                    <span style="font-size: 2.2rem; filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.6));">⏳</span>
+                    <div>
+                        <h4 style="margin: 0; font-size: 1.15rem; color: #ffd700; font-weight: 800;" id="renewalBannerTitle">
+                            ⚠️ تنبيه صلاحية التسجيل: بلغت اليوم العاشر من الصلاحية
+                        </h4>
+                        <p style="margin: 4px 0 0; color: #e2e8f0; font-size: 0.95rem;" id="renewalBannerDesc">
+                            تسجيل المؤسسة صالح لمدة 10 أيام. يرجى ملء استمارة التجديد وتوجيه طلب إلى مدير المنصة عبر بريده الإلكتروني لمواصلة الاستفادة من كافة الخدمات.
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="openRenewalModal()" style="background: linear-gradient(135deg, #ffd700, #f59e0b); color: #0a0f1d; border: none; padding: 11px 24px; border-radius: 12px; font-weight: 800; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4); transition: transform 0.2s ease;">
+                    <span>📝</span>
+                    <span>ملء استمارة التجديد</span>
+                </button>
+            </div>
+        </div>
 
         <!-- 3. شبكة الأزرار الرئيسية السبعة المحددة من طرف المستخدم -->
         <main class="command-center-grid">
@@ -1251,9 +1273,9 @@
 
                     <div style="margin-bottom: 18px;">
                         <label style="display: block; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 8px; font-weight: 700;">
-                            🎯 النشاط:
+                            🎤 اسم المنشط:
                         </label>
-                        <input type="text" id="modalBankActivity" placeholder="اكتب اسم النشاط (مثال: مسابقة الكلمة الذهبية، تحدي المفردات...)" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; font-size: 1rem; font-weight: 700;">
+                        <input type="text" id="modalBankHostName" placeholder="اكتب اسم المنشط (مثال: أ. بن سالم / المنشط أحمد...)" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; font-size: 1rem; font-weight: 700;">
                     </div>
 
                     <div style="margin-bottom: 24px;">
@@ -1278,9 +1300,9 @@
                     <div style="display: flex; flex-direction: column; gap: 18px;">
                         <div>
                             <label style="display: block; color: #cbd5e1; font-size: 0.95rem; margin-bottom: 6px; font-weight: 700;">
-                                🎯 النشاط:
+                                🎤 اسم المنشط:
                             </label>
-                            <input type="text" id="customActivityName" placeholder="اكتب اسم النشاط (مثال: مسابقة الكلمة الذهبية، تحدي المفردات...)" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; font-size: 1rem; font-weight: 700;">
+                            <input type="text" id="customHostName" placeholder="اكتب اسم المنشط (مثال: أ. بن سالم / المنشط أحمد...)" style="width: 100%; padding: 12px 15px; border-radius: 12px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 215, 0, 0.4); color: #ffd700; font-size: 1rem; font-weight: 700;">
                         </div>
 
                         <div>
@@ -1383,6 +1405,97 @@
         </div>
     </div>
 
+    <!-- ============================================================= -->
+    <!-- استمارة طلب تجديد تسجيل المؤسسة (تظهر في اليوم العاشر)          -->
+    <!-- ============================================================= -->
+    <div id="renewalRequestModal" class="custom-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 9999; justify-content: center; align-items: center; padding: 15px;">
+        <div class="custom-modal-content" style="max-width: 620px; width: 100%; border: 2px solid #ffd700; border-radius: 20px; background: linear-gradient(135deg, #0b1120 0%, #172554 100%); padding: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.6); max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; border-bottom: 1px solid rgba(255, 215, 0, 0.3); padding-bottom: 12px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <span style="font-size: 2rem;">⏳</span>
+                    <div>
+                        <h2 style="font-size: 1.35rem; color: #ffd700; margin: 0; font-weight: 900;">استمارة طلب تجديد تسجيل المؤسسة</h2>
+                        <span style="font-size: 0.85rem; color: #94a3b8;">صلاحية التسجيل 10 أيام • طلب تجديد يوجه لمدير المنصة</span>
+                    </div>
+                </div>
+                <button onclick="closeRenewalModal()" style="background: none; border: none; color: #94a3b8; font-size: 1.8rem; cursor: pointer; line-height: 1;">&times;</button>
+            </div>
+
+            <!-- بطاقة التنبيه باليوم العاشر -->
+            <div style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(255, 215, 0, 0.4); border-radius: 12px; padding: 12px 16px; margin-bottom: 18px; font-size: 0.92rem; color: #f8fafc; line-height: 1.6;">
+                🔔 <strong>تنبيه للمنشط والمشرف:</strong> إن تسجيل المؤسسة صالح لمدة <strong>10 أيام</strong>. لتجديد الصلاحية ومواصلة تشغيل المسابقات والأنشطة، يرجى ملء هذه الاستمارة لإرسال طلب رسمي إلى مدير المنصة عبر بريده الإلكتروني.
+            </div>
+
+            <form id="renewalRequestForm" onsubmit="handleRenewalSubmit(event)" style="display: flex; flex-direction: column; gap: 14px;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label style="display: block; color: #cbd5e1; font-size: 0.88rem; margin-bottom: 6px; font-weight: 700;">
+                            🏫 اسم المؤسسة:
+                        </label>
+                        <input type="text" id="renewalInstName" readonly style="width: 100%; padding: 10px 14px; border-radius: 10px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.2); color: #ffd700; font-weight: 700; font-size: 0.95rem;">
+                    </div>
+                    <div>
+                        <label style="display: block; color: #cbd5e1; font-size: 0.88rem; margin-bottom: 6px; font-weight: 700;">
+                            🎤 اسم المنشط / المشرف:
+                        </label>
+                        <input type="text" id="renewalHostName" required placeholder="اسم المنشط" style="width: 100%; padding: 10px 14px; border-radius: 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; font-size: 0.95rem;">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label style="display: block; color: #cbd5e1; font-size: 0.88rem; margin-bottom: 6px; font-weight: 700;">
+                            ✉️ بريد المؤسسة / المشرف:
+                        </label>
+                        <input type="email" id="renewalUserEmail" required placeholder="example@domain.com" style="width: 100%; padding: 10px 14px; border-radius: 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; font-size: 0.95rem;">
+                    </div>
+                    <div>
+                        <label style="display: block; color: #cbd5e1; font-size: 0.88rem; margin-bottom: 6px; font-weight: 700;">
+                            👑 بريد مدير المنصة المستلم:
+                        </label>
+                        <input type="text" id="renewalDirectorEmail" readonly value="boubaaya.director@gmail.com" style="width: 100%; padding: 10px 14px; border-radius: 10px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 215, 0, 0.4); color: #38bdf8; font-weight: 700; font-size: 0.92rem; direction: ltr;">
+                    </div>
+                </div>
+
+                <div>
+                    <label style="display: block; color: #cbd5e1; font-size: 0.88rem; margin-bottom: 6px; font-weight: 700;">
+                        ⏱️ مدة التجديد المطلوبة:
+                    </label>
+                    <select id="renewalRequestedDays" style="width: 100%; padding: 10px 14px; border-radius: 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.25); color: #ffd700; font-weight: 700; font-size: 0.95rem;">
+                        <option value="10">10 أيام إضافية (فترة تجديد قياسية)</option>
+                        <option value="20">20 يوماً</option>
+                        <option value="30">30 يوماً (شهر كامل)</option>
+                        <option value="90">فصل دراسي كامل (90 يوماً)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label style="display: block; color: #cbd5e1; font-size: 0.88rem; margin-bottom: 6px; font-weight: 700;">
+                        ✍️ نص طلب التجديد الموجه لمدير المنصة:
+                    </label>
+                    <textarea id="renewalMessage" rows="4" style="width: 100%; padding: 10px 14px; border-radius: 10px; background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.25); color: #fff; font-size: 0.95rem; line-height: 1.6; resize: vertical;"></textarea>
+                </div>
+
+                <!-- إشعار النجاح أو الخطأ -->
+                <div id="renewalStatusMsg" style="display: none; padding: 10px 14px; border-radius: 10px; font-size: 0.92rem; font-weight: 700;"></div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 8px; flex-wrap: wrap;">
+                    <button type="button" onclick="closeRenewalModal()" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #e2e8f0; padding: 9px 18px; border-radius: 10px; font-weight: 700; cursor: pointer;">
+                        إغلاق
+                    </button>
+                    <button type="button" onclick="sendViaMailClient()" style="background: rgba(56, 189, 248, 0.15); border: 1px solid #38bdf8; color: #38bdf8; padding: 9px 16px; border-radius: 10px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                        <span>✉️</span>
+                        <span>فتح تطبيق البريد (Email)</span>
+                    </button>
+                    <button type="submit" id="btnSubmitRenewal" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none; color: white; padding: 9px 22px; border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); display: inline-flex; align-items: center; gap: 6px;">
+                        <span>🚀</span>
+                        <span>إرسال الطلب لمدير المنصة</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         // المتغيرات العامة للواجهة
         let currentActiveRoom = {
@@ -1400,6 +1513,195 @@
         let modalBankQuotesList = [];
         let selectedModalQuote = null;
         let institutionDataCache = null;
+
+        // حالة إظهار / إخفاء الكلمة الذهبية (الافتراضي: مخفية)
+        let isTargetWordRevealed = false;
+        let actualTargetWord = '';
+
+        function toggleGoldenWordVisibility(revealed) {
+            isTargetWordRevealed = !!revealed;
+            updateGoldenWordDisplay();
+        }
+
+        function updateGoldenWordDisplay() {
+            const wordEl = document.getElementById('heroTargetWord');
+            const labelEl = document.getElementById('revealWordLabelText');
+            if (!wordEl) return;
+            if (isTargetWordRevealed) {
+                wordEl.textContent = actualTargetWord || 'غير محدد';
+                wordEl.style.letterSpacing = 'normal';
+                if (labelEl) labelEl.textContent = '🙈 إخفاء الكلمة الذهبية';
+            } else {
+                wordEl.textContent = actualTargetWord ? '••••••••' : '••••••';
+                wordEl.style.letterSpacing = '3px';
+                if (labelEl) labelEl.textContent = '👁️ كشف الكلمة الذهبية';
+            }
+        }
+
+        // بيانات صلاحية تسجيل المؤسسة (10 أيام قابلة للتجديد في اليوم العاشر)
+        let institutionValidityData = {
+            validity_days: 10,
+            current_day: 1,
+            days_remaining: 10,
+            is_day_10: false,
+            is_expired: false,
+            should_show_renewal: false,
+            director_email: 'boubaaya.director@gmail.com'
+        };
+
+        async function checkInstitutionValidity() {
+            const instName = localStorage.getItem('golden_institution_name') || '';
+            if (!instName) return;
+
+            try {
+                const res = await fetch(`/api/institution/validity?name=${encodeURIComponent(instName)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.validity) {
+                        institutionValidityData = data.validity;
+                    }
+                }
+            } catch (e) {
+                console.warn('تعذر جلب الصلاحية من الخادم، فحص التاريخ المحلي:', e);
+                const regDateStr = localStorage.getItem('golden_registered_at') || localStorage.getItem('golden_session_timestamp');
+                if (regDateStr) {
+                    const regDate = new Date(regDateStr);
+                    const now = new Date();
+                    const diffDays = Math.floor((now - regDate) / (1000 * 60 * 60 * 24));
+                    const currentDay = diffDays + 1;
+                    institutionValidityData.current_day = currentDay;
+                    institutionValidityData.days_remaining = Math.max(0, 10 - diffDays);
+                    institutionValidityData.is_day_10 = (currentDay === 10);
+                    institutionValidityData.is_expired = (diffDays >= 10);
+                    institutionValidityData.should_show_renewal = (currentDay >= 10);
+                }
+            }
+
+            renderRenewalStatus();
+        }
+
+        function renderRenewalStatus() {
+            const banner = document.getElementById('institutionRenewalBanner');
+            const headerBtn = document.getElementById('headerRenewalBtn');
+            const headerBtnText = document.getElementById('headerRenewalBtnText');
+            const bTitle = document.getElementById('renewalBannerTitle');
+            const bDesc = document.getElementById('renewalBannerDesc');
+
+            if (institutionValidityData.should_show_renewal) {
+                if (banner) banner.style.display = 'block';
+                if (headerBtn) {
+                    headerBtn.style.display = 'inline-flex';
+                    if (headerBtnText) {
+                        headerBtnText.textContent = institutionValidityData.is_expired ? 'صلاحية منتهية (تجديد)' : `طلب التجديد (اليوم ${institutionValidityData.current_day})`;
+                    }
+                }
+
+                if (institutionValidityData.is_expired) {
+                    if (bTitle) bTitle.textContent = '⛔ تنبيه: انتهت فترة صلاحية تسجيل المؤسسة (10 أيام)';
+                    if (bDesc) bDesc.textContent = 'يرجى تقديم استمارة طلب التجديد لمدير المنصة لإعادة تنشيط وتمديد فترة الصلاحية.';
+                } else if (institutionValidityData.is_day_10) {
+                    if (bTitle) bTitle.textContent = '⏳ تنبيه فترة الصلاحية: أنت في اليوم العاشر من صلاحية التسجيل (10 أيام)';
+                    if (bDesc) bDesc.textContent = 'لتفادي انقطاع الخدمة، يرجى ملء استمارة التجديد الآن وتوجيه طلب لمدير المنصة عبر بريده الإلكتروني.';
+                }
+
+                // إظهار استمارة التجديد تلقائياً في اليوم العاشر إذا لم يتم إغلاقها سابقاً في الجلسة الحالية
+                if (institutionValidityData.is_day_10 && !sessionStorage.getItem('renewal_modal_dismissed')) {
+                    openRenewalModal();
+                }
+            } else {
+                if (banner) banner.style.display = 'none';
+                if (headerBtn) headerBtn.style.display = 'none';
+            }
+        }
+
+        function openRenewalModal() {
+            const modal = document.getElementById('renewalRequestModal');
+            if (!modal) return;
+
+            const instName = localStorage.getItem('golden_institution_name') || 'المؤسسة المنظمة';
+            const userName = localStorage.getItem('golden_user_name') || '';
+            const userEmail = localStorage.getItem('golden_user_email') || '';
+            const directorEmail = institutionValidityData.director_email || 'boubaaya.director@gmail.com';
+
+            const instEl = document.getElementById('renewalInstName');
+            if (instEl) instEl.value = instName;
+            const hostEl = document.getElementById('renewalHostName');
+            if (hostEl) hostEl.value = userName;
+            const emailEl = document.getElementById('renewalUserEmail');
+            if (emailEl) emailEl.value = userEmail;
+            const dirEl = document.getElementById('renewalDirectorEmail');
+            if (dirEl) dirEl.value = directorEmail;
+
+            const msgEl = document.getElementById('renewalMessage');
+            if (msgEl && !msgEl.value.trim()) {
+                msgEl.value = `إلى السيد المحترم / مدير منصة مسابقة الكلمة الذهبية،\n\nنلتمس من سيادتكم التفضل بالموافقة على تجديد تسجيل مؤسستنا "${instName}" في منصة الكلمة الذهبية لمدة 10 أيام إضافية، لمواصلة تنظيم وتنشيط المسابقات التفاعلية للأفواج التربوية والتعليمية.\n\nالمنشط / المشرف: ${userName || 'المشرف التربوي'}\nالبريد الإلكتروني: ${userEmail || 'غير محدد'}\n\nوتقبلوا منا أسمى عبارات التقدير والاحترام.`;
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function closeRenewalModal() {
+            const modal = document.getElementById('renewalRequestModal');
+            if (modal) modal.style.display = 'none';
+            sessionStorage.setItem('renewal_modal_dismissed', 'true');
+        }
+
+        function sendViaMailClient() {
+            const instName = document.getElementById('renewalInstName').value;
+            const hostName = document.getElementById('renewalHostName').value;
+            const directorEmail = document.getElementById('renewalDirectorEmail').value || 'boubaaya.director@gmail.com';
+            const message = document.getElementById('renewalMessage').value;
+
+            const subject = encodeURIComponent(`طلب تجديد تسجيل مؤسسة: ${instName} (المنشط: ${hostName})`);
+            const body = encodeURIComponent(message);
+            window.location.href = `mailto:${directorEmail}?subject=${subject}&body=${body}`;
+        }
+
+        async function handleRenewalSubmit(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btnSubmitRenewal');
+            const statusMsg = document.getElementById('renewalStatusMsg');
+            btn.disabled = true;
+            btn.innerHTML = 'جاري الإرسال...';
+
+            const payload = {
+                institution_name: document.getElementById('renewalInstName').value.trim(),
+                host_name: document.getElementById('renewalHostName').value.trim(),
+                email: document.getElementById('renewalUserEmail').value.trim(),
+                requested_days: parseInt(document.getElementById('renewalRequestedDays').value) || 10,
+                message: document.getElementById('renewalMessage').value.trim()
+            };
+
+            try {
+                const res = await fetch('/api/institution/renewal-request', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    statusMsg.style.display = 'block';
+                    statusMsg.style.background = 'rgba(34, 197, 94, 0.2)';
+                    statusMsg.style.border = '1px solid #22c55e';
+                    statusMsg.style.color = '#86efac';
+                    statusMsg.innerHTML = '✅ تم إرسال طلب التجديد بنجاح لمدير المنصة عبر البريد الإلكتروني وسيتم تمديد الصلاحية قريباً.';
+                    setTimeout(() => {
+                        closeRenewalModal();
+                    }, 2500);
+                } else {
+                    throw new Error(data.error || 'فشل إرسال الطلب');
+                }
+            } catch (e) {
+                statusMsg.style.display = 'block';
+                statusMsg.style.background = 'rgba(239, 68, 68, 0.2)';
+                statusMsg.style.border = '1px solid #ef4444';
+                statusMsg.style.color = '#fca5a5';
+                statusMsg.innerHTML = `⚠️ ${e.message} — يمكنك الضغط على "فتح تطبيق البريد" للإرسال المباشر.`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '🚀 إرسال الطلب لمدير المنصة';
+            }
+        }
 
         // تهيئة الحروف العربية العائمة
         const arabicLetters = ['أ', 'ب', 'ت', 'ث', 'ج', 'ح', 'خ', 'د', 'ذ', 'ر', 'ز', 'س', 'ش', 'ص', 'ض', 'ط', 'ظ', 'ع', 'غ', 'ف', 'ق', 'ك', 'ل', 'م', 'ن', 'هـ', 'و', 'ي', '✨', '🎯', '🏆'];
@@ -1465,6 +1767,9 @@
                     instRoleText.textContent = (userRole === 'host') ? 'المنشط' : 'الأستاذ';
                     instUserName.textContent = userName || 'المشرف التربوي';
                 }
+
+                // التحقق من صلاحية تسجيل المؤسسة (10 أيام قابلة للتجديد في اليوم العاشر)
+                checkInstitutionValidity();
             } catch (e) {
                 console.warn('خطأ في استرجاع هوية المؤسسة:', e);
             }
@@ -1513,16 +1818,26 @@
                 activityDisplay.textContent = actName;
             }
 
-            // مزامنة حقول الإدخال في نوافذ الإعداد لتعرض دائماً النشاط المحفوظ
-            const bAct = document.getElementById('modalBankActivity');
-            if (bAct) bAct.value = actName;
-            const cAct = document.getElementById('customActivityName');
-            if (cAct) cAct.value = actName;
+            // مزامنة حقل اسم المنشط في نوافذ الإعداد
+            const savedHost = localStorage.getItem('golden_user_name') || '';
+            const bHost = document.getElementById('modalBankHostName');
+            if (bHost) bHost.value = savedHost;
+            const cHost = document.getElementById('customHostName');
+            if (cHost) cHost.value = savedHost;
 
             document.getElementById('heroRoomCode').textContent = code;
-            document.getElementById('heroTargetWord').textContent = currentActiveRoom.target_word || 'غير محدد';
-            document.getElementById('heroWordPrice').textContent = currentActiveRoom.calculated_price || 0;
-            document.getElementById('heroPlayersCount').textContent = currentActiveRoom.player_count || 0;
+
+            // تحديث الكلمة الذهبية وإبقاؤها مخفية افتراضياً
+            actualTargetWord = currentActiveRoom.target_word || '';
+            const toggleChk = document.getElementById('toggleRevealTargetWord');
+            if (toggleChk) toggleChk.checked = false;
+            isTargetWordRevealed = false;
+            updateGoldenWordDisplay();
+
+            const pPrice = document.getElementById('heroWordPrice');
+            if (pPrice) pPrice.textContent = currentActiveRoom.calculated_price || 0;
+            const pCount = document.getElementById('heroPlayersCount');
+            if (pCount) pCount.textContent = currentActiveRoom.player_count || 0;
             
             const quoteEl = document.getElementById('heroQuotePreview');
             if (quoteEl) {
@@ -1569,12 +1884,11 @@
         // 1. إعداد النشاط
         function openActivitySetupModal(tab = 'bank') {
             document.getElementById('activitySetupModal').style.display = 'flex';
-            if (currentActiveRoom && currentActiveRoom.activity) {
-                const bAct = document.getElementById('modalBankActivity');
-                if (bAct && !bAct.value) bAct.value = currentActiveRoom.activity;
-                const cAct = document.getElementById('customActivityName');
-                if (cAct && !cAct.value) cAct.value = currentActiveRoom.activity;
-            }
+            const savedHost = localStorage.getItem('golden_user_name') || '';
+            const bHost = document.getElementById('modalBankHostName');
+            if (bHost && !bHost.value) bHost.value = savedHost;
+            const cHost = document.getElementById('customHostName');
+            if (cHost && !cHost.value) cHost.value = savedHost;
             switchSetupTab(tab);
         }
 
@@ -2234,7 +2548,12 @@
             btn.disabled = true;
             btn.innerHTML = 'جاري الإطلاق...';
 
-            const customActivity = document.getElementById('modalBankActivity').value.trim();
+            const hostName = (document.getElementById('modalBankHostName')?.value || '').trim();
+            if (hostName) {
+                localStorage.setItem('golden_user_name', hostName);
+                const instUserName = document.getElementById('instUserName');
+                if (instUserName) instUserName.textContent = hostName;
+            }
             const customName = document.getElementById('modalBankRoomName').value.trim();
             const text = selectedModalQuote.text || selectedModalQuote.quote || '';
             const lang = selectedModalQuote.language || 'ar';
@@ -2246,8 +2565,8 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        activity: customActivity || customName || `نشاط: ${target}`,
-                        room_name: customName || customActivity || `نشاط: ${target}`,
+                        activity: customName || `نشاط: ${target}`,
+                        room_name: customName || `نشاط: ${target}`,
                         language: lang,
                         quote: text,
                         target_word: target,
@@ -2287,7 +2606,12 @@
         }
 
         async function startCustomActivity() {
-            const customActivity = document.getElementById('customActivityName').value.trim();
+            const hostName = (document.getElementById('customHostName')?.value || '').trim();
+            if (hostName) {
+                localStorage.setItem('golden_user_name', hostName);
+                const instUserName = document.getElementById('instUserName');
+                if (instUserName) instUserName.textContent = hostName;
+            }
             const quote = document.getElementById('customActivityQuote').value.trim();
             const target = document.getElementById('customActivityTargetWord').value.trim();
             const lang = document.getElementById('customActivityLang').value;
@@ -2304,8 +2628,8 @@
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        activity: customActivity || title || `مسابقة مخصصة: ${target}`,
-                        room_name: title || customActivity || `مسابقة مخصصة: ${target}`,
+                        activity: title || `مسابقة مخصصة: ${target}`,
+                        room_name: title || `مسابقة مخصصة: ${target}`,
                         language: lang,
                         quote: quote,
                         target_word: target,

@@ -190,6 +190,7 @@ class Institution(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     email = db.Column(db.String(120), nullable=True, default='')
     role = db.Column(db.String(50), nullable=False, default='teacher')  # teacher | host
+    validity_days = db.Column(db.Integer, default=10)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
 
     def set_password(self, password: str):
@@ -202,14 +203,83 @@ class Institution(db.Model):
             return False
         return check_password_hash(self.password_hash, password)
 
-    def to_dict(self):
+    def get_validity_info(self):
+        """حساب صلاحية تسجيل المؤسسة (10 أيام قابلة للتجديد في اليوم العاشر)"""
+        import os
+        now = datetime.now(UTC)
+        created = self.created_at
+        if created and created.tzinfo is None:
+            created = created.replace(tzinfo=UTC)
+
+        total_days = self.validity_days if hasattr(self, 'validity_days') and self.validity_days else 10
+        if created:
+            elapsed_seconds = max(0.0, (now - created).total_seconds())
+            elapsed_days = elapsed_seconds / 86400.0
+            current_day = int(elapsed_days) + 1  # 1, 2, ..., 10, 11+
+            days_remaining = max(0, total_days - int(elapsed_days))
+            is_day_10 = (current_day == 10)
+            is_expired = (elapsed_days >= total_days)
+            should_show_renewal = (current_day >= 10)
+        else:
+            current_day = 1
+            days_remaining = total_days
+            is_day_10 = False
+            is_expired = False
+            should_show_renewal = False
+
+        director_email = os.getenv('PLATFORM_DIRECTOR_EMAIL', 'boubaaya.director@gmail.com')
+
         return {
+            'validity_days': total_days,
+            'current_day': current_day,
+            'days_remaining': days_remaining,
+            'is_day_10': is_day_10,
+            'is_expired': is_expired,
+            'should_show_renewal': should_show_renewal,
+            'director_email': director_email
+        }
+
+    def to_dict(self):
+        base = {
             'id': self.id,
             'name': self.name,
             'type': self.type,
             'username': self.username,
             'email': self.email or '',
             'role': self.role,
+            'validity_days': getattr(self, 'validity_days', 10) or 10,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+        base.update(self.get_validity_info())
+        return base
+
+
+class RenewalRequest(db.Model):
+    """
+    جدول استمارات طلب تجديد تسجيل المؤسسات الموجهة لمدير المنصة عبر البريد الإلكتروني
+    """
+    __tablename__ = 'renewal_request'
+
+    id = db.Column(db.Integer, primary_key=True)
+    institution_id = db.Column(db.Integer, db.ForeignKey('institution.id'), nullable=True)
+    institution_name = db.Column(db.String(150), nullable=False)
+    host_name = db.Column(db.String(100), nullable=False, default='')
+    email = db.Column(db.String(120), nullable=False, default='')
+    requested_days = db.Column(db.Integer, default=10)
+    message = db.Column(db.Text, nullable=False, default='')
+    status = db.Column(db.String(50), default='pending')  # pending | approved | rejected
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
+
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'institution_id': self.institution_id,
+            'institution_name': self.institution_name,
+            'host_name': self.host_name,
+            'email': self.email,
+            'requested_days': self.requested_days,
+            'message': self.message,
+            'status': self.status,
             'created_at': self.created_at.isoformat() if self.created_at else None
         }
 
@@ -233,4 +303,4 @@ class SystemSetting(db.Model):
         }
 
 
-__all__ = ['Game', 'Player', 'Answer', 'Quote', 'Room', 'Institution', 'SystemSetting']
+__all__ = ['Game', 'Player', 'Answer', 'Quote', 'Room', 'Institution', 'SystemSetting', 'RenewalRequest']
