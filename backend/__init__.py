@@ -464,6 +464,13 @@ def create_app(config_class=Config):
         from .api_routes import health_check
         return health_check()
 
+    @app.route('/presentation')
+    @app.route('/promo')
+    @app.route('/landing')
+    def presentation_page():
+        """الصفحة الترويجية والتسويقية الرسمية المستقلة لمنصة الكلمة الذهبية"""
+        return render_template('presentation.html')
+
     @app.route('/guide')
     @app.route('/guide/')
     @app.route('/guide/<path:page>')

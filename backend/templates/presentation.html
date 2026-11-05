@@ -1,0 +1,2377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الكلمة الذهبية – GOLDEN WORD | المنصة التعليمية التفاعلية الأولى</title>
+    
+    <!-- Meta SEO & Social Sharing -->
+    <meta name="description" content="منصة الكلمة الذهبية (Golden Word) - منصة تفاعلية للمسابقات المدرسية والتعليمية تجمع بين المعرفة، سرعة التفكير، وروح التنافس والعمل الجماعي بأسلوب البرامج التلفزيونية.">
+    <meta name="keywords" content="الكلمة الذهبية, Golden Word, مسابقة تعليمية, ألعاب تربوية, مسابقات مدرسية, تعلم باللعب, EdTech, تعليم تفاعلي, الجزائر, العالم العربي">
+    <meta name="author" content="الكلمة الذهبية - Golden Word Team">
+    <meta property="og:title" content="الكلمة الذهبية – GOLDEN WORD | حين يصبح التعلم متعة والتنافس تميزاً">
+    <meta property="og:description" content="منصة تعليمية تفاعلية تحوّل التعلم إلى تجربة ممتعة تجمع بين المعرفة وسرعة التفكير وروح المنافسة والعمل الجماعي.">
+    <meta property="og:image" content="/static/promo/04_stage_display.svg">
+    <meta property="og:url" content="https://goldenword.onrender.com/presentation">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="الكلمة الذهبية – GOLDEN WORD">
+    <meta name="twitter:description" content="منصة تفاعلية للمسابقات التعليمية المباشرة بأسلوب برامج التلفزيون">
+    <meta name="twitter:image" content="/static/promo/04_stage_display.svg">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="/static/img/kalima.ico">
+    <link rel="shortcut icon" href="/static/img/kalima.ico">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --gold-primary: #ffd700;
+            --gold-light: #fff099;
+            --gold-dark: #f59e0b;
+            --gold-glow: rgba(255, 215, 0, 0.45);
+            --gold-border: rgba(255, 215, 0, 0.35);
+            
+            --bg-deep: #050811;
+            --bg-night: #0a0f1d;
+            --bg-surface: #0f172a;
+            --card-glass: rgba(15, 23, 42, 0.78);
+            --card-glass-hover: rgba(26, 38, 66, 0.9);
+            
+            --blue-accent: #3b82f6;
+            --blue-glow: rgba(59, 130, 246, 0.35);
+            --emerald-accent: #10b981;
+            
+            --text-pure: #ffffff;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-subtle: #64748b;
+            
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --radius-xl: 30px;
+            
+            --font-ar: 'Cairo', 'Tajawal', sans-serif;
+            --font-en: 'Outfit', sans-serif;
+            --font-current: var(--font-ar);
+            
+            --transition-smooth: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        html[dir="ltr"] {
+            --font-current: var(--font-en);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--font-current);
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            background-image: 
+                radial-gradient(circle at 50% 0%, #1e293b 0%, #0a0f1d 50%, #050811 100%),
+                radial-gradient(circle at 10% 40%, rgba(255, 215, 0, 0.04) 0%, transparent 40%),
+                radial-gradient(circle at 90% 70%, rgba(59, 130, 246, 0.06) 0%, transparent 45%);
+            color: var(--text-main);
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Floating background letters (TV Game show atmosphere) */
+        .ambient-letters {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .ambient-letter {
+            position: absolute;
+            font-size: clamp(3rem, 6vw, 6rem);
+            font-weight: 900;
+            color: rgba(255, 215, 0, 0.05);
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.25);
+            user-select: none;
+            animation: floatUpSlow 25s infinite linear;
+        }
+
+        @keyframes floatUpSlow {
+            0% {
+                transform: translateY(110vh) rotate(0deg) scale(0.85);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.7;
+            }
+            85% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-120px) rotate(360deg) scale(1.1);
+                opacity: 0;
+            }
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 16px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 15, 29, 0.75);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+            transition: var(--transition-smooth);
+        }
+
+        .navbar.scrolled {
+            padding: 10px 5%;
+            background: rgba(7, 11, 22, 0.92);
+            border-bottom: 1px solid rgba(255, 215, 0, 0.25);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #ffd700, #b45309);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px var(--gold-glow);
+            border: 1px solid #fff099;
+            color: #050811;
+            font-size: 1.4rem;
+            font-weight: 900;
+        }
+
+        .brand-names {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-title-ar {
+            font-size: 1.35rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ffffff 10%, #ffd700 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.15;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-title-en {
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #ffd700;
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: var(--transition-smooth);
+            position: relative;
+            padding: 6px 0;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--gold-primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--gold-primary);
+            box-shadow: 0 0 8px var(--gold-primary);
+            transition: var(--transition-smooth);
+            transform: translateX(-50%);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Language Switcher */
+        .lang-switch {
+            display: flex;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            border-radius: 30px;
+            padding: 3px;
+        }
+
+        .lang-btn {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, #ffd700, #f59e0b);
+            color: #050811;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+        }
+
+        /* Audio feedback toggle */
+        .sound-toggle {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-primary);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 215, 0, 0.15);
+            transform: scale(1.05);
+        }
+
+        /* Mobile Hamburger */
+        .mobile-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--text-pure);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Main Container */
+        .page-wrap {
+            position: relative;
+            z-index: 1;
+            padding-top: 80px;
+        }
+
+        /* Section Layouts */
+        section {
+            padding: 90px 6%;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 820px;
+            margin: 0 auto 60px auto;
+        }
+
+        .section-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 1px solid var(--gold-border);
+            border-radius: 30px;
+            color: var(--gold-primary);
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.15);
+        }
+
+        .section-title {
+            font-size: clamp(2rem, 3.8vw, 3rem);
+            font-weight: 900;
+            line-height: 1.25;
+            color: var(--text-pure);
+            margin-bottom: 18px;
+        }
+
+        .section-title .gold-gradient {
+            background: linear-gradient(135deg, #ffd700 20%, #f59e0b 80%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-subtitle {
+            font-size: clamp(1rem, 1.4vw, 1.2rem);
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        /* HERO SECTION */
+        .hero-section {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 6% 80px 6%;
+            position: relative;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 50px;
+            align-items: center;
+            max-width: 1350px;
+            margin: 0 auto;
+        }
+
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .hero-title {
+            font-size: clamp(2.3rem, 4.4vw, 3.8rem);
+            font-weight: 900;
+            line-height: 1.2;
+            color: var(--text-pure);
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .hero-title .highlight-gold {
+            background: linear-gradient(135deg, #ffffff 0%, #ffd700 50%, #f59e0b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: block;
+        }
+
+        .hero-desc {
+            font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+            line-height: 1.8;
+            color: #cbd5e1;
+            font-weight: 500;
+            border-inline-start: 4px solid var(--gold-primary);
+            padding-inline-start: 18px;
+            background: rgba(255, 215, 0, 0.03);
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            padding-block: 8px;
+        }
+
+        .hero-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        /* Buttons Styling */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 32px;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-gold-primary {
+            background: linear-gradient(135deg, #ffd700 0%, #f59e0b 60%, #d97706 100%);
+            color: #050811;
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.45);
+        }
+
+        .btn-gold-primary:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 12px 35px rgba(255, 215, 0, 0.65);
+            color: #000;
+        }
+
+        .btn-glass-outline {
+            background: rgba(30, 41, 59, 0.5);
+            color: var(--text-pure);
+            border: 1.5px solid rgba(255, 215, 0, 0.4);
+            backdrop-filter: blur(8px);
+        }
+
+        .btn-glass-outline:hover {
+            background: rgba(255, 215, 0, 0.15);
+            border-color: var(--gold-primary);
+            color: var(--gold-primary);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .hero-badges-strip {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .badge-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .badge-pill i {
+            color: var(--gold-primary);
+        }
+
+        /* Hero Visual Arena Mockup */
+        .hero-visual {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .arena-mockup {
+            position: relative;
+            width: 100%;
+            max-width: 540px;
+            border-radius: var(--radius-lg);
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            border: 1.5px solid rgba(255, 215, 0, 0.35);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 40px rgba(255, 215, 0, 0.18);
+            overflow: hidden;
+            padding: 16px;
+            backdrop-filter: blur(20px);
+            transform: perspective(1000px) rotateY(-3deg) rotateX(2deg);
+            transition: var(--transition-smooth);
+        }
+
+        .arena-mockup:hover {
+            transform: perspective(1000px) rotateY(0deg) rotateX(0deg) translateY(-5px);
+            box-shadow: 0 35px 80px rgba(0, 0, 0, 0.8), 0 0 55px rgba(255, 215, 0, 0.28);
+        }
+
+        .mockup-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 12px 12px 12px;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.15);
+            margin-bottom: 14px;
+        }
+
+        .mockup-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .mockup-dots span {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .mockup-dots span:nth-child(1) { background: #ef4444; }
+        .mockup-dots span:nth-child(2) { background: #f59e0b; }
+        .mockup-dots span:nth-child(3) { background: #10b981; }
+
+        .mockup-screen-title {
+            font-size: 0.8rem;
+            color: var(--gold-primary);
+            font-weight: 700;
+        }
+
+        .mockup-img-wrapper {
+            position: relative;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            background: #0a0f1d;
+        }
+
+        .mockup-img-wrapper img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: var(--radius-md);
+        }
+
+        .mockup-floating-tag {
+            position: absolute;
+            bottom: 25px;
+            left: 20px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid var(--gold-primary);
+            border-radius: 30px;
+            padding: 8px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            animation: pulseGlow 3s infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.3); }
+            100% { box-shadow: 0 0 25px rgba(255, 215, 0, 0.7); }
+        }
+
+        /* SECTION 2: WHY GOLDEN WORD (6 CARDS) */
+        .cards-grid-6 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 28px;
+            max-width: 1350px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--card-glass);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 36px 30px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition-smooth);
+            backdrop-filter: blur(14px);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+            opacity: 0;
+            transition: var(--transition-smooth);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            background: var(--card-glass-hover);
+            border-color: rgba(255, 215, 0, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 215, 0, 0.15);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon-box {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(245, 158, 11, 0.05));
+            border: 1.5px solid rgba(255, 215, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-primary);
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+            transition: var(--transition-smooth);
+        }
+
+        .feature-card:hover .feature-icon-box {
+            background: linear-gradient(135deg, #ffd700, #f59e0b);
+            color: #050811;
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .feature-card-num {
+            position: absolute;
+            top: 24px;
+            inset-inline-end: 28px;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: rgba(255, 215, 0, 0.12);
+            user-select: none;
+            transition: var(--transition-smooth);
+        }
+
+        .feature-card:hover .feature-card-num {
+            color: rgba(255, 215, 0, 0.3);
+            transform: scale(1.1);
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text-pure);
+            line-height: 1.4;
+        }
+
+        .feature-desc {
+            font-size: 0.98rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        /* SECTION 3: A NEW EXPERIENCE FOR SCHOOL */
+        .school-experience-section {
+            background: linear-gradient(180deg, rgba(10, 15, 29, 0) 0%, rgba(15, 23, 42, 0.6) 50%, rgba(10, 15, 29, 0) 100%);
+        }
+
+        .usecases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            max-width: 1350px;
+            margin: 0 auto 50px auto;
+        }
+
+        .usecase-item {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(255, 215, 0, 0.15);
+            border-radius: var(--radius-md);
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: var(--transition-smooth);
+        }
+
+        .usecase-item:hover {
+            border-color: var(--gold-primary);
+            background: rgba(30, 41, 59, 0.7);
+            transform: translateY(-4px);
+        }
+
+        .usecase-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--gold-primary);
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .usecase-header i {
+            font-size: 1.3rem;
+        }
+
+        .usecase-desc {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Teacher spotlight banner */
+        .teacher-spotlight {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+            border: 1.5px solid var(--gold-border);
+            border-radius: var(--radius-xl);
+            padding: 40px;
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 30px;
+            align-items: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 215, 0, 0.12);
+        }
+
+        .teacher-icon-circle {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd700, #f59e0b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #050811;
+            font-size: 2.5rem;
+            box-shadow: 0 0 30px var(--gold-glow);
+        }
+
+        .teacher-info h3 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--gold-primary);
+            margin-bottom: 8px;
+        }
+
+        .teacher-info p {
+            font-size: 1.05rem;
+            color: var(--text-main);
+            line-height: 1.8;
+        }
+
+        /* SECTION 4: HOW IT WORKS (3 STEPS + INTERACTIVE SHOWCASE) */
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            max-width: 1350px;
+            margin: 0 auto 60px auto;
+            position: relative;
+        }
+
+        .step-card {
+            background: var(--card-glass);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 35px 28px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transition: var(--transition-smooth);
+        }
+
+        .step-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--gold-primary);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 215, 0, 0.15);
+        }
+
+        .step-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffd700, #f59e0b);
+            color: #050811;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 900;
+            box-shadow: 0 0 20px var(--gold-glow);
+        }
+
+        .step-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-pure);
+        }
+
+        .step-desc {
+            font-size: 0.98rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        /* Screenshot Showcase Interactive Tabs */
+        .showcase-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid rgba(255, 215, 0, 0.3);
+            border-radius: var(--radius-xl);
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+        }
+
+        .showcase-tabs {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            color: var(--text-muted);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn.active,
+        .tab-btn:hover {
+            background: linear-gradient(135deg, #ffd700, #f59e0b);
+            color: #050811;
+            border-color: #ffd700;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.35);
+        }
+
+        .showcase-display {
+            background: #060a15;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            position: relative;
+            min-height: 380px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .showcase-img {
+            width: 100%;
+            height: auto;
+            max-height: 620px;
+            object-fit: contain;
+            display: block;
+            transition: opacity 0.3s ease;
+        }
+
+        .showcase-caption {
+            padding: 15px 20px;
+            text-align: center;
+            font-size: 0.95rem;
+            color: var(--gold-light);
+            font-weight: 600;
+            background: rgba(15, 23, 42, 0.7);
+            border-top: 1px solid rgba(255, 215, 0, 0.15);
+        }
+
+        /* SECTION 5: WHO IS IT FOR (4 CARDS) */
+        .audience-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 28px;
+            max-width: 1350px;
+            margin: 0 auto;
+        }
+
+        .audience-card {
+            background: var(--card-glass);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 36px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            transition: var(--transition-smooth);
+        }
+
+        .audience-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--gold-primary);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(255, 215, 0, 0.15);
+        }
+
+        .audience-badge {
+            width: 64px;
+            height: 64px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(245, 158, 11, 0.05));
+            border: 1.5px solid var(--gold-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: var(--gold-primary);
+        }
+
+        .audience-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-pure);
+        }
+
+        .audience-desc {
+            font-size: 0.98rem;
+            color: var(--text-muted);
+            line-height: 1.75;
+        }
+
+        /* SECTION 6: A VISION FOR EDUCATION */
+        .vision-section {
+            background: radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.5) 0%, rgba(5, 8, 17, 0.9) 100%);
+            padding: 100px 6%;
+        }
+
+        .vision-card {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, rgba(20, 29, 50, 0.85), rgba(10, 15, 29, 0.95));
+            border: 2px solid var(--gold-border);
+            border-radius: var(--radius-xl);
+            padding: 55px 45px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 45px rgba(255, 215, 0, 0.15);
+        }
+
+        .vision-quote-icon {
+            font-size: 3.5rem;
+            color: var(--gold-primary);
+            opacity: 0.35;
+            margin-bottom: 20px;
+        }
+
+        .vision-text {
+            font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+            line-height: 2;
+            color: var(--text-main);
+            font-weight: 600;
+            margin-bottom: 35px;
+            position: relative;
+        }
+
+        .vision-pillars {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .vision-pill {
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px solid rgba(255, 215, 0, 0.25);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--gold-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* SECTION 7: FINAL CALL TO ACTION */
+        .cta-section {
+            padding: 80px 6% 110px 6%;
+        }
+
+        .cta-gold-container {
+            max-width: 1150px;
+            margin: 0 auto;
+            background: radial-gradient(circle at 50% 20%, #2a2510 0%, #151b2e 50%, #0b1020 100%);
+            border: 2px solid var(--gold-primary);
+            border-radius: var(--radius-xl);
+            padding: 65px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8), 0 0 60px rgba(255, 215, 0, 0.35);
+        }
+
+        .cta-gold-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.12) 0%, transparent 60%);
+            pointer-events: none;
+            animation: rotateAura 20s linear infinite;
+        }
+
+        @keyframes rotateAura {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .cta-title {
+            font-size: clamp(2rem, 3.8vw, 3.2rem);
+            font-weight: 900;
+            color: #ffffff;
+            margin-bottom: 20px;
+            position: relative;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+        }
+
+        .cta-subtitle {
+            font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+            color: #e2e8f0;
+            line-height: 1.8;
+            max-width: 780px;
+            margin: 0 auto 35px auto;
+            position: relative;
+        }
+
+        .cta-buttons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 2;
+        }
+
+        .cta-main-btn {
+            font-size: 1.25rem;
+            padding: 18px 45px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #ffd700 0%, #f59e0b 60%, #b45309 100%);
+            color: #050811;
+            font-weight: 900;
+            box-shadow: 0 10px 35px rgba(255, 215, 0, 0.6);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            transition: var(--transition-smooth);
+        }
+
+        .cta-main-btn:hover {
+            transform: scale(1.04) translateY(-3px);
+            box-shadow: 0 15px 45px rgba(255, 215, 0, 0.85);
+            color: #000;
+        }
+
+        .cta-contact-btn {
+            font-size: 1.15rem;
+            padding: 18px 36px;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.8);
+            color: #ffffff;
+            border: 1.5px solid var(--gold-primary);
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            transition: var(--transition-smooth);
+        }
+
+        .cta-contact-btn:hover {
+            background: rgba(255, 215, 0, 0.2);
+            color: var(--gold-primary);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.25);
+        }
+
+        /* FOOTER */
+        footer {
+            background: #03060c;
+            border-top: 1px solid rgba(255, 215, 0, 0.2);
+            padding: 60px 6% 30px 6%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 40px;
+            max-width: 1350px;
+            margin: 0 auto 40px auto;
+        }
+
+        .footer-brand-info p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.7;
+            margin-top: 15px;
+            max-width: 440px;
+        }
+
+        .footer-col h4 {
+            color: var(--gold-primary);
+            font-size: 1.1rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .footer-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition-smooth);
+        }
+
+        .footer-links a:hover {
+            color: var(--gold-primary);
+            padding-inline-start: 6px;
+        }
+
+        .footer-bottom {
+            max-width: 1350px;
+            margin: 0 auto;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--text-subtle);
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 40px;
+            }
+            .hero-desc {
+                border-inline-start: none;
+                border-bottom: 3px solid var(--gold-primary);
+                padding-inline-start: 0;
+            }
+            .hero-actions, .hero-badges-strip {
+                justify-content: center;
+            }
+            .steps-container {
+                grid-template-columns: 1fr;
+            }
+            .teacher-spotlight {
+                grid-template-columns: 1fr;
+                text-align: center;
+                justify-items: center;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: rgba(10, 15, 29, 0.98);
+                flex-direction: column;
+                padding: 25px 20px;
+                border-bottom: 1px solid var(--gold-border);
+                gap: 16px;
+            }
+            .nav-links.open {
+                display: flex;
+            }
+            .mobile-toggle {
+                display: block;
+            }
+            section {
+                padding: 60px 5%;
+            }
+            .vision-card {
+                padding: 35px 20px;
+            }
+            .cta-gold-container {
+                padding: 40px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Background Letters -->
+    <div class="ambient-letters" aria-hidden="true">
+        <span class="ambient-letter" style="left: 8%; animation-delay: 0s;">ض</span>
+        <span class="ambient-letter" style="left: 22%; animation-delay: 5s;">ق</span>
+        <span class="ambient-letter" style="left: 38%; animation-delay: 2s;">ك</span>
+        <span class="ambient-letter" style="left: 55%; animation-delay: 8s;">ل</span>
+        <span class="ambient-letter" style="left: 70%; animation-delay: 3s;">م</span>
+        <span class="ambient-letter" style="left: 85%; animation-delay: 11s;">ة</span>
+        <span class="ambient-letter" style="left: 92%; animation-delay: 7s;">ذ</span>
+    </div>
+
+    <!-- Navigation Header -->
+    <header>
+        <nav class="navbar" id="navbar">
+            <a href="#hero" class="nav-brand" onclick="playAudio('chime')">
+                <div class="brand-logo-icon">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <div class="brand-names">
+                    <span class="brand-title-ar">الكلمة الذهبية</span>
+                    <span class="brand-title-en">GOLDEN WORD</span>
+                </div>
+            </a>
+
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#why" data-i18n="nav_why">لماذا المنصة؟</a></li>
+                <li><a href="#experience" data-i18n="nav_experience">في قلب المدرسة</a></li>
+                <li><a href="#how" data-i18n="nav_how">كيف تعمل؟</a></li>
+                <li><a href="#audience" data-i18n="nav_audience">الفئات المستهدفة</a></li>
+                <li><a href="#vision" data-i18n="nav_vision">رؤيتنا التربوية</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <!-- Language Switcher -->
+                <div class="lang-switch" role="group" aria-label="Language selector">
+                    <button class="lang-btn active" data-lang="ar" onclick="switchLanguage('ar')">العربية</button>
+                    <button class="lang-btn" data-lang="fr" onclick="switchLanguage('fr')">Français</button>
+                    <button class="lang-btn" data-lang="en" onclick="switchLanguage('en')">English</button>
+                </div>
+
+                <!-- Web Audio Sound Toggle -->
+                <button class="sound-toggle" id="soundToggle" title="تشغيل / كتم المؤثرات الصوتية" onclick="toggleSound()">
+                    <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+                </button>
+
+                <!-- Mobile Menu Button -->
+                <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle Menu" onclick="toggleMobileMenu()">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="page-wrap">
+        
+        <!-- ============================================================== -->
+        <!-- SECTION 1: HERO (UNE ENTRÉE SPECTACULAIRE)                    -->
+        <!-- ============================================================== -->
+        <section class="hero-section" id="hero">
+            <div class="hero-grid">
+                
+                <div class="hero-content">
+                    <div class="section-badge">
+                        <i class="fa-solid fa-award"></i>
+                        <span data-i18n="hero_badge">المسابقة التعليمية التلفزيونية الأولى</span>
+                    </div>
+
+                    <h1 class="hero-title">
+                        <span data-i18n="hero_title_1">الكلمة الذهبية...</span>
+                        <span class="highlight-gold" data-i18n="hero_title_2">حين يصبح التعلم متعة والتنافس وسيلة للتميز!</span>
+                    </h1>
+
+                    <p class="hero-desc" data-i18n="hero_subtitle">
+                        « منصة تعليمية تفاعلية تحوّل التعلم إلى تجربة ممتعة تجمع بين المعرفة، سرعة التفكير، روح المنافسة والعمل الجماعي. »
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="https://goldenword.onrender.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold-primary" onclick="playAudio('fanfare')">
+                            <i class="fa-solid fa-play"></i>
+                            <span data-i18n="btn_start_now">ابدأ التجربة الآن</span>
+                        </a>
+
+                        <a href="#why" class="btn btn-glass-outline" onclick="playAudio('click')">
+                            <i class="fa-solid fa-compass"></i>
+                            <span data-i18n="btn_discover">اكتشف المنصة</span>
+                        </a>
+                    </div>
+
+                    <div class="hero-badges-strip">
+                        <div class="badge-pill">
+                            <i class="fa-solid fa-cloud-arrow-down"></i>
+                            <span data-i18n="badge_zero_install">0 تثبيت • تعمل عبر المتصفح</span>
+                        </div>
+                        <div class="badge-pill">
+                            <i class="fa-solid fa-language"></i>
+                            <span data-i18n="badge_multilingual">عربية • Français • English</span>
+                        </div>
+                        <div class="badge-pill">
+                            <i class="fa-solid fa-mobile-screen"></i>
+                            <span data-i18n="badge_mobile_ready">تفاعل فوري بالهواتف الذكية</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Central Spectacle Illustration: Arena Mockup -->
+                <div class="hero-visual">
+                    <div class="arena-mockup">
+                        <div class="mockup-top-bar">
+                            <div class="mockup-dots">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <span class="mockup-screen-title" data-i18n="mockup_title">🌟 استوديو العرض التلفزيوني المباشر</span>
+                            <i class="fa-solid fa-tv" style="color: var(--gold-primary);"></i>
+                        </div>
+
+                        <div class="mockup-img-wrapper">
+                            <img src="/static/promo/04_stage_display.svg" alt="شاشة المسرح التلفزيونية الكبرى - الكلمة الذهبية" loading="lazy">
+                        </div>
+
+                        <div class="mockup-floating-tag">
+                            <i class="fa-solid fa-stopwatch" style="color: var(--gold-primary);"></i>
+                            <span data-i18n="mockup_tag">تحديات مباشرة ومؤقت سينمائي</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 2: POURQUOI الكلمة الذهبية ؟                          -->
+        <!-- ============================================================== -->
+        <section id="why">
+            <div class="section-header">
+                <div class="section-badge">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <span data-i18n="sec2_badge">القيمة التربوية والتعليمية</span>
+                </div>
+                <h2 class="section-title">
+                    <span data-i18n="sec2_title">لماذا</span>
+                    <span class="gold-gradient" data-i18n="sec2_title_highlight">الكلمة الذهبية؟</span>
+                </h2>
+                <p class="section-subtitle" data-i18n="sec2_subtitle">
+                    ست ركائز بيداغوجية تجمع بين متعة اللعب وجودة التعلّم لصناعة بيئة مدرسية محفزة وحيوية.
+                </p>
+            </div>
+
+            <div class="cards-grid-6">
+                
+                <!-- Card 1 -->
+                <div class="feature-card" onclick="playAudio('pop')">
+                    <span class="feature-card-num">01</span>
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-bolt-lightning"></i>
+                    </div>
+                    <h3 class="feature-title" data-i18n="why_c1_title">تنمية سرعة التفكير والاستجابة</h3>
+                    <p class="feature-desc" data-i18n="why_c1_desc">
+                        تحفيز البديهة الذهنية لدى المتعلمين لاتخاذ القرارات اللغوية والمنطقية بدقة ومرونة تحت ضغط المؤقت التفاعلي.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="feature-card" onclick="playAudio('pop')">
+                    <span class="feature-card-num">02</span>
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                    </div>
+                    <h3 class="feature-title" data-i18n="why_c2_title">إثراء الرصيد اللغوي والمعرفي</h3>
+                    <p class="feature-desc" data-i18n="why_c2_desc">
+                        اكتشاف ثراء الكلمات والمفردات والحكم البلاغية عبر حساب قيم الحروف وأوزان الكلمات باللغات المعتمدة.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="feature-card" onclick="playAudio('pop')">
+                    <span class="feature-card-num">03</span>
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-medal"></i>
+                    </div>
+                    <h3 class="feature-title" data-i18n="why_c3_title">تعزيز الثقة بالنفس وروح المبادرة</h3>
+                    <p class="feature-desc" data-i18n="why_c3_desc">
+                        منح كل تلميذ فرصة المشاركة النشطة وإبراز مهاراته في بيئة إيجابية خالية من الخوف من الخطأ تحتفي بالمحاولة والنجاح.
+                    </p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="feature-card" onclick="playAudio('pop')">
+                    <span class="feature-card-num">04</span>
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <h3 class="feature-title" data-i18n="why_c4_title">تشجيع التعلم من خلال اللعب</h3>
+                    <p class="feature-desc" data-i18n="why_c4_desc">
+                        تحويل المفاهيم التعليمية إلى تحديات مشوقة تشعل شغف الطلاب وتجعل الحصة الدراسية تجربة ينتظرونها بحماس.
+                    </p>
+                </div>
+
+                <!-- Card 5 -->
+                <div class="feature-card" onclick="playAudio('pop')">
+                    <span class="feature-card-num">05</span>
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-fire"></i>
+                    </div>
+                    <h3 class="feature-title" data-i18n="why_c5_title">تنمية روح المنافسة الإيجابية</h3>
+                    <p class="feature-desc" data-i18n="why_c5_desc">
+                        غرس ثقافة التنافس الشريف والسعي نحو التميز مع ترسيخ الروح الرياضية واحترام الزملاء وتقدير جهود الجميع.
+                    </p>
+                </div>
+
+                <!-- Card 6 -->
+                <div class="feature-card" onclick="playAudio('pop')">
+                    <span class="feature-card-num">06</span>
+                    <div class="feature-icon-box">
+                        <i class="fa-solid fa-people-group"></i>
+                    </div>
+                    <h3 class="feature-title" data-i18n="why_c6_title">تعزيز التعاون والتفاعل بين التلاميذ</h3>
+                    <p class="feature-desc" data-i18n="why_c6_desc">
+                        تفعيل ديناميكية العمل الجماعي والتشاور بين أفراد الفريق للوصول إلى الكلمة النموذجية والاتفاق على السعر الأنسب.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 3: UNE NOUVELLE EXPÉRIENCE POUR L'ÉCOLE               -->
+        <!-- ============================================================== -->
+        <section class="school-experience-section" id="experience">
+            <div class="section-header">
+                <div class="section-badge">
+                    <i class="fa-solid fa-school"></i>
+                    <span data-i18n="sec3_badge">التطبيق في الميدان المدرسي</span>
+                </div>
+                <h2 class="section-title">
+                    <span class="gold-gradient" data-i18n="sec3_title">مدرسة أكثر تفاعلاً...</span>
+                    <span data-i18n="sec3_title_2">تعلم أكثر متعة!</span>
+                </h2>
+                <p class="section-subtitle" data-i18n="sec3_subtitle">
+                    صُممت منصة الكلمة الذهبية لتندمج بسلاسة في مختلف مجالات الحياة المدرسية والأنشطة التربوية.
+                </p>
+            </div>
+
+            <div class="usecases-grid">
+                
+                <div class="usecase-item">
+                    <div class="usecase-header">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        <h3 data-i18n="usecase_1_title">الأنشطة البيداغوجية</h3>
+                    </div>
+                    <p class="usecase-desc" data-i18n="usecase_1_desc">
+                        تنشيط حصص اللغة والحساب الذهني، ومراجعة الدروس بأسلوب حماسي يكسر الروتين ويزيد من تركيز التلاميذ.
+                    </p>
+                </div>
+
+                <div class="usecase-item">
+                    <div class="usecase-header">
+                        <i class="fa-solid fa-trophy"></i>
+                        <h3 data-i18n="usecase_2_title">المسابقات المدرسية</h3>
+                    </div>
+                    <p class="usecase-desc" data-i18n="usecase_2_desc">
+                        تنظيم دوريات المعرفة وأولمبياد اللغات بين الأقسام بآلية رقمية دقيقة واحترافية وبث النتائج مباشرة.
+                    </p>
+                </div>
+
+                <div class="usecase-item">
+                    <div class="usecase-header">
+                        <i class="fa-solid fa-masks-theater"></i>
+                        <h3 data-i18n="usecase_3_title">النوادي الثقافية والتربوية</h3>
+                    </div>
+                    <p class="usecase-desc" data-i18n="usecase_3_desc">
+                        تنشيط نوادي القراءة، المسرح، واللغات الأجنبية بمنافسات محببة تصقل المواهب وتنمي التعبير اللغوي.
+                    </p>
+                </div>
+
+                <div class="usecase-item">
+                    <div class="usecase-header">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <h3 data-i18n="usecase_4_title">الأيام والمهرجانات التربوية</h3>
+                    </div>
+                    <p class="usecase-desc" data-i18n="usecase_4_desc">
+                        تقديم عروض تفاعلية حية تبهر الأولياء والضيوف في الأيام المفتوحة والحفلات المدرسية الكبرى.
+                    </p>
+                </div>
+
+                <div class="usecase-item">
+                    <div class="usecase-header">
+                        <i class="fa-solid fa-building-columns"></i>
+                        <h3 data-i18n="usecase_5_title">التنافس بين الأقسام والمؤسسات</h3>
+                    </div>
+                    <p class="usecase-desc" data-i18n="usecase_5_desc">
+                        بناء جسور التنافس الإيجابي بين الفصول المختلفة أو بين مؤسسات تعليمية متجاورة لخلق حراك تربوي مميز.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Teacher Spotlight -->
+            <div class="teacher-spotlight">
+                <div class="teacher-icon-circle">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div class="teacher-info">
+                    <h3 data-i18n="teacher_role_title">دور الأستاذ: المايسترو والموجه التربوي</h3>
+                    <p data-i18n="teacher_role_desc">
+                        « ليس الأستاذ مجرد مقدم للمسابقة، بل هو الموجه الذكي والمحفز الأساسي الذي يضبط إيقاع التحدي، يشجع المبادرات، ويوجه النقاشات اللغوية في الوقت الحقيقي عبر ريموت التحكم الذكي من هاتفه الشخصي بكل راحة ومرونة. »
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 4: COMMENT ÇA FONCTIONNE ? (3 ÉTAPES + SHOWCASE)      -->
+        <!-- ============================================================== -->
+        <section id="how">
+            <div class="section-header">
+                <div class="section-badge">
+                    <i class="fa-solid fa-cubes"></i>
+                    <span data-i18n="sec4_badge">سهولة الاستخدام والتشغيل</span>
+                </div>
+                <h2 class="section-title">
+                    <span data-i18n="sec4_title">كيف تعمل</span>
+                    <span class="gold-gradient" data-i18n="sec4_title_highlight">المنصة؟</span>
+                </h2>
+                <p class="section-subtitle" data-i18n="sec4_subtitle">
+                    ثلاث خطوات بسيطة وسريعة تنقل صفك الدراسي إلى أجواء الألعاب التلفزيونية الحماسية.
+                </p>
+            </div>
+
+            <div class="steps-container">
+                
+                <div class="step-card" onclick="playAudio('click')">
+                    <div class="step-badge">1</div>
+                    <h3 class="step-title" data-i18n="step_1_title">أنشئ غرفة المسابقة</h3>
+                    <p class="step-desc" data-i18n="step_1_desc">
+                        يختار الأستاذ المقولة أو الكلمة المستهدفة من بنك الأسئلة أو يبتكر مقولته الخاصة، ويضبط مستوى التحدي ولغة اللعبة في ثوانٍ معدودة.
+                    </p>
+                </div>
+
+                <div class="step-card" onclick="playAudio('click')">
+                    <div class="step-badge">2</div>
+                    <h3 class="step-title" data-i18n="step_2_title">أشرك التلاميذ فوراً</h3>
+                    <p class="step-desc" data-i18n="step_2_desc">
+                        يعرض الأستاذ رمز الـ QR أو كود الغرفة على شاشة العرض؛ يمسحه المتسابقون بكاميرات هواتفهم أو أجهزتهم اللوحية للانضمام الفوري دون أي تثبيت.
+                    </p>
+                </div>
+
+                <div class="step-card" onclick="playAudio('click')">
+                    <div class="step-badge">3</div>
+                    <h3 class="step-title" data-i18n="step_3_title">انطلق التحدي!</h3>
+                    <p class="step-desc" data-i18n="step_3_desc">
+                        تظهر الحروف المبعثرة على الشاشة الكبرى مع المؤقت والمؤثرات؛ يرسل التلاميذ إجاباتهم وأسعارهم المقترحة لتُعلن النتائج وتتويج الفائز فورياً.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Platform Interface Showcase with Authentic Screenshots -->
+            <div class="showcase-wrapper">
+                <div class="showcase-tabs">
+                    <button class="tab-btn active" data-img="/static/promo/04_stage_display.svg" data-caption-ar="شاشة العرض الكبرى (Display): مؤقت سينمائي وحروف مبعثرة وتأثيرات سمعية بصرية" data-caption-fr="Écran de scène géant : chronomètre dynamique, lettres mélangées et effets audiovisuels" data-caption-en="Grand Stage Display: Dynamic countdown, scrambled letters, and cinematic TV show audio-visuals" onclick="switchShowcase(this)">
+                        <i class="fa-solid fa-tv"></i>
+                        <span data-i18n="tab_stage">شاشة المسرح</span>
+                    </button>
+
+                    <button class="tab-btn" data-img="/static/promo/01_control_panel.svg" data-caption-ar="لوحة تحكم الأستاذ الشاملة: إدارة الجولات، التحقق من الإجابات، والتحكم التام" data-caption-fr="Panneau de contrôle enseignant : gestion des manches, validation des réponses et supervision en direct" data-caption-en="Comprehensive Teacher Control Panel: Round management, answer validation, and full orchestration" onclick="switchShowcase(this)">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span data-i18n="tab_control">لوحة التحكم</span>
+                    </button>
+
+                    <button class="tab-btn" data-img="/static/promo/02_qr_code_modal.svg" data-caption-ar="نافذة رمز QR: انضمام فوري للمتسابقين بمسح الكاميرا فقط" data-caption-fr="Connexion instantanée par QR Code : scan direct via smartphone sans inscription" data-caption-en="Instant QR Code Join: Direct camera scan via mobile phones without registration" onclick="switchShowcase(this)">
+                        <i class="fa-solid fa-qrcode"></i>
+                        <span data-i18n="tab_qr">رمز الانضمام</span>
+                    </button>
+
+                    <button class="tab-btn" data-img="/static/promo/05_player_mobile.svg" data-caption-ar="واجهة هاتف المتسابق: إدخال الكلمة، وحساب سعر الحروف فورياً" data-caption-fr="Interface mobile du participant : composition du mot et calcul dynamique de la valeur" data-caption-en="Student Mobile Interface: Instant word composition and live letter price estimation" onclick="switchShowcase(this)">
+                        <i class="fa-solid fa-mobile"></i>
+                        <span data-i18n="tab_mobile">هاتف التلميذ</span>
+                    </button>
+
+                    <button class="tab-btn" data-img="/static/promo/06_players_gallery.svg" data-caption-ar="صالة العرض ولجنة التحكيم: تقييم إجابات الفرق والترتيب التراكمي" data-caption-fr="Galerie des équipes et jury : évaluation collégiale et podium en temps réel" data-caption-en="Players Gallery & Jury: Real-time team answer grading and live cumulative leaderboard" onclick="switchShowcase(this)">
+                        <i class="fa-solid fa-ranking-star"></i>
+                        <span data-i18n="tab_jury">صالة التحكيم</span>
+                    </button>
+
+                    <button class="tab-btn" data-img="/static/promo/07_team_leaders_wheel.svg" data-caption-ar="عجلة قادة الفرق: اختيار قرعي تفاعلي ثلاثي الأبعاد بقواعد عادلة" data-caption-fr="Roue 3D des capitaines : tirage au sort interactif des chefs d'équipe" data-caption-en="3D Team Leaders Wheel: Interactive fair lottery selection for team captains" onclick="switchShowcase(this)">
+                        <i class="fa-solid fa-dharmachakra"></i>
+                        <span data-i18n="tab_wheel">عجلة القادة</span>
+                    </button>
+                </div>
+
+                <div class="showcase-display">
+                    <img id="showcaseImg" class="showcase-img" src="/static/promo/04_stage_display.svg" alt="واجهة الكلمة الذهبية">
+                </div>
+
+                <div class="showcase-caption" id="showcaseCaption">
+                    شاشة العرض الكبرى (Display): مؤقت سينمائي وحروف مبعثرة وتأثيرات سمعية بصرية
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 5: À QUI S'ADRESSE LE PROJET ? (4 CARTES)             -->
+        <!-- ============================================================== -->
+        <section id="audience">
+            <div class="section-header">
+                <div class="section-badge">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                    <span data-i18n="sec5_badge">الفئات المستفيدة</span>
+                </div>
+                <h2 class="section-title">
+                    <span data-i18n="sec5_title">حل رقمي متكامل</span>
+                    <span class="gold-gradient" data-i18n="sec5_title_highlight">لكل فاعلي التعليم</span>
+                </h2>
+                <p class="section-subtitle" data-i18n="sec5_subtitle">
+                    تستجيب المنصة لاحتياجات المعلمين والمتعلمين والمؤسسات التعليمية بتجربة مخصصة ومبتكرة.
+                </p>
+            </div>
+
+            <div class="audience-grid">
+                
+                <!-- Card 1 -->
+                <div class="audience-card" onclick="playAudio('pop')">
+                    <div class="audience-badge">
+                        <i class="fa-solid fa-chalkboard-teacher"></i>
+                    </div>
+                    <h3 class="audience-title" data-i18n="aud_1_title">الأساتذة</h3>
+                    <p class="audience-desc" data-i18n="aud_1_desc">
+                        تنشيط الدروس والأنشطة التعليمية بأسلوب تفاعلي ذكي يختصر جهد التحضير ويضمن تفاعل جميع التلاميذ داخل الفصل.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="audience-card" onclick="playAudio('pop')">
+                    <div class="audience-badge">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <h3 class="audience-title" data-i18n="aud_2_title">التلاميذ</h3>
+                    <p class="audience-desc" data-i18n="aud_2_desc">
+                        التعلم والتفاعل والتحدي، واختبار المعارف اللغوية والمنطقية في بيئة حماسية تضاهي المسابقات التلفزيونية العالمية.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="audience-card" onclick="playAudio('pop')">
+                    <div class="audience-badge">
+                        <i class="fa-solid fa-school-flag"></i>
+                    </div>
+                    <h3 class="audience-title" data-i18n="aud_3_title">المؤسسات التربوية</h3>
+                    <p class="audience-desc" data-i18n="aud_3_desc">
+                        تنظيم مسابقات كبرى وفعاليات جماعية تعزز الإشعاع الثقافي للمؤسسة وتظهر مواهب طلابها أمام المجتمع المدرسي.
+                    </p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="audience-card" onclick="playAudio('pop')">
+                    <div class="audience-badge">
+                        <i class="fa-solid fa-landmark"></i>
+                    </div>
+                    <h3 class="audience-title" data-i18n="aud_4_title">المسؤولون التربويون</h3>
+                    <p class="audience-desc" data-i18n="aud_4_desc">
+                        اكتشاف حلول رقمية مبتكرة ومرنة لدعم الأنشطة التربوية ومواكبة التحول الرقمي للتعليم بما يخدم جودة التحصيل الدراسي.
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 6: UNE VISION POUR L'ÉDUCATION                        -->
+        <!-- ============================================================== -->
+        <section class="vision-section" id="vision">
+            <div class="vision-card">
+                <i class="fa-solid fa-quote-right vision-quote-icon"></i>
+                
+                <p class="vision-text" data-i18n="vision_quote">
+                    « نؤمن بأن التعلم لا يجب أن يكون مجرد تلقين للمعلومات، بل تجربة حية تجمع بين التفكير والمتعة والتحدي.<br><br>
+                    الكلمة الذهبية مشروع يطمح إلى جعل المنافسة التعليمية وسيلة لتحفيز التلاميذ، واكتشاف قدراتهم، وإضفاء روح جديدة على الأنشطة التربوية. »
+                </p>
+
+                <div class="vision-pillars">
+                    <div class="vision-pill">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span data-i18n="pillar_1">الابتكار البيداغوجي</span>
+                    </div>
+                    <div class="vision-pill">
+                        <i class="fa-solid fa-universal-access"></i>
+                        <span data-i18n="pillar_2">سهولة الوصول والشمولية</span>
+                    </div>
+                    <div class="vision-pill">
+                        <i class="fa-solid fa-star"></i>
+                        <span data-i18n="pillar_3">التميز اللغوي والمعرفي</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
+        <!-- SECTION 7: APPEL À L'ACTION FINAL (CTA DORÉ)                 -->
+        <!-- ============================================================== -->
+        <section class="cta-section" id="cta">
+            <div class="cta-gold-container">
+                <h2 class="cta-title" data-i18n="cta_title">
+                    هل أنتم مستعدون لاكتشاف تجربة تعليمية مختلفة؟
+                </h2>
+
+                <p class="cta-subtitle" data-i18n="cta_desc">
+                    « انضموا إلى تجربة الكلمة الذهبية، واجعلوا من المعرفة تحدياً ممتعاً ومن التعلم مغامرة تستحق المشاركة. »
+                </p>
+
+                <div class="cta-buttons">
+                    <!-- Bouton principal vers l'URL officielle Render -->
+                    <a href="https://goldenword.onrender.com" target="_blank" rel="noopener noreferrer" class="cta-main-btn" onclick="playAudio('fanfare')">
+                        <span>🚀</span>
+                        <span data-i18n="cta_btn_open">افتح منصة الكلمة الذهبية الآن</span>
+                    </a>
+
+                    <!-- Bouton de contact réel -->
+                    <a href="mailto:boubaaya.director@gmail.com?subject=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%AD%D9%88%D9%84%20%D9%85%D9%86%D8%B5%D8%A9%20%D8%A7%D9%84%D9%83%D9%84%D9%85%D8%A9%20%D8%A7%D9%84%D8%B0%D9%87%D8%A8%D9%8A%D8%A9" class="cta-contact-btn" onclick="playAudio('click')">
+                        <i class="fa-solid fa-envelope"></i>
+                        <span data-i18n="cta_btn_contact">تواصل معنا</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand-info">
+                <div class="nav-brand">
+                    <div class="brand-logo-icon">
+                        <i class="fa-solid fa-crown"></i>
+                    </div>
+                    <div class="brand-names">
+                        <span class="brand-title-ar">الكلمة الذهبية</span>
+                        <span class="brand-title-en">GOLDEN WORD</span>
+                    </div>
+                </div>
+                <p data-i18n="footer_about">
+                    الكلمة الذهبية — منصة ألعاب ومسابقات تعليمية تفاعلية بأسلوب البرامج التلفزيونية لتعزيز الحماس المعرفي والتعلم النشط في المدارس والمؤسسات التربوية.
+                </p>
+            </div>
+
+            <div class="footer-col">
+                <h4 data-i18n="footer_interfaces_title">واجهات المنصة</h4>
+                <ul class="footer-links">
+                    <li><a href="/" target="_blank" data-i18n="link_home">صفحة البداية والمؤسسة</a></li>
+                    <li><a href="/control-panel" target="_blank" data-i18n="link_control">لوحة تحكم الأستاذ والمقدم</a></li>
+                    <li><a href="/display" target="_blank" data-i18n="link_display">شاشة العرض المسرحية</a></li>
+                    <li><a href="/player" target="_blank" data-i18n="link_player">واجهة هاتف المتسابق</a></li>
+                    <li><a href="/players-gallery" target="_blank" data-i18n="link_gallery">صالة العرض والتحكيم</a></li>
+                    <li><a href="/remote" target="_blank" data-i18n="link_remote">ريموت تحكم الأستاذ بالهاتف</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 data-i18n="footer_contact_title">التواصل والمشروع</h4>
+                <ul class="footer-links">
+                    <li><a href="mailto:boubaaya.director@gmail.com"><i class="fa-solid fa-envelope" style="margin-inline-end: 6px;"></i> boubaaya.director@gmail.com</a></li>
+                    <li><a href="https://github.com/boubaaya/GoldenWord" target="_blank" rel="noopener"><i class="fa-brands fa-github" style="margin-inline-end: 6px;"></i> GitHub Repository</a></li>
+                    <li><a href="/guide" target="_blank"><i class="fa-solid fa-book-open" style="margin-inline-end: 6px;"></i> <span data-i18n="link_guide">دليل الواجهات التفاعلي</span></a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div>
+                © 2026 الكلمة الذهبية – GOLDEN WORD. <span data-i18n="footer_rights">جميع الحقوق محفوظة.</span>
+            </div>
+            <div data-i18n="footer_disclaimer">
+                مشروع رقمي تعليمي مستقل مخصص للنهوض بجودة الأنشطة التربوية المدرسية.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Multilingual Dictionary & Interactive Scripts -->
+    <script>
+        // -------------------------------------------------------------
+        // I18N Multilingual Translation Data (AR, FR, EN)
+        // -------------------------------------------------------------
+        const translations = {
+            ar: {
+                page_title: "الكلمة الذهبية – GOLDEN WORD | المنصة التعليمية التفاعلية الأولى",
+                nav_why: "لماذا المنصة؟",
+                nav_experience: "في قلب المدرسة",
+                nav_how: "كيف تعمل؟",
+                nav_audience: "الفئات المستهدفة",
+                nav_vision: "رؤيتنا التربوية",
+                
+                hero_badge: "المسابقة التعليمية التلفزيونية الأولى",
+                hero_title_1: "الكلمة الذهبية...",
+                hero_title_2: "حين يصبح التعلم متعة والتنافس وسيلة للتميز!",
+                hero_subtitle: "« منصة تعليمية تفاعلية تحوّل التعلم إلى تجربة ممتعة تجمع بين المعرفة، سرعة التفكير، روح المنافسة والعمل الجماعي. »",
+                btn_start_now: "ابدأ التجربة الآن",
+                btn_discover: "اكتشف المنصة",
+                badge_zero_install: "0 تثبيت • تعمل عبر المتصفح",
+                badge_multilingual: "عربية • Français • English",
+                badge_mobile_ready: "تفاعل فوري بالهواتف الذكية",
+                mockup_title: "🌟 استوديو العرض التلفزيوني المباشر",
+                mockup_tag: "تحديات مباشرة ومؤقت سينمائي",
+
+                sec2_badge: "القيمة التربوية والتعليمية",
+                sec2_title: "لماذا",
+                sec2_title_highlight: "الكلمة الذهبية؟",
+                sec2_subtitle: "ست ركائز بيداغوجية تجمع بين متعة اللعب وجودة التعلّم لصناعة بيئة مدرسية محفزة وحيوية.",
+                
+                why_c1_title: "تنمية سرعة التفكير والاستجابة",
+                why_c1_desc: "تحفيز البديهة الذهنية لدى المتعلمين لاتخاذ القرارات اللغوية والمنطقية بدقة ومرونة تحت ضغط المؤقت التفاعلي.",
+                why_c2_title: "إثراء الرصيد اللغوي والمعرفي",
+                why_c2_desc: "اكتشاف ثراء الكلمات والمفردات والحكم البلاغية عبر حساب قيم الحروف وأوزان الكلمات باللغات المعتمدة.",
+                why_c3_title: "تعزيز الثقة بالنفس وروح المبادرة",
+                why_c3_desc: "منح كل تلميذ فرصة المشاركة النشطة وإبراز مهاراته في بيئة إيجابية خالية من الخوف من الخطأ تحتفي بالمحاولة والنجاح.",
+                why_c4_title: "تشجيع التعلم من خلال اللعب",
+                why_c4_desc: "تحويل المفاهيم التعليمية إلى تحديات مشوقة تشعل شغف الطلاب وتجعل الحصة الدراسية تجربة ينتظرونها بحماس.",
+                why_c5_title: "تنمية روح المنافسة الإيجابية",
+                why_c5_desc: "غرس ثقافة التنافس الشريف والسعي نحو التميز مع ترسيخ الروح الرياضية واحترام الزملاء وتقدير جهود الجميع.",
+                why_c6_title: "تعزيز التعاون والتفاعل بين التلاميذ",
+                why_c6_desc: "تفعيل ديناميكية العمل الجماعي والتشاور بين أفراد الفريق للوصول إلى الكلمة النموذجية والاتفاق على السعر الأنسب.",
+
+                sec3_badge: "التطبيق في الميدان المدرسي",
+                sec3_title: "مدرسة أكثر تفاعلاً...",
+                sec3_title_2: "تعلم أكثر متعة!",
+                sec3_subtitle: "صُممت منصة الكلمة الذهبية لتندمج بسلاسة في مختلف مجالات الحياة المدرسية والأنشطة التربوية.",
+                usecase_1_title: "الأنشطة البيداغوجية",
+                usecase_1_desc: "تنشيط حصص اللغة والحساب الذهني، ومراجعة الدروس بأسلوب حماسي يكسر الروتين ويزيد من تركيز التلاميذ.",
+                usecase_2_title: "المسابقات المدرسية",
+                usecase_2_desc: "تنظيم دوريات المعرفة وأولمبياد اللغات بين الأقسام بآلية رقمية دقيقة واحترافية وبث النتائج مباشرة.",
+                usecase_3_title: "النوادي الثقافية والتربوية",
+                usecase_3_desc: "تنشيط نوادي القراءة، المسرح، واللغات الأجنبية بمنافسات محببة تصقل المواهب وتنمي التعبير اللغوي.",
+                usecase_4_title: "الأيام والمهرجانات التربوية",
+                usecase_4_desc: "تقديم عروض تفاعلية حية تبهر الأولياء والضيوف في الأيام المفتوحة والحفلات المدرسية الكبرى.",
+                usecase_5_title: "التنافس بين الأقسام والمؤسسات",
+                usecase_5_desc: "بناء جسور التنافس الإيجابي بين الفصول المختلفة أو بين مؤسسات تعليمية متجاورة لخلق حراك تربوي مميز.",
+                teacher_role_title: "دور الأستاذ: المايسترو والموجه التربوي",
+                teacher_role_desc: "« ليس الأستاذ مجرد مقدم للمسابقة، بل هو الموجه الذكي والمحفز الأساسي الذي يضبط إيقاع التحدي، يشجع المبادرات، ويوجه النقاشات اللغوية في الوقت الحقيقي عبر ريموت التحكم الذكي من هاتفه الشخصي بكل راحة ومرونة. »",
+
+                sec4_badge: "سهولة الاستخدام والتشغيل",
+                sec4_title: "كيف تعمل",
+                sec4_title_highlight: "المنصة؟",
+                sec4_subtitle: "ثلاث خطوات بسيطة وسريعة تنقل صفك الدراسي إلى أجواء الألعاب التلفزيونية الحماسية.",
+                step_1_title: "أنشئ غرفة المسابقة",
+                step_1_desc: "يختار الأستاذ المقولة أو الكلمة المستهدفة من بنك الأسئلة أو يبتكر مقولته الخاصة، ويضبط مستوى التحدي ولغة اللعبة في ثوانٍ معدودة.",
+                step_2_title: "أشرك التلاميذ فوراً",
+                step_2_desc: "يعرض الأستاذ رمز الـ QR أو كود الغرفة على شاشة العرض؛ يمسحه المتسابقون بكاميرات هواتفهم أو أجهزتهم اللوحية للانضمام الفوري دون أي تثبيت.",
+                step_3_title: "انطلق التحدي!",
+                step_3_desc: "تظهر الحروف المبعثرة على الشاشة الكبرى مع المؤقت والمؤثرات؛ يرسل التلاميذ إجاباتهم وأسعارهم المقترحة لتُعلن النتائج وتتويج الفائز فورياً.",
+                tab_stage: "شاشة المسرح",
+                tab_control: "لوحة التحكم",
+                tab_qr: "رمز الانضمام",
+                tab_mobile: "هاتف التلميذ",
+                tab_jury: "صالة التحكيم",
+                tab_wheel: "عجلة القادة",
+
+                sec5_badge: "الفئات المستفيدة",
+                sec5_title: "حل رقمي متكامل",
+                sec5_title_highlight: "لكل فاعلي التعليم",
+                sec5_subtitle: "تستجيب المنصة لاحتياجات المعلمين والمتعلمين والمؤسسات التعليمية بتجربة مخصصة ومبتكرة.",
+                aud_1_title: "الأساتذة",
+                aud_1_desc: "تنشيط الدروس والأنشطة التعليمية بأسلوب تفاعلي ذكي يختصر جهد التحضير ويضمن تفاعل جميع التلاميذ داخل الفصل.",
+                aud_2_title: "التلاميذ",
+                aud_2_desc: "التعلم والتفاعل والتحدي، واختبار المعارف اللغوية والمنطقية في بيئة حماسية تضاهي المسابقات التلفزيونية العالمية.",
+                aud_3_title: "المؤسسات التربوية",
+                aud_3_desc: "تنظيم مسابقات كبرى وفعاليات جماعية تعزز الإشعاع الثقافي للمؤسسة وتظهر مواهب طلابها أمام المجتمع المدرسي.",
+                aud_4_title: "المسؤولون التربويون",
+                aud_4_desc: "اكتشاف حلول رقمية مبتكرة ومرنة لدعم الأنشطة التربوية ومواكبة التحول الرقمي للتعليم بما يخدم جودة التحصيل الدراسي.",
+
+                vision_quote: "« نؤمن بأن التعلم لا يجب أن يكون مجرد تلقين للمعلومات، بل تجربة حية تجمع بين التفكير والمتعة والتحدي.<br><br>الكلمة الذهبية مشروع يطمح إلى جعل المنافسة التعليمية وسيلة لتحفيز التلاميذ، واكتشاف قدراتهم، وإضفاء روح جديدة على الأنشطة التربوية. »",
+                pillar_1: "الابتكار البيداغوجي",
+                pillar_2: "سهولة الوصول والشمولية",
+                pillar_3: "التميز اللغوي والمعرفي",
+
+                cta_title: "هل أنتم مستعدون لاكتشاف تجربة تعليمية مختلفة؟",
+                cta_desc: "« انضموا إلى تجربة الكلمة الذهبية، واجعلوا من المعرفة تحدياً ممتعاً ومن التعلم مغامرة تستحق المشاركة. »",
+                cta_btn_open: "افتح منصة الكلمة الذهبية الآن",
+                cta_btn_contact: "تواصل معنا",
+
+                footer_about: "الكلمة الذهبية — منصة ألعاب ومسابقات تعليمية تفاعلية بأسلوب البرامج التلفزيونية لتعزيز الحماس المعرفي والتعلم النشط في المدارس والمؤسسات التربوية.",
+                footer_interfaces_title: "واجهات المنصة",
+                footer_contact_title: "التواصل والمشروع",
+                link_home: "صفحة البداية والمؤسسة",
+                link_control: "لوحة تحكم الأستاذ والمقدم",
+                link_display: "شاشة العرض المسرحية",
+                link_player: "واجهة هاتف المتسابق",
+                link_gallery: "صالة العرض والتحكيم",
+                link_remote: "ريموت تحكم الأستاذ بالهاتف",
+                link_guide: "دليل الواجهات التفاعلي",
+                footer_rights: "جميع الحقوق محفوظة.",
+                footer_disclaimer: "مشروع رقمي تعليمي مستقل مخصص للنهوض بجودة الأنشطة التربوية المدرسية."
+            },
+
+            fr: {
+                page_title: "GOLDEN WORD – الكلمة الذهبية | La 1ère Plateforme de Jeu Télévisé Éducatif",
+                nav_why: "Pourquoi Golden Word ?",
+                nav_experience: "À l'école",
+                nav_how: "Comment ça marche ?",
+                nav_audience: "Bénéficiaires",
+                nav_vision: "Notre vision",
+
+                hero_badge: "La 1ère Plateforme de Jeu Télévisé Éducatif",
+                hero_title_1: "Golden Word...",
+                hero_title_2: "Quand l'apprentissage devient un plaisir et la compétition un levier d'excellence !",
+                hero_subtitle: "« Une plateforme éducative interactive qui transforme l'apprentissage en une expérience captivante alliant savoir, vivacité d'esprit, émulation positive et travail d'équipe. »",
+                btn_start_now: "Commencer l'expérience",
+                btn_discover: "Découvrir la plateforme",
+                badge_zero_install: "0 installation • 100% Web",
+                badge_multilingual: "Arabe • Français • Anglais",
+                badge_mobile_ready: "Interactivité immédiate sur smartphones",
+                mockup_title: "🌟 Studio de Jeu Télévisé en Direct",
+                mockup_tag: "Défis en temps réel & chrono immersif",
+
+                sec2_badge: "Valeur Pédagogique et Éducative",
+                sec2_title: "Pourquoi",
+                sec2_title_highlight: "Golden Word ?",
+                sec2_subtitle: "Six piliers pédagogiques combinant le plaisir ludique et l'exigence éducative pour dynamiser la classe.",
+
+                why_c1_title: "Vitesse de réflexion & réactivité",
+                why_c1_desc: "Stimule la vivacité intellectuelle des apprenants pour formuler des réponses linguistiques et logiques précises sous la dynamique du chronomètre.",
+                why_c2_title: "Enrichissement du capital lexical & culturel",
+                why_c2_desc: "Explore la richesse du vocabulaire, des tournures idiomatiques et des citations de sagesse à travers le calcul des lettres et de leur valeur.",
+                why_c3_title: "Confiance en soi & esprit d'initiative",
+                why_c3_desc: "Offre à chaque élève l'opportunité de s'affirmer et de participer activement dans un environnement bienveillant qui valorise l'effort et la réussite.",
+                why_c4_title: "Apprentissage actif par le jeu (Gamification)",
+                why_c4_desc: "Transforme les notions pédagogiques en défis captivants qui attisent la curiosité des élèves et rendent le cours passionnant.",
+                why_c5_title: "Développement d'une saine émulation",
+                why_c5_desc: "Inculque les valeurs du fair-play, du respect des règles et de la poursuite de l'excellence individuelle et collective.",
+                why_c6_title: "Coopération & synergie d'équipe",
+                why_c6_desc: "Favorise l'écoute mutuelle, l'échange d'idées et la concertation entre coéquipiers pour déduire le mot mystère et estimer son juste prix.",
+
+                sec3_badge: "Mise en œuvre en Milieu Scolaire",
+                sec3_title: "Une école plus vivante...",
+                sec3_title_2: "Un apprentissage plus passionnant !",
+                sec3_subtitle: "Golden Word s'intègre harmonieusement dans les multiples facettes de la vie scolaire et des projets d'établissement.",
+                usecase_1_title: "Activités pédagogiques en classe",
+                usecase_1_desc: "Dynamise les cours de langues et de calcul mental avec des révisions interactives rompant la routine scolaire.",
+                usecase_2_title: "Concours et tournois scolaires",
+                usecase_2_desc: "Organise des olympiades de connaissances et des compétitions inter-classes avec affichage instantané des scores.",
+                usecase_3_title: "Clubs culturels et éducatifs",
+                usecase_3_desc: "Anime les clubs de lecture, de théâtre et d'éloquence grâce à des joutes verbales conviviales et stimulantes.",
+                usecase_4_title: "Journées portes ouvertes & festivals",
+                usecase_4_desc: "Propose un spectacle intellectuel immersif sur grand écran qui émerveille parents, élèves et visiteurs d'honneur.",
+                usecase_5_title: "Défis inter-classes et inter-écoles",
+                usecase_5_desc: "Tisse des passerelles d'échange et de saine émulation entre différents niveaux ou entre établissements partenaires.",
+                teacher_role_title: "Le rôle de l'enseignant : Chef d'orchestre pédagogique",
+                teacher_role_desc: "« L'enseignant n'est pas un simple présentateur : il est le catalyseur pédagogique qui donne le tempo, stimule la participation et orchestre le débat linguistique en temps réel grâce à sa télécommande mobile sur smartphone. »",
+
+                sec4_badge: "Prise en main Intuitive",
+                sec4_title: "Comment fonctionne",
+                sec4_title_highlight: "la plateforme ?",
+                sec4_subtitle: "Trois étapes intuitives pour transformer instantanément votre classe en un plateau de jeu télévisé.",
+                step_1_title: "1. Créez la salle de compétition",
+                step_1_desc: "L'enseignant sélectionne une citation dans la banque de données ou saisit sa propre énigme, et ajuste la difficulté en quelques clics.",
+                step_2_title: "2. Connectez les élèves en un clin d'œil",
+                step_2_desc: "L'écran affiche le QR Code de la partie ; les élèves le scannent avec leurs smartphones ou tablettes pour rejoindre immédiatement le défi.",
+                step_3_title: "3. Le défi est lancé !",
+                step_3_desc: "Les lettres mélangées s'affichent sur grand écran avec le chronomètre ; les élèves soumettent leurs mots et estimations, et le podium s'anime.",
+                tab_stage: "Écran de Scène",
+                tab_control: "Panneau Contrôle",
+                tab_qr: "QR Code",
+                tab_mobile: "Mobile Élève",
+                tab_jury: "Galerie & Jury",
+                tab_wheel: "Roue des Chefs",
+
+                sec5_badge: "Pour tous les Acteurs",
+                sec5_title: "Une solution numérique pensée",
+                sec5_title_highlight: "pour toute la communauté",
+                sec5_subtitle: "Une plateforme qui répond avec pertinence aux aspirations de chaque acteur du monde éducatif.",
+                aud_1_title: "Les Enseignants",
+                aud_1_desc: "Un outil pédagogique moderne pour animer les cours, capter l'attention de tous et évaluer les acquis avec enthousiasme.",
+                aud_2_title: "Les Élèves",
+                aud_2_desc: "Un terrain d'expression exaltant pour apprendre en jouant, tester ses réflexes et vivre l'ambiance des jeux télévisés.",
+                aud_3_title: "Les Établissements Scolaires",
+                aud_3_desc: "Une solution prestigieuse pour valoriser le dynamisme de l'établissement et organiser des événements rassembleurs.",
+                aud_4_title: "Les Responsables Éducatifs",
+                aud_4_desc: "Une innovation concrète au service de la transformation numérique de l'école et de la réussite de tous les apprenants.",
+
+                vision_quote: "« Nous croyons fermement que l'apprentissage ne doit pas être une simple transmission passive de connaissances, mais une expérience vivante alliant réflexion, plaisir et dépassement de soi.<br><br>Golden Word ambitionne de faire de l'émulation éducative un levier puissant pour motiver les élèves, révéler leurs talents et insuffler un souffle nouveau aux activités scolaires. »",
+                pillar_1: "Innovation Pédagogique",
+                pillar_2: "Accessibilité Universelle",
+                pillar_3: "Excellence Linguistique",
+
+                cta_title: "Êtes-vous prêts à vivre une expérience éducative différente ?",
+                cta_desc: "« Rejoignez l'aventure Golden Word, et faites de la connaissance un défi passionnant et de l'apprentissage une aventure qui mérite d'être partagée. »",
+                cta_btn_open: "Ouvrir la plateforme Golden Word maintenant",
+                cta_btn_contact: "Contactez-nous",
+
+                footer_about: "Golden Word — Plateforme de jeux et tournois éducatifs interactifs dans l'esprit des émissions télévisées, au service de l'apprentissage actif dans les établissements scolaires.",
+                footer_interfaces_title: "Interfaces de la Plateforme",
+                footer_contact_title: "Contact & Projet",
+                link_home: "Portail d'Accueil & Établissement",
+                link_control: "Panneau de Contrôle Enseignant",
+                link_display: "Grand Écran Scénique",
+                link_player: "Interface Mobile Participant",
+                link_gallery: "Galerie des Équipes & Jury",
+                link_remote: "Télécommande Mobile Enseignant",
+                link_guide: "Guide Interactif des Interfaces",
+                footer_rights: "Tous droits réservés.",
+                footer_disclaimer: "Projet numérique éducatif indépendant dédié à la valorisation des activités scolaires."
+            },
+
+            en: {
+                page_title: "GOLDEN WORD – الكلمة الذهبية | The #1 Interactive Educational TV Game Show",
+                nav_why: "Why Us?",
+                nav_experience: "At School",
+                nav_how: "How it Works",
+                nav_audience: "For Whom",
+                nav_vision: "Our Vision",
+
+                hero_badge: "The #1 Interactive Educational Game Show",
+                hero_title_1: "Golden Word...",
+                hero_title_2: "Where learning becomes a thrill and competition drives excellence!",
+                hero_subtitle: "« An interactive educational platform transforming learning into an engaging journey combining knowledge, quick thinking, positive competition, and teamwork. »",
+                btn_start_now: "Start the Experience Now",
+                btn_discover: "Discover the Platform",
+                badge_zero_install: "Zero install • 100% Web",
+                badge_multilingual: "Arabic • French • English",
+                badge_mobile_ready: "Instant smartphone interaction",
+                mockup_title: "🌟 Live Studio TV Game Show Arena",
+                mockup_tag: "Live challenges & cinematic countdown",
+
+                sec2_badge: "Educational Pedagogical Value",
+                sec2_title: "Why",
+                sec2_title_highlight: "Golden Word?",
+                sec2_subtitle: "Six pedagogical pillars bridging playful gamification and educational rigor to energize your classroom.",
+
+                why_c1_title: "Quick Thinking & Agility",
+                why_c1_desc: "Stimulates students' mental sharpness to formulate accurate linguistic and logical decisions under interactive timer dynamics.",
+                why_c2_title: "Vocabulary & Cultural Enrichment",
+                why_c2_desc: "Explores rich vocabularies, idioms, and timeless proverbs through dynamic letter pricing and linguistic valuation.",
+                why_c3_title: "Self-Confidence & Initiative",
+                why_c3_desc: "Empowers every student to step forward and participate actively in a positive, supportive environment that celebrates achievement.",
+                why_c4_title: "Active Gamified Learning",
+                why_c4_desc: "Turns educational concepts into captivating challenges that ignite curiosity and make each lesson an exciting event.",
+                why_c5_title: "Positive Competition & Sportsmanship",
+                why_c5_desc: "Instills fair play, respect for rules, and the pursuit of both individual excellence and team accomplishment.",
+                why_c6_title: "Peer Collaboration & Team Synergy",
+                why_c6_desc: "Fosters teamwork, dialogue, and collaborative strategy as groups consult together to deduce the target word and value.",
+
+                sec3_badge: "In-School Implementation",
+                sec3_title: "A more interactive school...",
+                sec3_title_2: "More engaging learning!",
+                sec3_subtitle: "Designed to seamlessly integrate into classroom instruction, school competitions, and campus events.",
+                usecase_1_title: "Classroom Activities",
+                usecase_1_desc: "Energizes language and mental math lessons, transforming routine reviews into high-energy interactive sessions.",
+                usecase_2_title: "School-wide Tournaments",
+                usecase_2_desc: "Organizes knowledge olympiads and inter-class tournaments with automated scoring and instant TV-style leaderboards.",
+                usecase_3_title: "Cultural & Language Clubs",
+                usecase_3_desc: "Powers reading, drama, and language clubs with stimulating verbal games that foster expressive confidence.",
+                usecase_4_title: "Open Days & Festivals",
+                usecase_4_desc: "Delivers an impressive live show on stage screens that dazzles parents, honored guests, and the whole school community.",
+                usecase_5_title: "Inter-School Challenges",
+                usecase_5_desc: "Builds bridges of friendship and constructive academic emulation between different classes and partner schools.",
+                teacher_role_title: "The Teacher's Role: The Pedagogical Maestro",
+                teacher_role_desc: "« The teacher is far more than a host: they are the pedagogical conductor who sets the pace, sparks student enthusiasm, and guides real-time learning dialogues straight from their smartphone remote. »",
+
+                sec4_badge: "Intuitive Simplicity",
+                sec4_title: "How does",
+                sec4_title_highlight: "it work?",
+                sec4_subtitle: "Three effortless steps to transform your educational space into a vibrant TV game show.",
+                step_1_title: "1. Create the Competition Room",
+                step_1_desc: "The educator selects a quote from the curated question bank or authors a custom prompt, setting difficulty and language in seconds.",
+                step_2_title: "2. Connect Students Instantly",
+                step_2_desc: "The main screen presents the room QR Code; learners scan it with mobile devices to join instantly with zero app installation.",
+                step_3_title: "3. The Challenge Begins!",
+                step_3_desc: "Scrambled letters appear on the big screen with dramatic sound effects; teams submit answers and valuations as the podium updates live.",
+                tab_stage: "Stage Display",
+                tab_control: "Control Panel",
+                tab_qr: "Join QR Code",
+                tab_mobile: "Student Mobile",
+                tab_jury: "Jury & Gallery",
+                tab_wheel: "Captains Wheel",
+
+                sec5_badge: "Designed for All Stakeholders",
+                sec5_title: "A Comprehensive EdTech Solution",
+                sec5_title_highlight: "for the Whole Community",
+                sec5_subtitle: "Tailored to meet the aspirations of teachers, students, school administrators, and education leaders.",
+                aud_1_title: "Educators",
+                aud_1_desc: "A modern tool to enliven lessons, captivate every student, and evaluate understanding with genuine enthusiasm.",
+                aud_2_title: "Students",
+                aud_2_desc: "An exciting arena to test mental agility, expand vocabulary, and experience the thrill of television-style quiz shows.",
+                aud_3_title: "Schools & Academies",
+                aud_3_desc: "A prestigious platform to highlight institutional leadership, unite students, and host landmark academic events.",
+                aud_4_title: "Educational Leaders",
+                aud_4_desc: "A versatile digital innovation supporting school vitality and advancing the digital transformation of education.",
+
+                vision_quote: "« We believe that learning should never be a mere passive absorption of information, but a vibrant experience combining thinking, joy, and challenge.<br><br>Golden Word aspires to make educational competition an inspiring vehicle to motivate students, unlock their potential, and bring fresh dynamism to pedagogical activities. »",
+                pillar_1: "Pedagogical Innovation",
+                pillar_2: "Universal Accessibility",
+                pillar_3: "Linguistic Excellence",
+
+                cta_title: "Are you ready to discover a transformative educational experience?",
+                cta_desc: "« Join the Golden Word journey, and turn knowledge into an exciting challenge and learning into an adventure worth sharing. »",
+                cta_btn_open: "Launch Golden Word Platform Now",
+                cta_btn_contact: "Contact Us",
+
+                footer_about: "Golden Word — An interactive TV-game-show-style educational platform designed to elevate student engagement and active learning across schools.",
+                footer_interfaces_title: "Platform Interfaces",
+                footer_contact_title: "Contact & Project",
+                link_home: "Welcome Portal & Institution",
+                link_control: "Host & Teacher Control Panel",
+                link_display: "Grand Stage Arena Display",
+                link_player: "Student Mobile Buzzer",
+                link_gallery: "Contestants Gallery & Jury",
+                link_remote: "Mobile Teacher Remote",
+                link_guide: "Interactive Interface Guide",
+                footer_rights: "All rights reserved.",
+                footer_disclaimer: "An independent educational digital initiative dedicated to school excellence and interactive learning."
+            }
+        };
+
+        // Current Language State
+        let currentLang = 'ar';
+
+        function switchLanguage(lang) {
+            if (!translations[lang]) return;
+            currentLang = lang;
+            
+            // Set HTML lang and dir attributes
+            document.documentElement.lang = lang;
+            document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+
+            // Update Active Button
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === lang);
+            });
+
+            // Update All Translatable Elements
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+
+            // Update Document Title
+            document.title = translations[lang].page_title;
+
+            // Update Current Showcase Caption
+            const activeTab = document.querySelector('.tab-btn.active');
+            if (activeTab) {
+                const captionEl = document.getElementById('showcaseCaption');
+                if (captionEl) {
+                    captionEl.textContent = activeTab.getAttribute(`data-caption-${lang}`) || activeTab.getAttribute('data-caption-ar');
+                }
+            }
+
+            // Save preference
+            try {
+                localStorage.setItem('golden_word_promo_lang', lang);
+            } catch (e) {}
+
+            playAudio('click');
+        }
+
+        // Showcase Tab Switcher
+        function switchShowcase(tabBtn) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            tabBtn.classList.add('active');
+
+            const imgSrc = tabBtn.getAttribute('data-img');
+            const caption = tabBtn.getAttribute(`data-caption-${currentLang}`) || tabBtn.getAttribute('data-caption-ar');
+
+            const imgEl = document.getElementById('showcaseImg');
+            const captionEl = document.getElementById('showcaseCaption');
+
+            if (imgEl) {
+                imgEl.style.opacity = '0.3';
+                setTimeout(() => {
+                    imgEl.src = imgSrc;
+                    imgEl.style.opacity = '1';
+                }, 150);
+            }
+
+            if (captionEl) {
+                captionEl.textContent = caption;
+            }
+
+            playAudio('pop');
+        }
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const navLinks = document.getElementById('navLinks');
+            const toggleIcon = document.querySelector('#mobileToggle i');
+            if (navLinks) {
+                navLinks.classList.toggle('open');
+                if (toggleIcon) {
+                    toggleIcon.classList.toggle('fa-bars');
+                    toggleIcon.classList.toggle('fa-xmark');
+                }
+            }
+            playAudio('click');
+        }
+
+        // Close mobile menu on link click
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                const navLinks = document.getElementById('navLinks');
+                if (navLinks && navLinks.classList.contains('open')) {
+                    navLinks.classList.remove('open');
+                    const toggleIcon = document.querySelector('#mobileToggle i');
+                    if (toggleIcon) {
+                        toggleIcon.classList.add('fa-bars');
+                        toggleIcon.classList.remove('fa-xmark');
+                    }
+                }
+            });
+        });
+
+        // Navbar Scroll Styling
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (navbar) {
+                if (window.scrollY > 40) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            }
+        });
+
+        // -------------------------------------------------------------
+        // Web Audio API Sound Synthesizer (TV Game Show FX)
+        // -------------------------------------------------------------
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            if (icon) {
+                if (soundEnabled) {
+                    icon.className = 'fa-solid fa-volume-high';
+                    playAudio('chime');
+                } else {
+                    icon.className = 'fa-solid fa-volume-xmark';
+                }
+            }
+        }
+
+        function playAudio(type) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+
+                if (type === 'click') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                } 
+                else if (type === 'pop') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                }
+                else if (type === 'chime') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.07);
+                        gain.gain.setValueAtTime(0.1, now + i * 0.07);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.4);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.07);
+                        osc.stop(now + i * 0.07 + 0.4);
+                    });
+                }
+                else if (type === 'fanfare') {
+                    const notes = [
+                        { f: 523.25, d: 0.12, t: 0 },
+                        { f: 659.25, d: 0.12, t: 0.12 },
+                        { f: 783.99, d: 0.16, t: 0.24 },
+                        { f: 1046.5, d: 0.45, t: 0.40 }
+                    ];
+                    notes.forEach(n => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(n.f, now + n.t);
+                        gain.gain.setValueAtTime(0.18, now + n.t);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + n.t);
+                        osc.stop(now + n.t + n.d);
+                    });
+                }
+            } catch (err) {
+                // Audio gracefully ignored if browser prevents autoplay
+            }
+        }
+
+        // Initialize language from saved preference or default
+        document.addEventListener('DOMContentLoaded', () => {
+            let savedLang = 'ar';
+            try {
+                savedLang = localStorage.getItem('golden_word_promo_lang') || 'ar';
+            } catch (e) {}
+            if (savedLang !== 'ar' && translations[savedLang]) {
+                switchLanguage(savedLang);
+            }
+        });
+    </script>
+
+</body>
+</html>

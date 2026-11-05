@@ -185,6 +185,30 @@ class TestApiAndAuth(unittest.TestCase):
         self.assertEqual(winner_data['winner']['name'], 'المتسابق الأول')
         self.assertEqual(winner_data['winner']['score'], 67)
 
+    def test_promotional_landing_page(self):
+        """فحص مسارات الصفحة الترويجية المستقلة /presentation و /promo والتأكد من سلامة المحتوى والروابط"""
+        for endpoint in ['/presentation', '/promo', '/landing']:
+            res = self.client.get(endpoint)
+            self.assertEqual(res.status_code, 200, f"Endpoint {endpoint} should return 200")
+            html = res.data.decode('utf-8')
+            # فحص العنوان والشعار
+            self.assertIn('الكلمة الذهبية', html)
+            self.assertIn('GOLDEN WORD', html)
+            # فحص عبارة الهيرو الرسمية
+            self.assertIn('حين يصبح التعلم متعة والتنافس وسيلة للتميز', html)
+            # فحص رابط النشر الرسمي على Render
+            self.assertIn('https://goldenword.onrender.com', html)
+            # فحص دعم اللغات الثلاث
+            self.assertIn('data-lang="ar"', html)
+            self.assertIn('data-lang="fr"', html)
+            self.assertIn('data-lang="en"', html)
+            # فحص الخطوات الثلاث
+            self.assertIn('أنشئ غرفة المسابقة', html)
+            self.assertIn('أشرك التلاميذ', html)
+            self.assertIn('انطلق التحدي', html)
+            # فحص بريد التواصل
+            self.assertIn('boubaaya.director@gmail.com', html)
+
 
 if __name__ == '__main__':
     unittest.main()
