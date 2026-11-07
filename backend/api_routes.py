@@ -1147,10 +1147,16 @@ def join_multiplayer_game():
         db.session.add(room)
         db.session.commit()
 
-    player = Player.query.filter_by(name=player_name, game_id=room.id).first()
+    player = Player.query.filter(
+        (Player.name == player_name) & 
+        ((Player.game_id == room.id) | (Player.game_id.is_(None)))
+    ).first()
     if not player:
         player = Player(name=player_name, game_id=room.id)
         db.session.add(player)
+        db.session.commit()
+    elif player.game_id != room.id:
+        player.game_id = room.id
         db.session.commit()
 
     return jsonify({
@@ -1235,32 +1241,36 @@ def submit_multiplayer_answer():
             player.game_id = room.id
             db.session.commit()
 
-        calculated_price = calculate_word_price(submitted_word, room.language)
-        scrambled = room.scrambled_letters or scramble_word(submitted_word) or submitted_word
-        is_valid_chars = all(c in scrambled for c in submitted_word if c != ' ') if scrambled else True
+        lang = room.language or 'ar'
+        calculated_price = calculate_word_price(submitted_word, lang)
+        raw_scrambled = room.scrambled_letters or scramble_word(submitted_word) or submitted_word
+        scrambled = str(raw_scrambled)[:100]
+        safe_word = submitted_word[:100]
+
+        is_valid_chars = all(c in scrambled for c in safe_word if c != ' ') if scrambled else True
         is_price_correct = (calculated_price == suggested_price)
         score = calculated_price if is_valid_chars and is_price_correct else 0
 
         answer = Answer.query.filter(
             (Answer.player_id == player.id) &
             ((Answer.game_id == room.id) | (Answer.room_code == room_code)) &
-            (Answer.submitted_word == submitted_word)
-        ).first()
+            (Answer.submitted_word == safe_word)
+        ).order_by(Answer.id.desc()).first()
 
         if not answer:
             answer = Answer(
                 player_id=player.id,
                 game_id=room.id,
                 room_code=room.room_code,
-                submitted_word=submitted_word,
+                submitted_word=safe_word,
                 suggested_price=suggested_price,
                 calculated_price=calculated_price,
                 final_score=score,
                 is_valid=is_valid_chars,
                 uses_valid_letters=is_valid_chars,
                 is_price_correct=is_price_correct,
-                language=room.language,
-                scrambled_letters=scrambled
+                language=lang,
+                scrambled_letters=scrambled or ''
             )
             db.session.add(answer)
         else:
@@ -1270,7 +1280,7 @@ def submit_multiplayer_answer():
             answer.uses_valid_letters = is_valid_chars
             answer.final_score = score
             if not answer.scrambled_letters:
-                answer.scrambled_letters = scrambled
+                answer.scrambled_letters = scrambled or ''
 
         db.session.commit()
 
@@ -1292,6 +1302,8 @@ def submit_multiplayer_answer():
 
     except Exception as err:
         db.session.rollback()
+        import traceback
+        traceback.print_exc()
         print(f"❌ [خطأ في submit_multiplayer_answer]: {err}", flush=True)
         return jsonify({
             'success': False,

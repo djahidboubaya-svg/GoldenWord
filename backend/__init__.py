@@ -279,6 +279,13 @@ def create_app(config_class=Config):
                 print("✅ [قاعدة البيانات] تم التحقق من سلامة واكتمال جميع حقول الجداول بنجاح.")
             else:
                 with db.engine.connect() as conn:
+                    # تحرير القيود الخارجية القديمة المرتبطة بـ game.id للسماح بحفظ غرف المسابقة المتعددة بأمان
+                    try:
+                        conn.execute(text("ALTER TABLE player DROP CONSTRAINT IF EXISTS player_game_id_fkey"))
+                        conn.execute(text("ALTER TABLE answer DROP CONSTRAINT IF EXISTS answer_game_id_fkey"))
+                    except Exception as fk_err:
+                        print(f"ℹ️ [ملاحظة في تحرير قيود المفاتيح]: {fk_err}")
+
                     conn.execute(text("ALTER TABLE room ADD COLUMN IF NOT EXISTS activity VARCHAR(150) DEFAULT ''"))
                     conn.execute(text("ALTER TABLE room ADD COLUMN IF NOT EXISTS host_name VARCHAR(100) DEFAULT ''"))
                     conn.execute(text("ALTER TABLE institution ADD COLUMN IF NOT EXISTS validity_days INTEGER DEFAULT 10"))

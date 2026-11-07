@@ -22,9 +22,6 @@ class Game(db.Model):
     target_word = db.Column(db.String(100), nullable=False)
     scrambled_letters = db.Column(db.String(100), nullable=False)
 
-    players = db.relationship('Player', backref='game', lazy=True, cascade='all, delete-orphan')
-    answers = db.relationship('Answer', backref='game', lazy=True, cascade='all, delete-orphan')
-
     def to_dict(self):
         return {
             'id': self.id,
@@ -41,7 +38,7 @@ class Player(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(100), nullable=True)
-    game_id = db.Column(db.Integer, db.ForeignKey('game.id'), nullable=True)
+    game_id = db.Column(db.Integer, nullable=True)
     created_at = db.Column(db.DateTime, default=lambda: datetime.now(UTC))
 
     answers = db.relationship('Answer', backref='player', lazy=True, cascade='all, delete-orphan')
@@ -62,7 +59,7 @@ class Answer(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     player_id = db.Column(db.Integer, db.ForeignKey('player.id'), nullable=True)
-    game_id = db.Column(db.Integer, db.ForeignKey('game.id'), nullable=True)
+    game_id = db.Column(db.Integer, nullable=True)
     room_code = db.Column(db.String(6), nullable=True)
     submitted_word = db.Column(db.String(100), nullable=False)
     suggested_price = db.Column(db.Integer, nullable=False, default=0)
