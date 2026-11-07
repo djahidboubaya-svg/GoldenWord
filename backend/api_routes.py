@@ -1166,81 +1166,137 @@ def join_multiplayer_game():
     }), 200
 
 
-@api_blueprint.route('/multiplayer/submit-answer', methods=['POST'])
+@api_blueprint.route('/multiplayer/submit-answer', methods=['POST', 'OPTIONS'])
 def submit_multiplayer_answer():
-    data = request.get_json() or {}
-    room_code = str(data.get('room_code', '')).strip().upper()
-    player_id = data.get('player_id')
-    player_name = str(data.get('player_name', '')).strip()
-    submitted_word = str(data.get('submitted_word', '')).strip()
-    suggested_price = int(data.get('suggested_price', 0))
+    if request.method == 'OPTIONS':
+        return jsonify({}), 200
+
+    data = request.get_json(silent=True)
+    if not data and request.form:
+        data = request.form.to_dict()
+    if not data:
+        data = {}
+
+    room_code = str(data.get('room_code') or data.get('code_room') or '').strip().upper()
+    submitted_word = str(data.get('submitted_word') or data.get('word') or '').strip()
 
     if not room_code or not submitted_word:
         return jsonify({'error': 'بيانات الإجابة ناقصة: كود الغرفة والكلمة مطلوبان'}), 400
 
-    room = Room.query.filter_by(room_code=room_code).first()
-    if not room:
-        room = Room(room_code=room_code, room_name=f"مسابقة {room_code}", language='ar')
-        db.session.add(room)
-        db.session.commit()
+    # استخراج السعر المقترح وتطبيع الأرقام العربية بأمان تام
+    raw_price = data.get('suggested_price')
+    if raw_price is None:
+        raw_price = data.get('price', 0)
 
-    # استرجاع أو إنشاء اللاعب بمرونة وأمان كامل
-    player = None
-    if player_id is not None:
+    suggested_price = 0
+    if raw_price is not None:
         try:
-            player = Player.query.get(int(player_id))
-        except (ValueError, TypeError):
-            player = None
+            if isinstance(raw_price, str):
+                arabic_digits = "٠١٢٣٤٥٦٧٨٩"
+                for i, d in enumerate(arabic_digits):
+                    raw_price = raw_price.replace(d, str(i))
+                clean_digits = ''.join(c for c in raw_price if c.isdigit() or c == '-')
+                suggested_price = int(clean_digits) if clean_digits else 0
+            elif isinstance(raw_price, (int, float)):
+                suggested_price = int(raw_price)
+        except Exception:
+            suggested_price = 0
 
-    if not player and player_name:
-        player = Player.query.filter_by(name=player_name, game_id=room.id).first()
+    player_id = data.get('player_id')
+    player_name = str(data.get('player_name') or data.get('name') or '').strip()
 
-    if not player:
-        name_to_use = player_name if player_name else (f"متسابق {player_id}" if player_id else "متسابق")
-        player = Player(name=name_to_use, game_id=room.id)
-        db.session.add(player)
+    try:
+        room = Room.query.filter_by(room_code=room_code).first()
+        if not room:
+            room = Room(room_code=room_code, room_name=f"مسابقة {room_code}", language='ar')
+            db.session.add(room)
+            db.session.commit()
+
+        # استرجاع أو إنشاء اللاعب بمرونة وأمان كامل
+        player = None
+        if player_id is not None:
+            try:
+                player = db.session.get(Player, int(player_id))
+            except (ValueError, TypeError):
+                player = None
+
+        if not player and player_name:
+            player = Player.query.filter(
+                (Player.name == player_name) & 
+                ((Player.game_id == room.id) | (Player.game_id.is_(None)))
+            ).first()
+
+        if not player:
+            name_to_use = player_name if player_name else (f"متسابق {player_id}" if player_id else "متسابق")
+            player = Player(name=name_to_use, game_id=room.id)
+            db.session.add(player)
+            db.session.commit()
+        elif player.game_id != room.id:
+            player.game_id = room.id
+            db.session.commit()
+
+        calculated_price = calculate_word_price(submitted_word, room.language)
+        scrambled = room.scrambled_letters or scramble_word(submitted_word) or submitted_word
+        is_valid_chars = all(c in scrambled for c in submitted_word if c != ' ') if scrambled else True
+        is_price_correct = (calculated_price == suggested_price)
+        score = calculated_price if is_valid_chars and is_price_correct else 0
+
+        answer = Answer.query.filter(
+            (Answer.player_id == player.id) &
+            ((Answer.game_id == room.id) | (Answer.room_code == room_code)) &
+            (Answer.submitted_word == submitted_word)
+        ).first()
+
+        if not answer:
+            answer = Answer(
+                player_id=player.id,
+                game_id=room.id,
+                room_code=room.room_code,
+                submitted_word=submitted_word,
+                suggested_price=suggested_price,
+                calculated_price=calculated_price,
+                final_score=score,
+                is_valid=is_valid_chars,
+                uses_valid_letters=is_valid_chars,
+                is_price_correct=is_price_correct,
+                language=room.language,
+                scrambled_letters=scrambled
+            )
+            db.session.add(answer)
+        else:
+            answer.suggested_price = suggested_price
+            answer.calculated_price = calculated_price
+            answer.is_price_correct = is_price_correct
+            answer.uses_valid_letters = is_valid_chars
+            answer.final_score = score
+            if not answer.scrambled_letters:
+                answer.scrambled_letters = scrambled
+
         db.session.commit()
 
-    calculated_price = calculate_word_price(submitted_word, room.language)
-    is_valid_chars = all(c in room.scrambled_letters for c in submitted_word if c != ' ') if room.scrambled_letters else True
-    is_price_correct = (calculated_price == suggested_price)
+        try:
+            storage.upsert_answer(answer.to_dict())
+            storage.upsert_player(player.to_dict())
+        except Exception:
+            pass
 
-    answer = Answer.query.filter_by(
-        player_id=player.id,
-        game_id=room.id,
-        submitted_word=submitted_word
-    ).first()
+        return jsonify({
+            'success': True,
+            'answer_id': answer.id,
+            'player_id': player.id,
+            'player_name': player.name,
+            'is_valid': answer.is_valid,
+            'calculated_price': answer.calculated_price,
+            'score': score
+        }), 200
 
-    if not answer:
-        answer = Answer(
-            player_id=player.id,
-            game_id=room.id,
-            room_code=room.room_code,
-            submitted_word=submitted_word,
-            suggested_price=suggested_price,
-            calculated_price=calculated_price,
-            is_valid=is_valid_chars,
-            uses_valid_letters=is_valid_chars,
-            is_price_correct=is_price_correct,
-            language=room.language,
-            scrambled_letters=room.scrambled_letters or scramble_word(submitted_word)
-        )
-        db.session.add(answer)
-    else:
-        answer.suggested_price = suggested_price
-        answer.calculated_price = calculated_price
-        answer.is_price_correct = is_price_correct
-        answer.uses_valid_letters = is_valid_chars
-
-    db.session.commit()
-
-    return jsonify({
-        'answer_id': answer.id,
-        'player_id': player.id,
-        'is_valid': answer.is_valid,
-        'calculated_price': answer.calculated_price,
-        'score': answer.calculated_price if answer.is_valid and answer.is_price_correct else 0
-    }), 200
+    except Exception as err:
+        db.session.rollback()
+        print(f"❌ [خطأ في submit_multiplayer_answer]: {err}", flush=True)
+        return jsonify({
+            'success': False,
+            'error': f'حدث خطأ في الخادم أثناء حفظ الإجابة: {str(err)}'
+        }), 500
 
 
 # ==============================================================================

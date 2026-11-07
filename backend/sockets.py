@@ -139,7 +139,23 @@ def register_socket_events(socketio):
         room_code = str(data.get('room_code', '')).strip().upper()
         player_name = str(data.get('player_name', '')).strip()
         submitted_word = str(data.get('submitted_word', '')).strip()
-        suggested_price = int(data.get('suggested_price', 0))
+
+        raw_price = data.get('suggested_price')
+        if raw_price is None:
+            raw_price = data.get('price', 0)
+        suggested_price = 0
+        if raw_price is not None:
+            try:
+                if isinstance(raw_price, str):
+                    arabic_digits = "٠١٢٣٤٥٦٧٨٩"
+                    for i, d in enumerate(arabic_digits):
+                        raw_price = raw_price.replace(d, str(i))
+                    clean_digits = ''.join(c for c in raw_price if c.isdigit() or c == '-')
+                    suggested_price = int(clean_digits) if clean_digits else 0
+                elif isinstance(raw_price, (int, float)):
+                    suggested_price = int(raw_price)
+            except Exception:
+                suggested_price = 0
 
         if not room_code or not player_name or not submitted_word:
             emit('error', {'message': 'بيانات الإجابة غير مكتملة'})
@@ -147,6 +163,7 @@ def register_socket_events(socketio):
 
         answer_id = None
         calculated_price = 0
+        answer = None
         try:
             room = Room.query.filter_by(room_code=room_code).first()
             if not room:
@@ -172,6 +189,7 @@ def register_socket_events(socketio):
             scrambled = room.scrambled_letters or scramble_word(submitted_word) or submitted_word
             is_valid_chars = all(c in scrambled for c in submitted_word if c != ' ') if scrambled else True
             is_price_correct = (calculated_price == suggested_price)
+            score = calculated_price if is_valid_chars and is_price_correct else 0
 
             # البحث عن إجابة سابقة لنفس اللاعب في هذه الغرفة
             answer = Answer.query.filter(
@@ -187,7 +205,7 @@ def register_socket_events(socketio):
                     submitted_word=submitted_word,
                     suggested_price=suggested_price,
                     calculated_price=calculated_price,
-                    final_score=0,
+                    final_score=score,
                     is_valid=is_valid_chars,
                     uses_valid_letters=is_valid_chars,
                     is_price_correct=is_price_correct,
@@ -204,6 +222,7 @@ def register_socket_events(socketio):
                 answer.is_valid = is_valid_chars
                 answer.uses_valid_letters = is_valid_chars
                 answer.is_price_correct = is_price_correct
+                answer.final_score = score
                 if not answer.scrambled_letters:
                     answer.scrambled_letters = scrambled
 
@@ -221,26 +240,32 @@ def register_socket_events(socketio):
 
         is_speed_bonus = bool(data.get('is_speed_bonus', False))
 
-        # إشعار المتسابق بأن الإجابة وصلت بنجاح
-        emit('submission_confirmed', {
-            'success': True,
-            'answer_id': answer_id,
-            'submitted_word': submitted_word,
-            'calculated_price': calculated_price,
-            'is_speed_bonus': is_speed_bonus
-        })
+        if answer_id is not None:
+            # إشعار المتسابق بأن الإجابة وصلت بنجاح وحُفظت بقاعدة البيانات
+            emit('submission_confirmed', {
+                'success': True,
+                'answer_id': answer_id,
+                'submitted_word': submitted_word,
+                'calculated_price': calculated_price,
+                'is_speed_bonus': is_speed_bonus
+            })
 
-        # إشعار شاشات المقدم والمعرض باستلام إجابة جديدة
-        emit('new_answer_received', {
-            'player_name': player_name,
-            'submitted_word': submitted_word,
-            'suggested_price': suggested_price,
-            'calculated_price': calculated_price,
-            'room_code': room_code,
-            'answer_id': answer.id,
-            'is_speed_bonus': is_speed_bonus,
-            'created_at': datetime.now(UTC).isoformat()
-        }, to=room_code)
+            # إشعار شاشات المقدم والمعرض باستلام إجابة جديدة
+            emit('new_answer_received', {
+                'player_name': player_name,
+                'submitted_word': submitted_word,
+                'suggested_price': suggested_price,
+                'calculated_price': calculated_price,
+                'room_code': room_code,
+                'answer_id': answer_id,
+                'is_speed_bonus': is_speed_bonus,
+                'created_at': datetime.now(UTC).isoformat()
+            }, to=room_code)
+        else:
+            emit('submission_confirmed', {
+                'success': False,
+                'message': 'تعذر حفظ الإجابة في قاعدة البيانات'
+            })
 
     @socketio.on('host_evaluate_answer')
     def handle_host_evaluate_answer(data):

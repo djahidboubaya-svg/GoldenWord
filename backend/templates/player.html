@@ -1103,23 +1103,11 @@
     </div>
 
     <div id="gameSection" class="hidden">
-        <!-- Barre de contrôle -->
-        <div class="controls-bar" style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center;">
-            <button class="control-btn" id="soundToggleBtn" onclick="toggleSound()" style="color: #ffd700;">
-                🔊 صوت
-            </button>
-            <div class="streak-badge" style="background: rgba(255,215,0,0.15); border: 1px solid #ffd700; border-radius: 20px; padding: 6px 14px; font-weight: bold; font-size: 0.95rem; color: #ffd700;">
+        <!-- شارة المتتالية -->
+        <div class="controls-bar" style="display: flex; justify-content: center; align-items: center; margin: 6px 0 12px 0;">
+            <div class="streak-badge" style="background: rgba(255,215,0,0.18); border: 1px solid #ffd700; border-radius: 20px; padding: 6px 18px; font-weight: 800; font-size: 1rem; color: #ffd700; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.25);">
                 🔥 المتتالية: <span id="streakCount">0</span>
             </div>
-            <button class="control-btn" onclick="toggleFullscreen()">
-                <span id="fullscreenIcon">⛶</span> ملء الشاشة
-            </button>
-            <button class="control-btn" onclick="refreshGame()">
-                ↻ تحديث
-            </button>
-            <button class="control-btn" onclick="clearInput()">
-                ✕ مسح
-            </button>
         </div>
 
         <!-- Timer -->
@@ -1162,10 +1150,7 @@
 
         <button onclick="returnToJoin()" style="background: #f44336; margin-top: 15px; padding: 12px 20px; font-size: 1.1rem; width: 100%; max-width: 200px;">العودة للانضمام</button>
 
-        <!-- Bouton plein écran flottant -->
-        <button class="fullscreen-btn" onclick="toggleFullscreen()">
-            <span id="fullscreenIcon2">⛶</span> ملء الشاشة
-        </button>
+
     </div>
 
     <script>
@@ -1285,10 +1270,10 @@
             // إضافة مستمعات أحداث لأزرار لوحة الأرقام
             setupNumberPad();
 
-            // Cacher le bouton plein écran sur mobile si non supporté
+            // فحص دعم ملء الشاشة بأمان
             if (isMobile && !document.documentElement.requestFullscreen) {
-                document.querySelector('.fullscreen-btn').style.display = 'none';
-                document.querySelector('.controls-bar .control-btn[onclick="toggleFullscreen()"]').style.display = 'none';
+                const fsBtn = document.querySelector('.fullscreen-btn');
+                if (fsBtn) fsBtn.style.display = 'none';
             }
         });
 
@@ -1437,13 +1422,15 @@
 
         function showMessage(text, type = 'success') {
             const resultElement = document.getElementById('resultMessage');
-            resultElement.textContent = text;
+            if (!resultElement) return;
+            resultElement.innerHTML = text;
             resultElement.className = `result ${type}`;
             resultElement.style.display = 'block';
 
-            setTimeout(() => {
+            if (window.messageTimeout) clearTimeout(window.messageTimeout);
+            window.messageTimeout = setTimeout(() => {
                 resultElement.style.display = 'none';
-            }, 2000);
+            }, 3500);
         }
 
         function getLetterValue(letter, language = 'ar') {
@@ -1676,7 +1663,41 @@
                 document.getElementById('gameSection').classList.remove('hidden');
 
                 if (typeof io !== 'undefined') {
-                    if (!window.playerSocket) window.playerSocket = io();
+                    if (!window.playerSocket) {
+                        window.playerSocket = io();
+                        // الاستماع لبدء جولة جديدة وتحديث الحروف تلقائياً
+                        window.playerSocket.on('round_started', (data) => {
+                            console.log('🔔 جولة جديدة بدأت:', data);
+                            if (data.scrambled_letters) {
+                                if (currentGame) {
+                                    currentGame.scrambled_letters = data.scrambled_letters;
+                                    currentGame.quote = data.quote || currentGame.quote;
+                                    currentGame.target_word = data.target_word || currentGame.target_word;
+                                    currentGame.letter_order = data.letter_order || {};
+                                }
+                                if (data.duration) {
+                                    timeLeft = data.duration;
+                                    startTimer();
+                                }
+                                displayGame();
+                                const wInp = document.getElementById('wordInput');
+                                const pInp = document.getElementById('priceInput');
+                                if (wInp) wInp.value = '';
+                                if (pInp) pInp.value = '';
+                                showMessage('🔔 بدأت جولة جديدة، بالتوفيق!', 'info');
+                            }
+                        });
+
+                        // الاستماع لتحديثات المؤقت
+                        window.playerSocket.on('timer_updated', (data) => {
+                            if (data.action === 'pause') {
+                                clearInterval(timerInterval);
+                            } else if (data.action === 'resume') {
+                                if (data.seconds_left) timeLeft = data.seconds_left;
+                                startTimer();
+                            }
+                        });
+                    }
                     window.playerSocket.emit('join_game_room', {
                         room_code: roomCode,
                         role: 'player',
@@ -1877,14 +1898,42 @@
             }
         }
 
+        let isSubmittingAnswer = false;
+
+        function parseSafeInt(val) {
+            if (val === null || val === undefined) return 0;
+            let str = String(val).trim();
+            const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+            for (let i = 0; i < arabicDigits.length; i++) {
+                str = str.split(arabicDigits[i]).join(i.toString());
+            }
+            const clean = str.replace(/[^\d-]/g, '');
+            const num = parseInt(clean, 10);
+            return isNaN(num) ? 0 : num;
+        }
+
         async function submitAnswer() {
+            if (isSubmittingAnswer) {
+                console.log('⏳ جاري إرسال الإجابة بالفعل، يرجى الانتظار...');
+                return;
+            }
+
             const wordInput = document.getElementById('wordInput');
             const priceInput = document.getElementById('priceInput');
 
             if (!wordInput || !priceInput) return;
 
+            if (!currentPlayer) {
+                const storedPlayerName = localStorage.getItem('scrambleGameLastPlayerName') || 'متسابق';
+                currentPlayer = {
+                    id: null,
+                    name: storedPlayerName
+                };
+            }
+
             const word = wordInput.value.trim();
-            const price = priceInput.value.trim() || "0";
+            const rawPrice = priceInput.value.trim() || "0";
+            const safePrice = parseSafeInt(rawPrice);
 
             if (!word) {
                 if (window.gameAudio) gameAudio.playWrong();
@@ -1892,22 +1941,36 @@
                 return;
             }
 
-            if (parseInt(price) <= 0) {
+            if (safePrice <= 0) {
                 if (!confirm('لم تقم بإدخال سعر للكلمة. هل تريد الإرسال بسعر 0؟')) {
                     return;
                 }
             }
 
             try {
-                // الحصول على كود الغرفة من المتغيرات المتاحة
+                // الحصول على كود الغرفة من المتغيرات المتاحة مع بدائل آمنة
                 const roomCode = currentRoomCode ||
                                  (currentRoom && currentRoom.room_code) ||
-                                 document.getElementById('roomCode').value.trim();
+                                 (document.getElementById('roomCode') ? document.getElementById('roomCode').value.trim() : '') ||
+                                 localStorage.getItem('scrambleGameLastRoomCode') || '';
+
+                if (!roomCode) {
+                    showMessage('رمز الغرفة غير محدد، يرجى إعادة الانضمام للمسابقة', 'error');
+                    return;
+                }
+
+                isSubmittingAnswer = true;
+                const submitBtn = document.querySelector('.submit-btn');
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.style.opacity = '0.6';
+                    submitBtn.textContent = 'جاري الإرسال...';
+                }
 
                 console.log('📤 إرسال الإجابة:', {
                     player_id: currentPlayer.id,
                     submitted_word: word,
-                    suggested_price: parseInt(price),
+                    suggested_price: safePrice,
                     room_code: roomCode
                 });
 
@@ -1920,7 +1983,7 @@
                         player_id: currentPlayer.id,
                         player_name: currentPlayer.name,
                         submitted_word: word,
-                        suggested_price: parseInt(price),
+                        suggested_price: safePrice,
                         room_code: roomCode
                     })
                 });
@@ -1938,7 +2001,7 @@
                             room_code: roomCode,
                             player_name: currentPlayer.name,
                             submitted_word: word,
-                            suggested_price: parseInt(price),
+                            suggested_price: safePrice,
                             is_speed_bonus: isSpeedBonus
                         });
                     }
@@ -1951,38 +2014,50 @@
                         updateStreakDisplay();
                         if (window.gameAudio) gameAudio.playCorrect();
 
-                        const praises = [
-                            `🎉 إجابة ذهبية عبقرية! السعر مطابق (${result.score} نقطة)!`,
-                            `🌟 أداء خارق! الكلمة مقبولة والسعر متطابق بدقة! (+${result.score})`,
-                            `👑 متسابق مبدع! حققت العلامة الكاملة بنجاح!`,
-                            `🔥 حماس لا يتوقف! متتالية إجابات صحيحة x${currentStreak}!`
-                        ];
-                        const msg = praises[Math.floor(Math.random() * praises.length)];
-                        showMessage(msg, 'success');
+                        showMessage(`✅ تم الإرسال بنجاح! إجابة صحيحة (+${result.score} نقطة)`, 'success');
                     } else if (result.is_valid && result.score === 0) {
                         if (window.gameAudio) gameAudio.playClick();
-                        showMessage(`👏 رائع! الكلمة صحيحة من الحروف المتاحة (السعر المحسوب: ${result.calculated_price})`, 'success');
+                        showMessage(`✅ تم الإرسال بنجاح! الكلمة صحيحة (السعر: ${result.calculated_price})`, 'success');
                     } else {
                         currentStreak = 0;
                         localStorage.setItem('goldenOneStreak', 0);
                         updateStreakDisplay();
-                        if (window.gameAudio) gameAudio.playWrong();
-                        showMessage('⚠️ الكلمة تحتوي على حروف غير موجودة في الحروف المبعثرة، حاول مجدداً!', 'error');
+                        if (window.gameAudio) gameAudio.playClick();
+                        showMessage(`✅ تم الإرسال بنجاح! تم حفظ الإجابة بنجاح`, 'success');
                     }
 
                     wordInput.value = '';
                     priceInput.value = '0';
                 } else {
-                    const errorText = await response.text();
-                    console.error('❌ خطأ في إرسال الإجابة:', errorText);
+                    let errorMsg = 'حدث خطأ في إرسال الإجابة. حاول مرة أخرى.';
+                    try {
+                        const errJson = await response.json();
+                        if (errJson && errJson.error) {
+                            errorMsg = errJson.error;
+                        }
+                    } catch (_) {
+                        try {
+                            const errText = await response.text();
+                            if (errText && errText.length < 100) errorMsg = errText;
+                        } catch (__) {}
+                    }
+                    console.error('❌ خطأ في إرسال الإجابة:', errorMsg);
                     if (window.gameAudio) gameAudio.playWrong();
-                    showMessage('حدث خطأ في إرسال الإجابة. حاول مرة أخرى.', 'error');
+                    showMessage(errorMsg, 'error');
                 }
 
             } catch (error) {
                 console.error('❌ خطأ في submitAnswer:', error);
                 if (window.gameAudio) gameAudio.playWrong();
-                showMessage('تعذر الاتصال بالخادم. حاول مرة أخرى.', 'error');
+                showMessage('تعذر الاتصال بالخادم. تأكد من اتصال هاتفك بالشبكة وحاول مجدداً.', 'error');
+            } finally {
+                isSubmittingAnswer = false;
+                const submitBtn = document.querySelector('.submit-btn');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.style.opacity = '1';
+                    submitBtn.textContent = 'إرسال';
+                }
             }
         }
 
