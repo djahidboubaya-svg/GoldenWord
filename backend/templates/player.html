@@ -6,6 +6,7 @@
     <title>صفحة اللاعب _الكلمةالذهبية</title>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.0/dist/confetti.browser.min.js"></script>
     <script src="/static/audio_effects.js"></script>
     <style>
         * {
@@ -1052,6 +1053,194 @@
                 font-size: 16px !important;
             }
         }
+
+        /* ==========================================================================
+           واجهات وبطاقات تقييم المتسابق وإعلان الفائز والترتيب بالهاتف المحمول
+           ========================================================================== */
+        .player-result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(8, 15, 35, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            z-index: 99999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            animation: resultOverlayFadeIn 0.3s ease-out;
+        }
+
+        @keyframes resultOverlayFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .player-result-card {
+            background: linear-gradient(145deg, rgba(20, 30, 60, 0.96), rgba(12, 18, 40, 0.98));
+            border: 2px solid rgba(255, 215, 0, 0.45);
+            border-radius: 26px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 35px rgba(255, 215, 0, 0.25);
+            width: 100%;
+            max-width: 440px;
+            padding: 24px 20px;
+            color: #fff;
+            text-align: center;
+            position: relative;
+            animation: resultCardPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-sizing: border-box;
+        }
+
+        @keyframes resultCardPop {
+            from { opacity: 0; transform: scale(0.85) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .player-result-card.winner-theme {
+            border-color: #ffd700;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 50px rgba(255, 215, 0, 0.5);
+            background: linear-gradient(150deg, rgba(35, 28, 70, 0.96), rgba(18, 12, 45, 0.98));
+        }
+
+        .player-score-circle {
+            width: 110px;
+            height: 110px;
+            margin: 12px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffe066 0%, #f59e0b 60%, #b45309 100%);
+            box-shadow: 0 0 28px rgba(251, 191, 36, 0.7), inset 0 0 15px rgba(255, 255, 255, 0.5);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #1e1b4b;
+            font-weight: 900;
+            animation: scorePulseAnim 2.2s infinite ease-in-out;
+        }
+
+        @keyframes scorePulseAnim {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 25px rgba(251, 191, 36, 0.6); }
+            50% { transform: scale(1.06); box-shadow: 0 0 38px rgba(251, 191, 36, 0.95); }
+        }
+
+        .player-score-num {
+            font-size: 2.3rem;
+            line-height: 1;
+            font-weight: 900;
+        }
+
+        .player-score-lbl {
+            font-size: 0.75rem;
+            font-weight: 800;
+            margin-top: 3px;
+        }
+
+        .eval-details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .eval-detail-box {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 14px;
+            padding: 10px 8px;
+            text-align: center;
+        }
+
+        .eval-detail-label {
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            margin-bottom: 4px;
+        }
+
+        .eval-detail-val {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #ffd700;
+        }
+
+        .winner-trophy-anim {
+            font-size: 4rem;
+            line-height: 1;
+            margin: 4px auto;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.85));
+            animation: trophyBounceAnim 1.6s infinite ease-in-out;
+        }
+
+        @keyframes trophyBounceAnim {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(4deg); }
+        }
+
+        .rank-badge-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 1.15rem;
+            font-weight: 900;
+            margin: 8px 0;
+        }
+
+        .rank-gold {
+            background: linear-gradient(90deg, #f59e0b, #ffd700);
+            color: #1e1b4b;
+            box-shadow: 0 4px 18px rgba(251, 191, 36, 0.6);
+        }
+
+        .rank-silver {
+            background: linear-gradient(90deg, #94a3b8, #e2e8f0);
+            color: #0f172a;
+            box-shadow: 0 4px 18px rgba(148, 163, 184, 0.6);
+        }
+
+        .rank-bronze {
+            background: linear-gradient(90deg, #b45309, #d97706);
+            color: #fff;
+            box-shadow: 0 4px 18px rgba(180, 83, 9, 0.6);
+        }
+
+        .rank-other {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #f1f5f9;
+        }
+
+        .floating-results-btn {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            z-index: 9999;
+            background: linear-gradient(135deg, #f59e0b, #ffd700);
+            color: #0f172a;
+            border: 2px solid #fff;
+            border-radius: 30px;
+            padding: 10px 18px;
+            font-weight: 900;
+            font-size: 0.95rem;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 215, 0, 0.6);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .floating-results-btn:active {
+            transform: scale(0.92);
+        }
     </style>
 </head>
 <body>
@@ -1150,8 +1339,157 @@
 
         <button onclick="returnToJoin()" style="background: #f44336; margin-top: 15px; padding: 12px 20px; font-size: 1.1rem; width: 100%; max-width: 200px;">العودة للانضمام</button>
 
-
     </div>
+
+    <!-- ==========================================================================
+         نوافذ وبطاقات نتائج تقييم اللاعب وإعلان الفائز والترتيب
+         ========================================================================== -->
+
+    <!-- 1. نافذة نتيجة تقييم إجابة المتسابق (Evaluation Modal) -->
+    <div id="playerEvaluationModal" class="player-result-overlay">
+        <div class="player-result-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span style="font-size: 0.85rem; color: #94a3b8; font-weight: 700;">📡 تقييم مباشر ومعتمد من لجنة التحكيم</span>
+                <button type="button" onclick="closeEvaluationModal()" style="background: transparent; border: none; color: #cbd5e1; font-size: 1.5rem; cursor: pointer; width: auto; margin: 0; padding: 0;">✕</button>
+            </div>
+
+            <div style="font-size: 2.2rem; margin-bottom: 4px;" id="evalIconHeader">✨</div>
+            <h2 style="font-size: 1.35rem; color: #ffd700; margin-bottom: 4px;" id="evalTitleHeader">تم اعتماد تقييم إجابتك!</h2>
+            <p style="font-size: 0.9rem; color: #e2e8f0; margin-bottom: 10px;" id="evalSubtitleHeader">تم احتساب درجتك وحفظها في قاعدة بيانات المسابقة</p>
+
+            <!-- الدائرة الذهبية للنقاط -->
+            <div class="player-score-circle">
+                <span class="player-score-num" id="evalScoreNumber">0</span>
+                <span class="player-score-lbl">نقطة معتمدة ⭐️</span>
+            </div>
+
+            <!-- شبكة تفاصيل التقييم -->
+            <div class="eval-details-grid">
+                <div class="eval-detail-box" style="grid-column: span 2;">
+                    <div class="eval-detail-label">📝 الكلمة المقدمة</div>
+                    <div class="eval-detail-val" id="evalWordVal" style="font-size: 1.25rem;">---</div>
+                    <div id="evalWordStatusBadge" style="margin-top: 4px; font-size: 0.85rem; font-weight: 800; color: #4ade80;">الكلمة مقبولة في المعجم ✅</div>
+                </div>
+                <div class="eval-detail-box">
+                    <div class="eval-detail-label">💰 سعرك المقترح</div>
+                    <div class="eval-detail-val" id="evalSuggestedPriceVal">0</div>
+                </div>
+                <div class="eval-detail-box">
+                    <div class="eval-detail-label">🧮 السعر الحقيقي</div>
+                    <div class="eval-detail-val" id="evalCalculatedPriceVal">0</div>
+                </div>
+            </div>
+
+            <!-- شارة تطابق السعر وحالة الحفظ -->
+            <div id="evalPriceMatchBadge" style="background: rgba(34, 197, 94, 0.15); border: 1px solid #22c55e; border-radius: 12px; padding: 8px 12px; margin-bottom: 14px; font-size: 0.9rem; font-weight: 800; color: #86efac; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                🎯 تطابق تام في حساب سعر الكلمة!
+            </div>
+
+            <div style="background: rgba(255,255,255,0.06); border-radius: 10px; padding: 7px 12px; margin-bottom: 14px; font-size: 0.8rem; color: #94a3b8;">
+                🔒 النتيجة محفوظة نهائياً في سجل الغرفة: <span id="evalRoomCodeBadge" style="color: #ffd700; font-weight: bold;"></span>
+            </div>
+
+            <button type="button" onclick="closeEvaluationModal()" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; font-size: 1.15rem; font-weight: 800; padding: 12px 20px; border-radius: 14px; width: 100%;">
+                رائع، متابعة المسابقة ✓
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. نافذة تتويج الفائز الأول (Winner Modal) -->
+    <div id="playerWinnerModal" class="player-result-overlay">
+        <div class="player-result-card winner-theme">
+            <button type="button" onclick="closeWinnerModal()" style="position: absolute; top: 12px; left: 14px; background: transparent; border: none; color: #cbd5e1; font-size: 1.5rem; cursor: pointer; width: auto; margin: 0; padding: 0;">✕</button>
+
+            <div class="winner-trophy-anim">👑</div>
+            <div style="font-size: 2.8rem; margin: -10px 0 6px 0;">🏆</div>
+
+            <h1 style="font-size: 1.6rem; color: #ffd700; margin-bottom: 4px; font-weight: 900; text-shadow: 0 0 15px rgba(255,215,0,0.6);">
+                ألف مبروك! أنت الفائز!
+            </h1>
+            <p style="font-size: 0.95rem; color: #fde047; font-weight: 800; margin-bottom: 10px;">
+                🌟 بطل جولة الكلمة الذهبية 🌟
+            </p>
+
+            <div class="rank-badge-box rank-gold">
+                🥇 المركز الأول
+            </div>
+
+            <div class="player-score-circle" style="width: 120px; height: 120px; margin: 12px auto;">
+                <span class="player-score-num" id="winnerFinalScoreVal" style="font-size: 2.5rem;">0</span>
+                <span class="player-score-lbl">نقطة ذهبية 🏆</span>
+            </div>
+
+            <div style="background: rgba(255,215,0,0.12); border: 1px solid rgba(255,215,0,0.3); border-radius: 14px; padding: 12px; margin: 12px 0; text-align: center;">
+                <div style="font-size: 0.85rem; color: #cbd5e1;">الكلمة الفائزة:</div>
+                <div id="winnerWordText" style="font-size: 1.3rem; font-weight: 900; color: #ffd700; margin: 2px 0;">---</div>
+                <div id="winnerCompStatsText" style="font-size: 0.85rem; color: #94a3b8;">تفوق على كافة المتسابقين في الغرفة</div>
+            </div>
+
+            <p style="font-size: 0.9rem; color: #e2e8f0; margin-bottom: 16px; line-height: 1.4;">
+                🎉 لقد حققت أعلى الدرجات واستحققت التتويج بلقب المسابقة بجدارة!
+            </p>
+
+            <div style="display: flex; gap: 8px;">
+                <button type="button" onclick="triggerPlayerConfetti()" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; font-size: 1rem; font-weight: 800; padding: 11px; border-radius: 12px; flex: 1;">
+                    🎊 احتفل مجدداً
+                </button>
+                <button type="button" onclick="closeWinnerModal()" style="background: rgba(255,255,255,0.15); color: #fff; border: 1px solid rgba(255,255,255,0.3); font-size: 1rem; font-weight: 800; padding: 11px; border-radius: 12px; flex: 1;">
+                    عرض الترتيب 📋
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. نافذة الترتيب والنتائج للمتسابق (Rank Modal) -->
+    <div id="playerRankModal" class="player-result-overlay">
+        <div class="player-result-card">
+            <button type="button" onclick="closeRankModal()" style="position: absolute; top: 12px; left: 14px; background: transparent; border: none; color: #cbd5e1; font-size: 1.5rem; cursor: pointer; width: auto; margin: 0; padding: 0;">✕</button>
+
+            <div style="font-size: 2.8rem; margin-bottom: 4px;" id="playerRankMedalIcon">🥈</div>
+            <h2 style="font-size: 1.35rem; color: #ffd700; margin-bottom: 4px;">نتائج المسابقة وترتيبك النهائي</h2>
+            <p style="font-size: 0.9rem; color: #94a3b8; margin-bottom: 10px;">تم إعلان الفائزين وترتيب جميع المتسابقين</p>
+
+            <!-- شارة ترتيب اللاعب -->
+            <div class="rank-badge-box" id="playerRankBadgeEl">
+                <span id="playerRankText">المركز الثاني</span>
+            </div>
+
+            <div class="player-score-circle" style="width: 100px; height: 100px; margin: 10px auto;">
+                <span class="player-score-num" id="rankPlayerScoreVal">0</span>
+                <span class="player-score-lbl">نقطتك النهائية</span>
+            </div>
+
+            <div style="background: rgba(255,255,255,0.06); border-radius: 14px; padding: 10px; margin: 10px 0;">
+                <div style="font-size: 0.85rem; color: #cbd5e1;">كلمتك التي شاركت بها:</div>
+                <div id="rankPlayerWordVal" style="font-size: 1.15rem; font-weight: 800; color: #ffd700;">---</div>
+            </div>
+
+            <!-- تسليط الضوء على الفائز الأول -->
+            <div style="background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.35); border-radius: 14px; padding: 10px 14px; margin-bottom: 12px; text-align: right;">
+                <div style="font-size: 0.8rem; color: #fde047; font-weight: 700;">👑 الفائز بالمركز الأول:</div>
+                <div id="rankWinnerSpotlightName" style="font-size: 1.05rem; font-weight: 900; color: #fff; margin-top: 2px;">---</div>
+                <div id="rankWinnerSpotlightScore" style="font-size: 0.85rem; color: #cbd5e1;">بمجموع نقاط: ---</div>
+            </div>
+
+            <!-- جدول الترتيب المصغر -->
+            <div id="miniLeaderboardContainer" style="max-height: 130px; overflow-y: auto; margin-bottom: 12px; background: rgba(0,0,0,0.3); border-radius: 12px; padding: 6px;">
+            </div>
+
+            <p style="font-size: 0.85rem; color: #a7f3d0; margin-bottom: 14px; font-weight: 700;">
+                👏 أداء رائع ومشاركة متميزة في مسابقة الكلمة الذهبية!
+            </p>
+
+            <button type="button" onclick="closeRankModal()" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: #fff; font-size: 1.05rem; font-weight: 800; padding: 11px 20px; border-radius: 12px; width: 100%;">
+                إغلاق ✓
+            </button>
+        </div>
+    </div>
+
+    <!-- الزر العائم لاسترجاع النتيجة والترتيب في أي لحظة -->
+    <button type="button" id="playerFloatingBadge" class="floating-results-btn" onclick="openPlayerLastResultModal()">
+        <span id="floatingBadgeIcon">🏆</span>
+        <span id="floatingBadgeText">نتيجتي: --</span>
+    </button>
 
     <script>
         let currentGame = null;
@@ -1663,47 +2001,11 @@
                 document.getElementById('gameSection').classList.remove('hidden');
 
                 if (typeof io !== 'undefined') {
-                    if (!window.playerSocket) {
-                        window.playerSocket = io();
-                        // الاستماع لبدء جولة جديدة وتحديث الحروف تلقائياً
-                        window.playerSocket.on('round_started', (data) => {
-                            console.log('🔔 جولة جديدة بدأت:', data);
-                            if (data.scrambled_letters) {
-                                if (currentGame) {
-                                    currentGame.scrambled_letters = data.scrambled_letters;
-                                    currentGame.quote = data.quote || currentGame.quote;
-                                    currentGame.target_word = data.target_word || currentGame.target_word;
-                                    currentGame.letter_order = data.letter_order || {};
-                                }
-                                if (data.duration) {
-                                    timeLeft = data.duration;
-                                    startTimer();
-                                }
-                                displayGame();
-                                const wInp = document.getElementById('wordInput');
-                                const pInp = document.getElementById('priceInput');
-                                if (wInp) wInp.value = '';
-                                if (pInp) pInp.value = '';
-                                showMessage('🔔 بدأت جولة جديدة، بالتوفيق!', 'info');
-                            }
-                        });
-
-                        // الاستماع لتحديثات المؤقت
-                        window.playerSocket.on('timer_updated', (data) => {
-                            if (data.action === 'pause') {
-                                clearInterval(timerInterval);
-                            } else if (data.action === 'resume') {
-                                if (data.seconds_left) timeLeft = data.seconds_left;
-                                startTimer();
-                            }
-                        });
-                    }
-                    window.playerSocket.emit('join_game_room', {
-                        room_code: roomCode,
-                        role: 'player',
-                        player_name: currentPlayer.name
-                    });
+                    initPlayerSocket(roomCode, currentPlayer.name);
                 }
+
+                // فحص ما إذا كان هناك تقييم أو فائز معتمد مسبقاً في هذه الغرفة
+                setTimeout(checkAndFetchFinalResults, 1200);
 
                 startTimer();
                 displayGame();
@@ -2087,8 +2389,442 @@
             }
         });
 
+        /* ==========================================================================
+           وظائف استقبال التقييم وحساب النقاط وإعلان الفائز والترتيب
+           ========================================================================== */
+
+        function setupPlayerSocketListeners(socket) {
+            if (!socket || socket._hasGoldenOneListeners) return;
+            socket._hasGoldenOneListeners = true;
+
+            // 1. الاستماع لبدء جولة جديدة وتحديث الحروف تلقائياً
+            socket.on('round_started', (data) => {
+                console.log('🔔 جولة جديدة بدأت:', data);
+                if (data.scrambled_letters) {
+                    if (currentGame) {
+                        currentGame.scrambled_letters = data.scrambled_letters;
+                        currentGame.quote = data.quote || currentGame.quote;
+                        currentGame.target_word = data.target_word || currentGame.target_word;
+                        currentGame.letter_order = data.letter_order || {};
+                    }
+                    if (data.duration) {
+                        timeLeft = data.duration;
+                        startTimer();
+                    }
+                    displayGame();
+                    const wInp = document.getElementById('wordInput');
+                    const pInp = document.getElementById('priceInput');
+                    if (wInp) wInp.value = '';
+                    if (pInp) pInp.value = '';
+                    showMessage('🔔 بدأت جولة جديدة، بالتوفيق!', 'info');
+                }
+            });
+
+            // 2. الاستماع لتحديثات المؤقت
+            socket.on('timer_updated', (data) => {
+                if (data.action === 'pause') {
+                    clearInterval(timerInterval);
+                } else if (data.action === 'resume') {
+                    if (data.seconds_left) timeLeft = data.seconds_left;
+                    startTimer();
+                }
+            });
+
+            // 3. ✨ استقبال نتيجة تقييم إجابة اللاعب وحفظها وعرضها فورياً ✨
+            socket.on('answer_evaluated', (data) => {
+                console.log('📬 [Socket] استلام حدث تقييم إجابة:', data);
+                handleAnswerEvaluatedEvent(data);
+            });
+
+            // 4. 👑 استقبال إعلان الفائزين وترتيب المتسابقين وعرض التتويج 👑
+            socket.on('winners_announced', (data) => {
+                console.log('🏆 [Socket] استلام حدث إعلان الفائزين والترتيب:', data);
+                handleWinnersAnnouncedEvent(data);
+            });
+
+            // 5. أوامر شاشات العرض والمسلاط (دعم إضافي في حال إعلان الفائزين من ريموت الأستاذ)
+            socket.on('display_control_command', (msg) => {
+                if (!msg) return;
+                const cmd = msg.command || '';
+                if (cmd === 'announce_winners' || cmd === 'dashboard_announce_winners' || cmd === 'gallery_declare_final_winner') {
+                    console.log('👑 [Socket] أمر إعلان الفائزين صادر من لوحة التحكم');
+                    checkAndFetchFinalResults();
+                }
+            });
+        }
+
+        function initPlayerSocket(roomCode, playerName) {
+            if (typeof io === 'undefined') return;
+
+            if (!window.playerSocket) {
+                window.playerSocket = io();
+                setupPlayerSocketListeners(window.playerSocket);
+            }
+
+            if (roomCode && playerName) {
+                window.playerSocket.emit('join_game_room', {
+                    room_code: roomCode,
+                    role: 'player',
+                    player_name: playerName
+                });
+                console.log(`📡 [Socket] المتسابق "${playerName}" متصل بالغرفة "${roomCode}"`);
+            }
+        }
+
+        function normalizeArabic(str) {
+            if (!str) return '';
+            return str.toString().trim().toLowerCase()
+                .replace(/[إأآا]/g, 'ا')
+                .replace(/[يى]/g, 'ي')
+                .replace(/[ةه]/g, 'ه')
+                .replace(/\s+/g, ' ');
+        }
+
+        function handleAnswerEvaluatedEvent(data) {
+            if (!data) return;
+
+            const myName = (currentPlayer && currentPlayer.name) ? currentPlayer.name : (localStorage.getItem('scrambleGameLastPlayerName') || '');
+            if (!myName) return;
+
+            const cleanMyName = normalizeArabic(myName);
+            const cleanTargetName = normalizeArabic(data.player_name);
+
+            // التحقق من أن هذا التقييم يخص هذا المتسابق تحديداً
+            if (cleanMyName !== cleanTargetName) {
+                return;
+            }
+
+            // حفظ بيانات التقييم
+            window.lastEvaluationData = data;
+            try {
+                localStorage.setItem('scrambleGameLastEval', JSON.stringify(data));
+            } catch (_) {}
+
+            const finalScore = parseInt(data.final_score !== undefined ? data.final_score : (data.score || 0), 10);
+            const isAccepted = (data.word_decision === 'accepted' || data.is_word_accepted === true);
+            const isPriceCorrect = !!(data.price_correct || data.is_price_correct);
+            const word = data.submitted_word || (window.lastEvaluationData && window.lastEvaluationData.submitted_word) || '---';
+            const suggestedPrice = data.suggested_price !== undefined ? data.suggested_price : '0';
+            const calcPrice = data.calculated_price !== undefined ? data.calculated_price : '0';
+
+            // تحديث الزر العائم
+            updateFloatingBadge(`⭐️ درجتك: ${finalScore} نقطة`, 'eval');
+
+            // تشغيل الصوت والاهتزاز
+            if (window.gameAudio) {
+                if (finalScore > 0 || isAccepted) {
+                    window.gameAudio.playCorrect();
+                } else {
+                    window.gameAudio.playWrong();
+                }
+            }
+            if (navigator.vibrate) {
+                try { navigator.vibrate([100, 60, 140]); } catch(_) {}
+            }
+
+            // تعبئة حقول بطاقة التقييم
+            const scoreNumEl = document.getElementById('evalScoreNumber');
+            const wordValEl = document.getElementById('evalWordVal');
+            const wordStatusEl = document.getElementById('evalWordStatusBadge');
+            const sugPriceEl = document.getElementById('evalSuggestedPriceVal');
+            const calcPriceEl = document.getElementById('evalCalculatedPriceVal');
+            const priceMatchEl = document.getElementById('evalPriceMatchBadge');
+            const roomBadgeEl = document.getElementById('evalRoomCodeBadge');
+            const iconHeaderEl = document.getElementById('evalIconHeader');
+            const titleHeaderEl = document.getElementById('evalTitleHeader');
+
+            if (scoreNumEl) scoreNumEl.textContent = finalScore;
+            if (wordValEl) wordValEl.textContent = word;
+            if (sugPriceEl) sugPriceEl.textContent = suggestedPrice;
+            if (calcPriceEl) calcPriceEl.textContent = calcPrice;
+            if (roomBadgeEl) roomBadgeEl.textContent = data.room_code || currentRoomCode || (currentRoom && currentRoom.room_code) || '';
+
+            if (wordStatusEl) {
+                if (isAccepted) {
+                    wordStatusEl.textContent = 'الكلمة مقبولة في المعجم ✅';
+                    wordStatusEl.style.color = '#4ade80';
+                } else {
+                    wordStatusEl.textContent = 'الكلمة غير مقبولة أو مرفوضة ❌';
+                    wordStatusEl.style.color = '#f87171';
+                }
+            }
+
+            if (priceMatchEl) {
+                if (isPriceCorrect) {
+                    priceMatchEl.innerHTML = '🎯 تطابق تام في حساب سعر الكلمة!';
+                    priceMatchEl.style.background = 'rgba(34, 197, 94, 0.15)';
+                    priceMatchEl.style.borderColor = '#22c55e';
+                    priceMatchEl.style.color = '#86efac';
+                } else {
+                    priceMatchEl.innerHTML = '⚠️ السعر المقترح يختلف عن مجموع أسعار الحروف';
+                    priceMatchEl.style.background = 'rgba(239, 68, 68, 0.15)';
+                    priceMatchEl.style.borderColor = '#ef4444';
+                    priceMatchEl.style.color = '#fca5a5';
+                }
+            }
+
+            if (iconHeaderEl) {
+                iconHeaderEl.textContent = isAccepted ? '✨' : 'ℹ️';
+            }
+            if (titleHeaderEl) {
+                titleHeaderEl.textContent = isAccepted ? 'تم اعتماد تقييم إجابتك!' : 'نتيجة تقييم إجابتك';
+            }
+
+            // إظهار نافذة التقييم على هاتف اللاعب
+            const modal = document.getElementById('playerEvaluationModal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        function handleWinnersAnnouncedEvent(data) {
+            if (!data) return;
+
+            window.lastWinnersData = data;
+            try {
+                localStorage.setItem('scrambleGameLastWinners', JSON.stringify(data));
+            } catch (_) {}
+
+            const myName = (currentPlayer && currentPlayer.name) ? currentPlayer.name : (localStorage.getItem('scrambleGameLastPlayerName') || '');
+            if (!myName) return;
+
+            const cMyName = normalizeArabic(myName);
+            const rankings = data.rankings || [];
+            const winners = data.winners || [];
+
+            // البحث عن ترتيب هذا اللاعب تحديداً
+            let myRankInfo = null;
+            if (rankings.length > 0) {
+                myRankInfo = rankings.find(r => normalizeArabic(r.player_name) === cMyName);
+            }
+            if (!myRankInfo && winners.length > 0) {
+                myRankInfo = winners.find(w => normalizeArabic(w.player_name) === cMyName);
+            }
+            if (!myRankInfo && rankings.length > 0) {
+                myRankInfo = rankings.find(r => {
+                    const c = normalizeArabic(r.player_name);
+                    return c.includes(cMyName) || cMyName.includes(c);
+                });
+            }
+
+            // الفائز الأول بالمسابقة
+            const topWinner = data.winner || (winners.length > 0 ? winners[0] : (rankings.length > 0 ? rankings[0] : null));
+
+            // التحقق هل هذا اللاعب هو الفائز الأول
+            const isWinner = myRankInfo ? (myRankInfo.is_winner || myRankInfo.rank === 1) : (topWinner && normalizeArabic(topWinner.player_name) === cMyName);
+
+            // إغلاق أي نافذة تقييم سابقة
+            closeEvaluationModal();
+
+            if (isWinner) {
+                // ==========================================
+                // 🏆 سيناريو الفائز الأول (Winner) 🏆
+                // ==========================================
+                const score = myRankInfo ? (myRankInfo.final_score || myRankInfo.score || 0) : (topWinner ? (topWinner.final_score || 0) : (data.highest_score || 0));
+                const word = (myRankInfo && myRankInfo.submitted_word) || (topWinner && topWinner.submitted_word) || (window.lastEvaluationData ? window.lastEvaluationData.submitted_word : '---');
+                const total = data.total_players || rankings.length || 1;
+
+                updateFloatingBadge(`👑 أنت الفائز الأول (${score} نقطة)`, 'winner');
+
+                // مؤثرات التتويج الصوتية والاهتزاز
+                if (window.gameAudio) {
+                    window.gameAudio.playWinnerFanfare();
+                }
+                if (navigator.vibrate) {
+                    try { navigator.vibrate([200, 100, 200, 100, 450]); } catch(_) {}
+                }
+
+                // إطلاق ألعاب الكونفيتي والاحتفال
+                triggerPlayerConfetti();
+
+                // تعبئة بطاقة الفائز
+                const wScoreEl = document.getElementById('winnerFinalScoreVal');
+                const wWordEl = document.getElementById('winnerWordText');
+                const wStatsEl = document.getElementById('winnerCompStatsText');
+
+                if (wScoreEl) wScoreEl.textContent = score;
+                if (wWordEl) wWordEl.textContent = `"${word}"`;
+                if (wStatsEl) wStatsEl.textContent = `المركز الأول 🥇 من بين ${total} متسابقين`;
+
+                const winnerModal = document.getElementById('playerWinnerModal');
+                if (winnerModal) winnerModal.style.display = 'flex';
+
+            } else {
+                // ==========================================
+                // 🎖️ سيناريو ترتيب اللاعب (Rank / Position) 🎖️
+                // ==========================================
+                const rank = (myRankInfo && myRankInfo.rank) ? myRankInfo.rank : (myRankInfo && myRankInfo.player_rank ? myRankInfo.player_rank : '-');
+                const score = myRankInfo ? (myRankInfo.final_score || myRankInfo.score || 0) : (window.lastEvaluationData ? (window.lastEvaluationData.final_score || 0) : 0);
+                const word = (myRankInfo && myRankInfo.submitted_word) || (window.lastEvaluationData ? window.lastEvaluationData.submitted_word : '---');
+                const total = data.total_players || rankings.length || '-';
+
+                updateFloatingBadge(`🎖️ ترتيبك: المركز ${rank} (${score} نقطة)`, 'rank');
+
+                // صوت التقدير والاهتزاز
+                if (window.gameAudio) {
+                    window.gameAudio.playCorrect();
+                }
+                if (navigator.vibrate) {
+                    try { navigator.vibrate([160]); } catch(_) {}
+                }
+
+                // تعبئة بطاقة الترتيب
+                const medalIconEl = document.getElementById('playerRankMedalIcon');
+                const rankTextEl = document.getElementById('playerRankText');
+                const rankBadgeEl = document.getElementById('playerRankBadgeEl');
+                const rankScoreEl = document.getElementById('rankPlayerScoreVal');
+                const rankWordEl = document.getElementById('rankPlayerWordVal');
+                const winSpotNameEl = document.getElementById('rankWinnerSpotlightName');
+                const winSpotScoreEl = document.getElementById('rankWinnerSpotlightScore');
+
+                if (rankScoreEl) rankScoreEl.textContent = score;
+                if (rankWordEl) rankWordEl.textContent = `"${word}"`;
+
+                let rankTitle = `المركز ${rank} من أصل ${total}`;
+                let medal = '🎖️';
+                let badgeClass = 'rank-other';
+
+                if (rank === 2) {
+                    medal = '🥈';
+                    rankTitle = 'المركز الثاني 🥈 (وصيف البطل)';
+                    badgeClass = 'rank-silver';
+                } else if (rank === 3) {
+                    medal = '🥉';
+                    rankTitle = 'المركز الثالث 🥉';
+                    badgeClass = 'rank-bronze';
+                } else if (rank === 1) {
+                    medal = '🥇';
+                    rankTitle = 'المركز الأول 🥇';
+                    badgeClass = 'rank-gold';
+                }
+
+                if (medalIconEl) medalIconEl.textContent = medal;
+                if (rankTextEl) rankTextEl.textContent = rankTitle;
+                if (rankBadgeEl) {
+                    rankBadgeEl.className = `rank-badge-box ${badgeClass}`;
+                }
+
+                if (topWinner) {
+                    if (winSpotNameEl) winSpotNameEl.textContent = topWinner.player_name || 'الفائز الأول';
+                    if (winSpotScoreEl) winSpotScoreEl.textContent = `بمجموع: ${topWinner.final_score || 0} نقطة | الكلمة: "${topWinner.submitted_word || ''}"`;
+                }
+
+                // بناء جدول الترتيب المصغر
+                const listContainer = document.getElementById('miniLeaderboardContainer');
+                if (listContainer && rankings.length > 0) {
+                    let html = '<div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 6px; text-align: right;">📋 قائمة المتسابقين:</div>';
+                    rankings.slice(0, 10).forEach(item => {
+                        const isMe = normalizeArabic(item.player_name) === cMyName;
+                        const m = item.rank === 1 ? '🥇' : (item.rank === 2 ? '🥈' : (item.rank === 3 ? '🥉' : `#${item.rank}`));
+                        html += `
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; margin-bottom: 4px; border-radius: 8px; font-size: 0.85rem; background: ${isMe ? 'rgba(251, 191, 36, 0.25)' : 'rgba(255,255,255,0.05)'}; border: ${isMe ? '1px solid #ffd700' : 'none'}; font-weight: ${isMe ? '800' : 'normal'}; color: ${isMe ? '#ffd700' : '#fff'};">
+                                <span>${m} ${item.player_name} ${isMe ? '👈 (أنت)' : ''}</span>
+                                <span>${item.final_score} نقطة</span>
+                            </div>
+                        `;
+                    });
+                    listContainer.innerHTML = html;
+                }
+
+                const rankModal = document.getElementById('playerRankModal');
+                if (rankModal) rankModal.style.display = 'flex';
+            }
+        }
+
+        async function checkAndFetchFinalResults() {
+            const rCode = currentRoomCode || (currentRoom && currentRoom.room_code) || localStorage.getItem('scrambleGameLastRoomCode');
+            if (!rCode) return;
+            try {
+                const resp = await fetch(`${apiBaseUrl}/api/game/final-results/${rCode}`);
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data && data.success && data.results && data.results.length > 0) {
+                        handleWinnersAnnouncedEvent(data);
+                    }
+                }
+            } catch (e) {
+                console.warn('Could not fetch final results:', e);
+            }
+        }
+
+        function triggerPlayerConfetti() {
+            if (typeof confetti === 'function') {
+                try {
+                    confetti({
+                        particleCount: 130,
+                        spread: 80,
+                        origin: { y: 0.6 }
+                    });
+                    setTimeout(() => {
+                        confetti({
+                            particleCount: 70,
+                            spread: 100,
+                            origin: { y: 0.5, x: 0.3 }
+                        });
+                        confetti({
+                            particleCount: 70,
+                            spread: 100,
+                            origin: { y: 0.5, x: 0.7 }
+                        });
+                    }, 280);
+                } catch (_) {}
+            }
+        }
+
+        function updateFloatingBadge(text, type) {
+            const btn = document.getElementById('playerFloatingBadge');
+            const txt = document.getElementById('floatingBadgeText');
+            const icon = document.getElementById('floatingBadgeIcon');
+            if (!btn || !txt) return;
+
+            txt.textContent = text;
+            if (icon) {
+                if (type === 'winner') icon.textContent = '👑';
+                else if (type === 'rank') icon.textContent = '🎖️';
+                else icon.textContent = '⭐️';
+            }
+            btn.style.display = 'inline-flex';
+        }
+
+        function closeEvaluationModal() {
+            const m = document.getElementById('playerEvaluationModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function closeWinnerModal() {
+            const m = document.getElementById('playerWinnerModal');
+            if (m) m.style.display = 'none';
+            // إتاحة رؤية الترتيب الكامل
+            const r = document.getElementById('playerRankModal');
+            if (r && window.lastWinnersData) {
+                r.style.display = 'flex';
+            }
+        }
+
+        function closeRankModal() {
+            const m = document.getElementById('playerRankModal');
+            if (m) m.style.display = 'none';
+        }
+
+        function openPlayerLastResultModal() {
+            if (window.lastWinnersData) {
+                handleWinnersAnnouncedEvent(window.lastWinnersData);
+            } else if (window.lastEvaluationData) {
+                handleAnswerEvaluatedEvent(window.lastEvaluationData);
+            } else {
+                checkAndFetchFinalResults();
+            }
+        }
+
         // Écouteurs d'événements pour Enter والتهيئة التلقائية
         document.addEventListener('DOMContentLoaded', function() {
+            // تهيئة نظام المؤثرات الصوتية
+            try {
+                if (typeof GameSoundFX !== 'undefined') {
+                    window.gameAudio = new GameSoundFX();
+                }
+            } catch (_) {}
+
             // قراءة كود الغرفة الممرر تلقائياً عبر رمز QR
             const urlParams = new URLSearchParams(window.location.search);
             const roomParam = urlParams.get('room') || urlParams.get('code');
@@ -2108,6 +2844,27 @@
             const lastPlayer = localStorage.getItem('scrambleGameLastPlayerName');
             if (lastPlayer && nameInput && !nameInput.value) {
                 nameInput.value = lastPlayer;
+            }
+
+            // استعادة آخر تقييم محفوظ وعرض الشارة العائمة
+            try {
+                const savedEval = localStorage.getItem('scrambleGameLastEval');
+                if (savedEval) {
+                    window.lastEvaluationData = JSON.parse(savedEval);
+                    const s = window.lastEvaluationData.final_score !== undefined ? window.lastEvaluationData.final_score : 0;
+                    updateFloatingBadge(`⭐️ درجتك: ${s} نقطة`, 'eval');
+                }
+                const savedWinners = localStorage.getItem('scrambleGameLastWinners');
+                if (savedWinners) {
+                    window.lastWinnersData = JSON.parse(savedWinners);
+                }
+            } catch (_) {}
+
+            // اتصال فوري وتلقائي بالسوكت لضمان استلام التقييم والفائزين دائماً
+            const initialRoom = (roomInput ? roomInput.value.trim() : '') || localStorage.getItem('scrambleGameLastRoomCode') || '';
+            const initialPlayer = (nameInput ? nameInput.value.trim() : '') || localStorage.getItem('scrambleGameLastPlayerName') || '';
+            if (initialRoom && initialPlayer) {
+                initPlayerSocket(initialRoom, initialPlayer);
             }
 
             document.getElementById('wordInput')?.addEventListener('keypress', function(e) {

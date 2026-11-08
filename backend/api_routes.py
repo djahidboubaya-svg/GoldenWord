@@ -10,7 +10,7 @@ except ImportError:
 from datetime import datetime
 from sqlalchemy import text, func
 
-from . import db, storage
+from . import db, storage, socketio
 from .models import Room, Player, Answer, Quote, Game, Institution, RenewalRequest
 from .auth import require_role
 from .game_logic import (
@@ -1316,6 +1316,7 @@ def submit_multiplayer_answer():
 # ==============================================================================
 
 @api_blueprint.route('/save-score/<room_code>', methods=['POST'])
+@api_blueprint.route('/game/save-score/<room_code>', methods=['POST'])
 def save_score(room_code):
     """حفظ نتيجة التقييم من شاشة العرض أو لجنة التحكيم"""
     try:
@@ -1400,6 +1401,30 @@ def save_score(room_code):
         except Exception as st_err:
             print(f"⚠️ [JSON storage save_score warning]: {st_err}")
 
+        # بث تقييم اللاعب لحظياً لهاتفه ولكافة شاشات الغرفة
+        eval_payload = {
+            'player_name': player_name,
+            'final_score': final_score,
+            'score': final_score,
+            'word_decision': word_decision,
+            'is_word_accepted': (word_decision == 'accepted'),
+            'price_correct': price_correct,
+            'is_price_correct': price_correct,
+            'submitted_word': submitted_word,
+            'suggested_price': suggested_price or (answer.suggested_price if answer else 0),
+            'calculated_price': calculated_price or (answer.calculated_price if answer else 0),
+            'room_code': room.room_code,
+            'answer_id': answer.id if answer else None,
+            'evaluated_at': datetime.now(UTC).isoformat()
+        }
+        try:
+            socketio.emit('answer_evaluated', eval_payload, to=room.room_code)
+            socketio.emit('answer_evaluated', eval_payload, to='global_projector_channel')
+            socketio.emit('answer_evaluated', eval_payload)
+            print(f"📡 [Socket بث التقييم] تم إرسال نتيجة {player_name} ({final_score} نقطة) لهاتفه وللغرفة {room.room_code}", flush=True)
+        except Exception as sock_err:
+            print(f"⚠️ [Socket Emit Save Score Error] {sock_err}", flush=True)
+
         return jsonify({
             'success': True,
             'message': 'تم حفظ النتيجة بنجاح',
@@ -1473,22 +1498,69 @@ def determine_winner(room_code):
         highest_score = sorted_answers[0].final_score or 0
 
         winners = []
+        rankings = []
         for rank, a in enumerate(sorted_answers, start=1):
             a.player_rank = rank
+            p_name = a.player.name if a.player else 'غير معروف'
+            is_win = False
             if a.final_score == highest_score and highest_score > 0:
                 a.is_winner = True
+                is_win = True
                 winners.append({
-                    'player_name': a.player.name if a.player else 'غير معروف',
+                    'player_name': p_name,
                     'final_score': a.final_score,
+                    'score': a.final_score,
                     'submitted_word': a.submitted_word,
-                    'player_rank': rank
+                    'player_rank': rank,
+                    'rank': rank,
+                    'is_winner': True
                 })
+            else:
+                a.is_winner = False
+
+            rankings.append({
+                'player_name': p_name,
+                'rank': rank,
+                'player_rank': rank,
+                'final_score': a.final_score or 0,
+                'score': a.final_score or 0,
+                'submitted_word': a.submitted_word or '',
+                'suggested_price': a.suggested_price or 0,
+                'calculated_price': a.calculated_price or 0,
+                'is_winner': is_win
+            })
 
         db.session.commit()
+        try:
+            storage.sync_db_to_json(db.session, {'Answer': Answer})
+        except Exception as st_err:
+            print(f"⚠️ [JSON storage determine_winner warning]: {st_err}")
+
+        top_winner = winners[0] if winners else (rankings[0] if rankings else None)
+        win_payload = {
+            'room_code': room.room_code,
+            'winners': winners,
+            'winner': top_winner,
+            'rankings': rankings,
+            'total_players': len(sorted_answers),
+            'highest_score': highest_score,
+            'announced_at': datetime.now(UTC).isoformat()
+        }
+
+        # بث إعلان الفائزين والترتيب لحظياً لكافة هواتف المتسابقين والشاشات
+        try:
+            socketio.emit('winners_announced', win_payload, to=room.room_code)
+            socketio.emit('winners_announced', win_payload, to='global_projector_channel')
+            socketio.emit('winners_announced', win_payload)
+            print(f"👑 [Socket بث الفائزين] تم إرسال إعلان الفائز والترتيب لكافة هواتف المتسابقين في الغرفة {room.room_code}", flush=True)
+        except Exception as sock_err:
+            print(f"⚠️ [Socket Emit Determine Winner Error] {sock_err}", flush=True)
 
         return jsonify({
             'success': True,
             'winners': winners,
+            'winner': top_winner,
+            'rankings': rankings,
             'total_players': len(sorted_answers),
             'highest_score': highest_score
         })
@@ -1511,25 +1583,33 @@ def get_final_results(room_code):
 
     results = []
     winner_data = None
-    for a in answers:
+    for idx, a in enumerate(answers, start=1):
+        rank = a.player_rank or idx
         item = {
             'player_name': a.player.name if a.player else 'غير معروف',
             'submitted_word': a.submitted_word,
             'suggested_price': a.suggested_price,
             'calculated_price': a.calculated_price,
             'final_score': a.final_score,
-            'player_rank': a.player_rank,
-            'is_winner': a.is_winner
+            'score': a.final_score,
+            'player_rank': rank,
+            'rank': rank,
+            'is_winner': bool(a.is_winner or (idx == 1 and (a.final_score or 0) > 0))
         }
         results.append(item)
-        if a.is_winner and not winner_data:
+        if item['is_winner'] and not winner_data:
             winner_data = item
+
+    if not winner_data and results:
+        winner_data = results[0]
 
     return jsonify({
         'success': True,
         'results': results,
+        'rankings': results,
         'winner': winner_data,
         'total': len(results),
+        'total_players': len(results),
         'room_code': room.room_code,
         'room_name': room.room_name
     })

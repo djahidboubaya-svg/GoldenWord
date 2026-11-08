@@ -348,13 +348,27 @@ def register_socket_events(socketio):
             db.session.rollback()
             print(f"⚠️ [Socket خطأ حفظ التقييم] {e}", flush=True)
 
-        emit('answer_evaluated', {
+        eval_payload = {
             'player_name': player_name,
             'final_score': final_score,
+            'score': final_score,
             'word_decision': word_decision,
+            'is_word_accepted': (word_decision == 'accepted'),
             'price_correct': price_correct,
-            'room_code': room_code
-        }, to=room_code)
+            'is_price_correct': price_correct,
+            'submitted_word': submitted_word or (answer.submitted_word if answer else ''),
+            'suggested_price': suggested_price or (answer.suggested_price if answer else 0),
+            'calculated_price': calculated_price or (answer.calculated_price if answer else 0),
+            'room_code': room_code,
+            'answer_id': answer.id if answer else None,
+            'evaluated_at': datetime.now(UTC).isoformat()
+        }
+
+        emit('answer_evaluated', eval_payload, to=room_code)
+        emit('answer_evaluated', eval_payload, to='global_projector_channel')
+        socketio.emit('answer_evaluated', eval_payload, to=room_code)
+        socketio.emit('answer_evaluated', eval_payload)
+        print(f"📡 [Socket بث التقييم] تم إرسال تقييم {player_name} ({final_score} نقطة) لهاتفه ولكافة شاشات الغرفة {room_code}", flush=True)
 
     @socketio.on('host_reveal_word')
     def handle_reveal_word(data):
@@ -410,11 +424,30 @@ def register_socket_events(socketio):
                             elif isinstance(w, str):
                                 winner_names.add(w)
 
+                    rankings = []
+                    calculated_winners = []
                     for rank, a in enumerate(sorted_answers, start=1):
                         a.player_rank = rank
                         p_name = a.player.name if a.player else ''
-                        if (highest_score > 0 and a.final_score == highest_score) or (p_name in winner_names):
-                            a.is_winner = True
+                        is_win = (highest_score > 0 and a.final_score == highest_score) or (p_name in winner_names)
+                        a.is_winner = is_win
+                        item_data = {
+                            'player_name': p_name,
+                            'rank': rank,
+                            'player_rank': rank,
+                            'final_score': a.final_score or 0,
+                            'score': a.final_score or 0,
+                            'submitted_word': a.submitted_word or '',
+                            'suggested_price': a.suggested_price or 0,
+                            'calculated_price': a.calculated_price or 0,
+                            'is_winner': is_win
+                        }
+                        rankings.append(item_data)
+                        if is_win:
+                            calculated_winners.append(item_data)
+
+                    if calculated_winners and not winners:
+                        winners = calculated_winners
 
                     db.session.commit()
                     try:
@@ -426,11 +459,27 @@ def register_socket_events(socketio):
             db.session.rollback()
             print(f"⚠️ [Socket خطأ حفظ الفائزين] {e}", flush=True)
 
-        emit('winners_announced', {
+        top_winner = None
+        if winners and len(winners) > 0:
+            top_winner = winners[0]
+        elif rankings and len(rankings) > 0:
+            top_winner = rankings[0]
+
+        win_payload = {
             'room_code': room_code,
             'winners': winners,
+            'winner': top_winner,
+            'rankings': rankings if 'rankings' in locals() and rankings else winners,
+            'highest_score': highest_score if 'highest_score' in locals() else (top_winner.get('final_score', 0) if isinstance(top_winner, dict) else 0),
+            'total_players': len(rankings) if 'rankings' in locals() and rankings else len(winners),
             'announced_at': datetime.now(UTC).isoformat()
-        }, to=room_code)
+        }
+
+        emit('winners_announced', win_payload, to=room_code)
+        emit('winners_announced', win_payload, to='global_projector_channel')
+        socketio.emit('winners_announced', win_payload, to=room_code)
+        socketio.emit('winners_announced', win_payload)
+        print(f"👑 [Socket بث الفائزين] تم إرسال إعلان الفوز والترتيب لكافة هواتف المتسابقين في الغرفة {room_code}", flush=True)
 
     # حالة ملء الشاشة للمسلاط على مستوى الخادم
     _stage_fs_active = [False]
@@ -624,6 +673,57 @@ def register_socket_events(socketio):
         # 4. بث شامل ومباشر عبر socketio.emit لضمان وصول الأمر لكافة المتصفحات المفتوحة
         socketio.emit('display_control_command', msg)
         socketio.emit('dashboard_control_command', msg)
+
+        # إذا كان الأمر إعلان الفائزين، نقوم باسترجاع وبث نتائج الفائزين لهواتف المتسابقين فورياً
+        if command in ('announce_winners', 'dashboard_announce_winners', 'gallery_declare_final_winner'):
+            try:
+                target_code = room_code if (room_code and room_code != 'GLOBAL') else ''
+                if not target_code and isinstance(payload, dict):
+                    target_code = str(payload.get('room_code', '')).strip().upper()
+                if target_code:
+                    room = Room.query.filter_by(room_code=target_code).first()
+                    if room:
+                        answers = Answer.query.filter(
+                            (Answer.game_id == room.id) | (Answer.room_code == room.room_code)
+                        ).order_by(Answer.final_score.desc()).all()
+                        if answers:
+                            sorted_answers = sorted(answers, key=lambda x: x.final_score or 0, reverse=True)
+                            highest_score = sorted_answers[0].final_score or 0
+                            winners = []
+                            rankings = []
+                            for r_idx, a in enumerate(sorted_answers, start=1):
+                                p_name = a.player.name if a.player else 'غير معروف'
+                                is_win = (highest_score > 0 and a.final_score == highest_score) or a.is_winner
+                                item = {
+                                    'player_name': p_name,
+                                    'rank': a.player_rank or r_idx,
+                                    'player_rank': a.player_rank or r_idx,
+                                    'final_score': a.final_score or 0,
+                                    'score': a.final_score or 0,
+                                    'submitted_word': a.submitted_word or '',
+                                    'suggested_price': a.suggested_price or 0,
+                                    'calculated_price': a.calculated_price or 0,
+                                    'is_winner': bool(is_win)
+                                }
+                                rankings.append(item)
+                                if is_win:
+                                    winners.append(item)
+
+                            top_w = winners[0] if winners else (rankings[0] if rankings else None)
+                            w_payload = {
+                                'room_code': target_code,
+                                'winners': winners,
+                                'winner': top_w,
+                                'rankings': rankings,
+                                'highest_score': highest_score,
+                                'total_players': len(rankings),
+                                'announced_at': datetime.now(UTC).isoformat()
+                            }
+                            socketio.emit('winners_announced', w_payload, to=target_code)
+                            socketio.emit('winners_announced', w_payload, to='global_projector_channel')
+                            socketio.emit('winners_announced', w_payload)
+            except Exception as e_cmd_w:
+                print(f"⚠️ [Display Control Winner Broadcast Warning]: {e_cmd_w}", flush=True)
 
     @socketio.on('stage_fullscreen_changed')
     def handle_stage_fullscreen_changed(data):
