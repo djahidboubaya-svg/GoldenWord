@@ -167,24 +167,52 @@ class GameSoundFX {
         return this.muted;
     }
 
-    // 12. موسيقى هادئة وتشويقية للتفكير والتركيز في القسم (Ambient Thinking Music)
-    startAmbientMusic() {
+    // 12. موسيقى هادئة وتشويقية للتفكير والتركيز في القسم (Ambient Thinking & Theme Music)
+    startAmbientMusic(track = 'goldenword') {
         if (this.muted) return;
         this.init();
-        if (this.ambientPlaying) return;
+
+        const trackLower = String(track || 'goldenword').toLowerCase();
+        let targetFile = 'goldenword.mp3';
+        if (trackLower.includes('primot')) {
+            targetFile = 'primot.mp3';
+        } else if (trackLower.includes('suspense')) {
+            targetFile = 'suspense.mp3';
+        } else {
+            targetFile = 'goldenword.mp3';
+        }
+
+        // إذا كان ملف صوتي قيد التشغيل، نوقفه لتشغيل المقطع المختار
+        if (this.bgAudio) {
+            try {
+                this.bgAudio.pause();
+                this.bgAudio.currentTime = 0;
+            } catch(e) {}
+        }
+
         this.ambientPlaying = true;
+        this.currentTrackName = targetFile.replace('.mp3', '');
 
         try {
-            if (!this.bgAudio) {
-                this.bgAudio = new Audio('/static/audio/suspense.mp3');
-                this.bgAudio.loop = true;
-                this.bgAudio.volume = 0.28;
-            }
+            this.bgAudio = new Audio(`/static/audio/${targetFile}`);
+            this.bgAudio.loop = true;
+            this.bgAudio.volume = 0.50;
+
             const promise = this.bgAudio.play();
             if (promise !== undefined) {
                 promise.catch(err => {
-                    console.log("Audio file autoplay fallback to synth:", err);
-                    this.startSynthAmbientMusic();
+                    console.log("Audio file autoplay/source fallback, trying /audio/:", err);
+                    try {
+                        this.bgAudio = new Audio(`/audio/${targetFile}`);
+                        this.bgAudio.loop = true;
+                        this.bgAudio.volume = 0.50;
+                        this.bgAudio.play().catch(e2 => {
+                            console.log("Audio fallback to synth:", e2);
+                            this.startSynthAmbientMusic();
+                        });
+                    } catch(e3) {
+                        this.startSynthAmbientMusic();
+                    }
                 });
             }
         } catch (e) {
@@ -206,14 +234,18 @@ class GameSoundFX {
         }
     }
 
-    toggleAmbientMusic() {
+    toggleAmbientMusic(track = 'goldenword') {
         if (this.ambientPlaying) {
             this.stopAmbientMusic();
             return false;
         } else {
-            this.startAmbientMusic();
+            this.startAmbientMusic(track);
             return true;
         }
+    }
+
+    playMusicTrack(trackName) {
+        this.startAmbientMusic(trackName);
     }
 
     startSynthAmbientMusic() {

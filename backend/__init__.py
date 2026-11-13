@@ -493,6 +493,22 @@ def create_app(config_class=Config):
         """تقديم الملفات الثابتة كالحروف والأيقونات"""
         return send_from_directory(config_class.STATIC_FOLDER, filename)
 
+    @app.route('/audio/<path:filename>')
+    def serve_audio(filename):
+        """تقديم الملفات الصوتية مباشرة من مجلد الصوتيات أو القوالب"""
+        audio_dir = os.path.join(config_class.STATIC_FOLDER, 'audio')
+        if os.path.exists(os.path.join(audio_dir, filename)):
+            return send_from_directory(audio_dir, filename)
+        templates_dir = config_class.TEMPLATE_FOLDER
+        if os.path.exists(os.path.join(templates_dir, filename)):
+            return send_from_directory(templates_dir, filename)
+        return send_from_directory(config_class.STATIC_FOLDER, filename)
+
+    @app.route('/templates/<path:filename>')
+    def serve_template_file(filename):
+        """تقديم الملفات الموضوعة في مجلد templates كالملفات الصوتية"""
+        return send_from_directory(config_class.TEMPLATE_FOLDER, filename)
+
 
     # معالجات الأخطاء الموحدة
     @app.errorhandler(404)

@@ -1754,15 +1754,26 @@
                     break;
                 case 'toggle_music':
                     if (window.gameSound) {
-                        const isPlaying = window.gameSound.toggleAmbientMusic();
-                        showStageMarqueeAlert(isPlaying ? '🎵 تم تشغيل الموسيقى الهادئة للتفكير...' : '⏸️ تم إيقاف الموسيقى');
+                        const track = (payload && payload.track) ? payload.track : 'goldenword';
+                        const isPlaying = window.gameSound.toggleAmbientMusic(track);
+                        const trackTitle = (track === 'primot') ? 'موسيقى التشويق (Primot)' : 'شارة الكلمة الذهبية (Golden Word)';
+                        showStageMarqueeAlert(isPlaying ? `🎵 تم تشغيل: ${trackTitle}` : '⏸️ تم إيقاف الموسيقى');
                     }
                     break;
                 case 'start_music':
-                    if (window.gameSound) window.gameSound.startAmbientMusic();
+                case 'play_music':
+                    if (window.gameSound) {
+                        const track = (payload && payload.track) ? payload.track : 'goldenword';
+                        window.gameSound.startAmbientMusic(track);
+                        const trackTitle = (track === 'primot') ? 'موسيقى التشويق (Primot)' : 'شارة الكلمة الذهبية (Golden Word)';
+                        showStageMarqueeAlert(`🎵 تم تشغيل: ${trackTitle}`);
+                    }
                     break;
                 case 'stop_music':
-                    if (window.gameSound) window.gameSound.stopAmbientMusic();
+                    if (window.gameSound) {
+                        window.gameSound.stopAmbientMusic();
+                        showStageMarqueeAlert('⏸️ تم إيقاف الموسيقى');
+                    }
                     break;
             }
         }
