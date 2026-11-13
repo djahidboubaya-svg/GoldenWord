@@ -1601,7 +1601,32 @@
         // =====================================================================
         // 5. استقبال أوامر التحكم المباشرة من ريموت الأستاذ في شاشة المسلاط
         // =====================================================================
+        let lastStageCmdFingerprint = '';
+        let lastStageCmdTimestamp = 0;
+        let lastStageMusicCommandTime = 0;
+
         function handleStageIncomingCommand(data) {
+            if (!data) return;
+            const cmd = data.command;
+            const payload = data.payload || {};
+            const now = Date.now();
+
+            // حارس منع تكرار الأوامر (Deduplication Guard) لمنع أي تداخل أو تنفيذ مزدوج
+            const cmdFingerprint = `${cmd}_${payload.track || ''}_${payload.mode || ''}_${data.timestamp || ''}`;
+            if (cmdFingerprint === lastStageCmdFingerprint && (now - lastStageCmdTimestamp < 450)) {
+                return;
+            }
+            lastStageCmdFingerprint = cmdFingerprint;
+            lastStageCmdTimestamp = now;
+
+            // حماية خاصة بأوامر الصوت لتفادي الفوضى والتداخل الصوتي
+            if (cmd === 'start_music' || cmd === 'play_music' || cmd === 'stop_music' || cmd === 'toggle_music') {
+                if (now - lastStageMusicCommandTime < 400) {
+                    return;
+                }
+                lastStageMusicCommandTime = now;
+            }
+
             console.log("📺 أمر تحكم مباشر من ريموت الأستاذ للمسلاط:", data);
             const cmd = data.command;
             const payload = data.payload || {};
@@ -1755,31 +1780,31 @@
                 case 'toggle_music':
                     if (window.gameSound) {
                         const track = (payload && payload.track) ? payload.track : 'goldenword';
-                        const isPlaying = window.gameSound.toggleAmbientMusic(track);
+                        const isPlaying = window.gameSound.toggleAmbientMusic(track, { fadeDuration: 1000, fadeInDuration: 400 });
                         const trackTitle = (track === 'primot') ? 'موسيقى التشويق (Primot)' : 'شارة الكلمة الذهبية (Golden Word)';
-                        showStageMarqueeAlert(isPlaying ? `🎵 تم تشغيل: ${trackTitle}` : '⏸️ تم إيقاف الموسيقى');
+                        showStageMarqueeAlert(isPlaying ? `🎵 تم تشغيل: ${trackTitle}` : '🔇 تم إيقاف الموسيقى (تلاشٍ تدريجي)');
                     }
                     break;
                 case 'start_music':
                 case 'play_music':
                     if (window.gameSound) {
                         const track = (payload && payload.track) ? payload.track : 'goldenword';
-                        window.gameSound.startAmbientMusic(track);
+                        window.gameSound.startAmbientMusic(track, { fadeInDuration: 400, volume: 0.50 });
                         const trackTitle = (track === 'primot') ? 'موسيقى التشويق (Primot)' : 'شارة الكلمة الذهبية (Golden Word)';
                         showStageMarqueeAlert(`🎵 تم تشغيل: ${trackTitle}`);
                     }
                     break;
                 case 'stop_music':
                     if (window.gameSound) {
-                        window.gameSound.stopAmbientMusic();
-                        showStageMarqueeAlert('⏸️ تم إيقاف الموسيقى');
+                        window.gameSound.stopAmbientMusic({ fadeDuration: 1000 });
+                        showStageMarqueeAlert('🔇 تم إيقاف الموسيقى (تلاشٍ تدريجي)');
                     }
                     break;
             }
         }
 
+        // الاستماع لأوامر المسلاط عبر قناة display_control_command المخصصة حصراً
         socket.on('display_control_command', handleStageIncomingCommand);
-        socket.on('dashboard_control_command', handleStageIncomingCommand);
 
         // دوال التحكم بأوضاع العرض على المسلاط
         let stageQrCodeInstance = null;

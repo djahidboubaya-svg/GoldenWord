@@ -3872,14 +3872,14 @@
 
     <!-- نافذة اختيار المقطع الموسيقي للتشغيل على المسلاط -->
     <div class="modal-overlay" id="musicTrackModal" onclick="if(event.target===this) closeMusicSelectorModal()">
-        <div class="modal-box" style="max-width: 370px; text-align: center; border: 2px solid rgba(255, 215, 0, 0.45); border-radius: 22px; background: linear-gradient(150deg, #1e293b, #0f172a); box-shadow: 0 20px 45px rgba(0,0,0,0.85), 0 0 30px rgba(255,215,0,0.25); padding: 22px 18px;">
+        <div class="modal-box" style="max-width: 380px; text-align: center; border: 2px solid rgba(255, 215, 0, 0.45); border-radius: 22px; background: linear-gradient(150deg, #1e293b, #0f172a); box-shadow: 0 20px 45px rgba(0,0,0,0.85), 0 0 30px rgba(255,215,0,0.25); padding: 22px 18px;">
             <div style="font-size: 2.2rem; margin-bottom: 4px;">🎵</div>
-            <h3 style="font-family: 'Cairo', sans-serif; color: #ffd700; font-size: 1.25rem; margin-bottom: 4px;">تشغيل الموسيقى التفاعلية</h3>
-            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px;">اختر المقطع الصوتي لبثه عبر المسلاط وشاشة العرض:</p>
+            <h3 style="font-family: 'Cairo', sans-serif; color: #ffd700; font-size: 1.25rem; margin-bottom: 4px;">الموسيقى التفاعلية للمسرح</h3>
+            <p style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px;">البث الصوتي يتم مباشرة عبر شاشة المسلاط في القاعة:</p>
 
-            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px;">
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px;">
                 <!-- المقطع 1: شارة الكلمة الذهبية -->
-                <button type="button" class="music-track-card" onclick="playSelectedMusicTrack('goldenword')" style="background: linear-gradient(135deg, rgba(255,215,0,0.18), rgba(245,158,11,0.08)); border: 2px solid #ffd700; border-radius: 14px; padding: 14px 16px; text-align: right; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s; width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                <button type="button" class="music-track-card" id="btnModalTrackGoldenword" onclick="playSelectedMusicTrack('goldenword')" style="background: linear-gradient(135deg, rgba(255,215,0,0.18), rgba(245,158,11,0.08)); border: 2px solid #ffd700; border-radius: 14px; padding: 14px 16px; text-align: right; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s; width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <span style="font-size: 1.8rem;">🌟</span>
                         <div>
@@ -3887,11 +3887,11 @@
                             <div style="font-size: 0.78rem; color: #cbd5e1; margin-top: 2px;">المقطع الرسمي وشارة البرنامج التلفزيوني</div>
                         </div>
                     </div>
-                    <span style="font-size: 1.1rem; color: #ffd700; font-weight: bold; background: rgba(255,215,0,0.15); padding: 6px 12px; border-radius: 8px;">تشغيل ▶</span>
+                    <span id="badgeModalTrackGoldenword" style="font-size: 0.95rem; color: #ffd700; font-weight: bold; background: rgba(255,215,0,0.15); padding: 6px 12px; border-radius: 8px;">تشغيل ▶</span>
                 </button>
 
                 <!-- المقطع 2: موسيقى الحماس والتشويق -->
-                <button type="button" class="music-track-card" onclick="playSelectedMusicTrack('primot')" style="background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(14,165,233,0.08)); border: 2px solid #38bdf8; border-radius: 14px; padding: 14px 16px; text-align: right; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s; width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                <button type="button" class="music-track-card" id="btnModalTrackPrimot" onclick="playSelectedMusicTrack('primot')" style="background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(14,165,233,0.08)); border: 2px solid #38bdf8; border-radius: 14px; padding: 14px 16px; text-align: right; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s; width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <span style="font-size: 1.8rem;">⚡</span>
                         <div>
@@ -3899,12 +3899,18 @@
                             <div style="font-size: 0.78rem; color: #cbd5e1; margin-top: 2px;">لحن التفكير السريع والعد التنازلي الحماسي</div>
                         </div>
                     </div>
-                    <span style="font-size: 1.1rem; color: #38bdf8; font-weight: bold; background: rgba(56,189,248,0.15); padding: 6px 12px; border-radius: 8px;">تشغيل ▶</span>
+                    <span id="badgeModalTrackPrimot" style="font-size: 0.95rem; color: #38bdf8; font-weight: bold; background: rgba(56,189,248,0.15); padding: 6px 12px; border-radius: 8px;">تشغيل ▶</span>
+                </button>
+
+                <!-- زر الإيقاف الاحترافي المباشر بتلاشٍ هادئ -->
+                <button type="button" id="btnModalStopMusic" onclick="stopAmbientMusicRemote(true)" style="display: none; background: linear-gradient(135deg, rgba(239,68,68,0.25), rgba(185,28,28,0.15)); border: 2px solid #ef4444; border-radius: 14px; padding: 13px 16px; color: #fca5a5; font-weight: 800; cursor: pointer; align-items: center; justify-content: center; gap: 10px; width: 100%; font-size: 1rem; box-shadow: 0 4px 14px rgba(239,68,68,0.25); transition: all 0.2s;">
+                    <span style="font-size: 1.25rem;">⏹️</span>
+                    <span>إيقاف تشغيل الموسيقى (تلاشٍ هادئ)</span>
                 </button>
             </div>
 
             <button type="button" onclick="closeMusicSelectorModal()" style="padding: 10px 20px; background: rgba(255,255,255,0.1); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem;">
-                إلغاء ✕
+                إغلاق ✕
             </button>
         </div>
     </div>
@@ -4578,22 +4584,95 @@
         }
 
         // =====================================================================
-        // إدارة الموسيقى التفاعلية للمسرح (اختيار المقطع + إيقاف وتشغيل مرن)
+        // إدارة الموسيقى التفاعلية للمسرح (تحكم احترافي مزامن مع المسلاط)
         // =====================================================================
         let currentMusicTrack = 'goldenword';
 
+        function updateRemoteMusicUI(isActive, trackKey = null) {
+            isAmbientMusicActive = !!isActive;
+            if (trackKey) currentMusicTrack = trackKey;
+
+            const btn = document.getElementById('btnAmbientMusic');
+            const icon = document.getElementById('musicIcon');
+            const text = document.getElementById('musicText');
+            const bars = document.querySelector('#btnAmbientMusic .music-bars');
+
+            if (isAmbientMusicActive) {
+                if (btn) btn.classList.add('active');
+                if (icon) icon.innerText = '🔊';
+                const shortTitle = (currentMusicTrack === 'primot') ? 'تشويق 🔊' : 'الكلمة الذهبية 🔊';
+                if (text) text.innerText = shortTitle;
+                if (bars) bars.style.display = 'flex';
+            } else {
+                if (btn) btn.classList.remove('active');
+                if (icon) icon.innerText = '🎵';
+                if (text) text.innerText = 'موسيقى';
+                if (bars) bars.style.display = 'none';
+            }
+
+            // تحديث بطاقات النافذة إذا كانت مفتوحة
+            updateModalMusicCards();
+        }
+
+        function updateModalMusicCards() {
+            const stopBtn = document.getElementById('btnModalStopMusic');
+            const badgeGold = document.getElementById('badgeModalTrackGoldenword');
+            const badgePrimot = document.getElementById('badgeModalTrackPrimot');
+            const cardGold = document.getElementById('btnModalTrackGoldenword');
+            const cardPrimot = document.getElementById('btnModalTrackPrimot');
+
+            if (stopBtn) {
+                stopBtn.style.display = isAmbientMusicActive ? 'flex' : 'none';
+            }
+
+            if (badgeGold) {
+                if (isAmbientMusicActive && currentMusicTrack === 'goldenword') {
+                    badgeGold.innerHTML = 'قيد البث 🔊';
+                    badgeGold.style.background = '#22c55e';
+                    badgeGold.style.color = '#fff';
+                    if (cardGold) cardGold.style.borderColor = '#22c55e';
+                } else {
+                    badgeGold.innerHTML = 'تشغيل ▶';
+                    badgeGold.style.background = 'rgba(255,215,0,0.15)';
+                    badgeGold.style.color = '#ffd700';
+                    if (cardGold) cardGold.style.borderColor = '#ffd700';
+                }
+            }
+
+            if (badgePrimot) {
+                if (isAmbientMusicActive && currentMusicTrack === 'primot') {
+                    badgePrimot.innerHTML = 'قيد البث 🔊';
+                    badgePrimot.style.background = '#22c55e';
+                    badgePrimot.style.color = '#fff';
+                    if (cardPrimot) cardPrimot.style.borderColor = '#22c55e';
+                } else {
+                    badgePrimot.innerHTML = 'تشغيل ▶';
+                    badgePrimot.style.background = 'rgba(56,189,248,0.15)';
+                    badgePrimot.style.color = '#38bdf8';
+                    if (cardPrimot) cardPrimot.style.borderColor = '#38bdf8';
+                }
+            }
+        }
+
+        let lastRemoteMusicActionTime = 0;
+
         function toggleAmbientMusicRemote() {
             triggerHaptic();
+            const now = Date.now();
+            if (now - lastRemoteMusicActionTime < 450) return;
+            lastRemoteMusicActionTime = now;
+
             if (isAmbientMusicActive) {
-                // إذا كانت الموسيقى تعمل حالياً: الضغط في المرة الموالية يوقفها فوراً
-                stopAmbientMusicRemote();
+                // إذا كانت الموسيقى تعمل حالياً: الضغط في المرة الموالية يوقفها فوراً بتلاشٍ تدريجي هادئ
+                stopAmbientMusicRemote(false);
             } else {
-                // إذا كانت متوقفة: الضغط يفتح نافذة الاختيار لاختيار أحد المقطعين
+                // إذا كانت متوقفة: يفتح نافذة الاختيار لاختيار أحد المقطعين
                 openMusicSelectorModal();
             }
         }
 
         function openMusicSelectorModal() {
+            updateModalMusicCards();
             const modal = document.getElementById('musicTrackModal');
             if (modal) modal.style.display = 'flex';
         }
@@ -4605,57 +4684,49 @@
 
         function playSelectedMusicTrack(trackKey) {
             triggerHaptic();
+            const now = Date.now();
+            if (now - lastRemoteMusicActionTime < 450) return;
+            lastRemoteMusicActionTime = now;
+
             closeMusicSelectorModal();
 
             currentMusicTrack = trackKey;
-            isAmbientMusicActive = true;
+            updateRemoteMusicUI(true, trackKey);
 
             // إرسال أمر التشغيل للمسلاط مع اسم المقطع المختار
             sendStageCommand('start_music', { track: trackKey, active: true });
 
-            // تشغيل محلي بالريموت أيضاً إن أمكن
-            if (sound && sound.startAmbientMusic) {
-                try { sound.startAmbientMusic(trackKey); } catch(e) {}
-            }
-
-            // تحديث واجهة زر الموسيقى على الريموت
-            if (btnAmbientMusic) btnAmbientMusic.classList.add('active');
-            if (musicIcon) musicIcon.innerText = '🔊';
-            const trackShortTitle = (trackKey === 'primot') ? 'تشويق 🔊' : 'الكلمة الذهبية 🔊';
-            if (musicText) musicText.innerText = trackShortTitle;
-
-            const musicBars = document.querySelector('#btnAmbientMusic .music-bars');
-            if (musicBars) musicBars.style.display = 'flex';
-
             const toastMsg = (trackKey === 'primot')
-                ? '⚡ تم تشغيل: موسيقى الحماس والتشويق (Primot)'
-                : '🌟 تم تشغيل: شارة الكلمة الذهبية (Golden Word)';
+                ? '⚡ تم بدء بث: موسيقى الحماس والتشويق عبر المسلاط'
+                : '🌟 تم بدء بث: شارة الكلمة الذهبية عبر المسلاط';
             showStageToast(toastMsg);
             if (sound && sound.playClick) sound.playClick();
         }
 
-        function stopAmbientMusicRemote() {
+        function stopAmbientMusicRemote(fromModal = false) {
             triggerHaptic();
-            isAmbientMusicActive = false;
+            const now = Date.now();
+            if (now - lastRemoteMusicActionTime < 450) return;
+            lastRemoteMusicActionTime = now;
 
-            // إرسال أمر الإيقاف للمسلاط
-            sendStageCommand('stop_music', { active: false });
+            if (fromModal) closeMusicSelectorModal();
 
-            // إيقاف محلي بالريموت أيضاً
-            if (sound && sound.stopAmbientMusic) {
-                try { sound.stopAmbientMusic(); } catch(e) {}
-            }
+            // مؤشر إيقاف تدريجي سلس (Fade-Out)
+            const text = document.getElementById('musicText');
+            const icon = document.getElementById('musicIcon');
+            if (icon) icon.innerText = '⏳';
+            if (text) text.innerText = 'تلاشٍ هادئ...';
 
-            // تحديث واجهة زر الموسيقى على الريموت للوضع الهادئ
-            if (btnAmbientMusic) btnAmbientMusic.classList.remove('active');
-            if (musicIcon) musicIcon.innerText = '🎵';
-            if (musicText) musicText.innerText = 'موسيقى';
+            // إرسال أمر الإيقاف الاحترافي للمسلاط
+            sendStageCommand('stop_music', { active: false, fadeDuration: 1000 });
 
-            const musicBars = document.querySelector('#btnAmbientMusic .music-bars');
-            if (musicBars) musicBars.style.display = 'none';
-
-            showStageToast('🔇 تم إيقاف تشغيل الموسيقى');
+            showStageToast('🔇 تم إيقاف الموسيقى بتلاشٍ هادئ');
             if (sound && sound.playClick) sound.playClick();
+
+            // العودة لوضع السكون بعد اكتمال ثانية التلاشي
+            setTimeout(() => {
+                updateRemoteMusicUI(false);
+            }, 1000);
         }
 
         // =====================================================================
@@ -5993,6 +6064,10 @@
                 } else if (p.status === 'winner') {
                     updateScreenMirror('👑 منصة تتويج الفائز النهائي بالمسابقة', 'winner');
                 }
+            } else if (cmd === 'start_music' || cmd === 'play_music') {
+                updateRemoteMusicUI(true, payload.track);
+            } else if (cmd === 'stop_music') {
+                updateRemoteMusicUI(false);
             } else if (cmd === 'wheel_state_changed') {
                 updateWheelButtonsState(payload.spinning, payload.stopping, payload.winner);
             } else if (cmd === 'set_mode') {
@@ -6134,6 +6209,15 @@
                     syncText.innerText = 'اللوحة متصلة بنجاح 🟢';
                     setTimeout(() => { syncText.innerText = 'متصل باللوحة 📡'; }, 3000);
                 }
+            }
+        });
+
+        socket.on('stage_music_status', (data) => {
+            if (!data) return;
+            if (data.is_playing) {
+                updateRemoteMusicUI(true, data.track);
+            } else {
+                updateRemoteMusicUI(false);
             }
         });
 

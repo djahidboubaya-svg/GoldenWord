@@ -657,22 +657,30 @@ def register_socket_events(socketio):
             action = payload.get('state', 'toggle')
             trigger_windows_fullscreen(action)
 
-        # 1. إرسال إلى غرفة المسابقة المحددة
-        if room_code and room_code != 'GLOBAL':
-            emit('display_control_command', msg, to=room_code)
-            emit('dashboard_control_command', msg, to=room_code)
-
-        # 2. إرسال إلى القناة العامة للمسلاط لضمان وصول الأمر حتى لو كانت الشاشة بدون كود محدد
-        emit('display_control_command', msg, to='global_projector_channel')
-        emit('dashboard_control_command', msg, to='global_projector_channel')
-
-        # 3. بث عام لجميع شاشات العرض ولوحات التحكم المتصلة بالخادم عبر emit
-        emit('display_control_command', msg, broadcast=True)
-        emit('dashboard_control_command', msg, broadcast=True)
-
-        # 4. بث شامل ومباشر عبر socketio.emit لضمان وصول الأمر لكافة المتصفحات المفتوحة
+        # بث مركزي وموحد لجميع شاشات العرض ولوحات التحكم المتصلة (مرة واحدة فقط لمنع التكرار والفوضى الصوتية)
         socketio.emit('display_control_command', msg)
         socketio.emit('dashboard_control_command', msg)
+
+        # 5. بث وتتبع حالة الموسيقى للمسلاط ولكافة الريموتات المتصلة لضمان التزامن الكامل
+        if command in ('start_music', 'play_music'):
+            track = str(payload.get('track', 'goldenword')).strip()
+            title = 'موسيقى التشويق (Primot)' if 'primot' in track.lower() else 'شارة الكلمة الذهبية'
+            music_status = {
+                'is_playing': True,
+                'track': track,
+                'track_title': title,
+                'timestamp': datetime.now(UTC).isoformat()
+            }
+            socketio.emit('stage_music_status', music_status)
+        elif command in ('stop_music', 'music_stop'):
+            music_status = {
+                'is_playing': False,
+                'track': None,
+                'track_title': '',
+                'fade_out': True,
+                'timestamp': datetime.now(UTC).isoformat()
+            }
+            socketio.emit('stage_music_status', music_status)
 
         # إذا كان الأمر إعلان الفائزين، نقوم باسترجاع وبث نتائج الفائزين لهواتف المتسابقين فورياً
         if command in ('announce_winners', 'dashboard_announce_winners', 'gallery_declare_final_winner'):
@@ -736,10 +744,6 @@ def register_socket_events(socketio):
             'room_code': room_code,
             'timestamp': datetime.now(UTC).isoformat()
         }
-        if room_code and room_code != 'GLOBAL':
-            emit('stage_fullscreen_status', msg, to=room_code)
-        emit('stage_fullscreen_status', msg, to='global_projector_channel')
-        emit('stage_fullscreen_status', msg, broadcast=True)
         socketio.emit('stage_fullscreen_status', msg)
 
     @socketio.on('host_dashboard_control')
@@ -761,16 +765,7 @@ def register_socket_events(socketio):
 
         print(f"🏛️ [ريموت الأستاذ] أمر تسيير لوحة المؤسسة: {command} | غرفة: {room_code}", flush=True)
 
-        if room_code and room_code != 'GLOBAL':
-            emit('dashboard_control_command', msg, to=room_code)
-            emit('display_control_command', msg, to=room_code)
-
-        emit('dashboard_control_command', msg, to='global_projector_channel')
-        emit('display_control_command', msg, to='global_projector_channel')
-
-        emit('dashboard_control_command', msg, broadcast=True)
-        emit('display_control_command', msg, broadcast=True)
-
+        # بث مركزي وموحد لجميع شاشات العرض واللوحات المتصلة (مرة واحدة فقط لمنع التكرار)
         socketio.emit('dashboard_control_command', msg)
         socketio.emit('display_control_command', msg)
 

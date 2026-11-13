@@ -102,6 +102,7 @@ class GameSoundFX {
     // 7. لحن إعلان الفائز والتتويج (Fanfare)
     playWinnerFanfare() {
         if (this.muted) return;
+        try { this.stopAmbientMusic({ fadeDuration: 600 }); } catch(e) {}
         const melody = [
             { f: 523.25, d: 0.18, t: 0 },
             { f: 523.25, d: 0.18, t: 160 },
@@ -167,10 +168,33 @@ class GameSoundFX {
         return this.muted;
     }
 
-    // 12. موسيقى هادئة وتشويقية للتفكير والتركيز في القسم (Ambient Thinking & Theme Music)
-    startAmbientMusic(track = 'goldenword') {
+    // =========================================================================
+    // 12. محرك الموسيقى التفاعلية الاحترافي المانع للتداخل والفوضى
+    // مشغل صوتي مفرد (Single Player Instance) مع Fade-Out تدريجي ومقاوم للتكرار
+    // =========================================================================
+
+    initMusicEngine() {
+        if (!this.fadeTimers) {
+            this.fadeTimers = [];
+        }
+        if (!this.ambientPlayer) {
+            this.ambientPlayer = new Audio();
+            this.ambientPlayer.loop = true;
+            this.ambientPlayer.preload = 'auto';
+        }
+    }
+
+    clearFadeTimers() {
+        if (this.fadeTimers && this.fadeTimers.length > 0) {
+            this.fadeTimers.forEach(t => clearInterval(t));
+            this.fadeTimers = [];
+        }
+    }
+
+    startAmbientMusic(track = 'goldenword', options = {}) {
         if (this.muted) return;
         this.init();
+        this.initMusicEngine();
 
         const trackLower = String(track || 'goldenword').toLowerCase();
         let targetFile = 'goldenword.mp3';
@@ -182,84 +206,206 @@ class GameSoundFX {
             targetFile = 'goldenword.mp3';
         }
 
-        // إذا كان ملف صوتي قيد التشغيل، نوقفه لتشغيل المقطع المختار
-        if (this.bgAudio) {
-            try {
-                this.bgAudio.pause();
-                this.bgAudio.currentTime = 0;
-            } catch(e) {}
+        const targetVolume = (typeof options.volume === 'number') ? options.volume : 0.50;
+        const fadeInDuration = (typeof options.fadeInDuration === 'number') ? options.fadeInDuration : 400;
+        const trackCleanName = targetFile.replace('.mp3', '');
+
+        // حماية حاسمة من التكرار: إذا كان نفس المقطع يعمل حالياً ولم يتوقف، نتركه يعمل دون أي إعادة أو تداخل
+        if (this.ambientPlaying && this.ambientPlayer && this.currentTrackName === trackCleanName && !this.ambientPlayer.paused) {
+            return;
         }
 
+        // إيقاف أي موقتات تلاشٍ أو تشغيل سابق فوراً قبل البدء في المقطع الجديد
+        this.clearFadeTimers();
+        this.stopAllActiveMedia(false);
+
         this.ambientPlaying = true;
-        this.currentTrackName = targetFile.replace('.mp3', '');
+        this.isFadingOut = false;
+        this.currentTrackName = trackCleanName;
+
+        const player = this.ambientPlayer;
+        player.src = `/static/audio/${targetFile}`;
+        player.loop = true;
+        player.volume = 0.01; // يبدأ منخفضاً للتلاشي التصاعدي السلس Fade-in
 
         try {
-            this.bgAudio = new Audio(`/static/audio/${targetFile}`);
-            this.bgAudio.loop = true;
-            this.bgAudio.volume = 0.50;
+            const playPromise = player.play();
+            this.currentPlayPromise = playPromise;
 
-            const promise = this.bgAudio.play();
-            if (promise !== undefined) {
-                promise.catch(err => {
-                    console.log("Audio file autoplay/source fallback, trying /audio/:", err);
-                    try {
-                        this.bgAudio = new Audio(`/audio/${targetFile}`);
-                        this.bgAudio.loop = true;
-                        this.bgAudio.volume = 0.50;
-                        this.bgAudio.play().catch(e2 => {
-                            console.log("Audio fallback to synth:", e2);
-                            this.startSynthAmbientMusic();
-                        });
-                    } catch(e3) {
-                        this.startSynthAmbientMusic();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    // إذا طلب المستخدم الإيقاف أثناء فترة التحميل، نوقفه فوراً
+                    if (!this.ambientPlaying) {
+                        try {
+                            player.pause();
+                            player.currentTime = 0;
+                        } catch(e) {}
+                        return;
                     }
+                    // تلاشٍ تصاعدي ناعم لمنع الصدمات الصوتية
+                    this.fadeAudio(player, 0.01, targetVolume, fadeInDuration);
+                }).catch(err => {
+                    console.log("Audio /static/ fallback, trying /audio/:", err);
+                    if (!this.ambientPlaying) return;
+                    try {
+                        player.src = `/audio/${targetFile}`;
+                        player.volume = targetVolume;
+                        player.play().catch(e2 => {
+                            console.warn("Audio playback not allowed without user interaction:", e2);
+                        });
+                    } catch(e3) {}
                 });
             }
         } catch (e) {
-            this.startSynthAmbientMusic();
+            console.warn("Ambient music play error:", e);
         }
     }
 
-    stopAmbientMusic() {
+    /**
+     * إيقاف الموسيقى بطريقة احترافية بتلاشٍ صوتي تدريجي (Smooth Fade-Out)
+     * يمنع التداخل نهائياً ويوقف أي أصوات أخرى نشطة في الصفحة
+     * @param {Object} options - إعدادات الإيقاف:
+     *   fadeDuration: مدة التلاشي بالمللي ثانية (الافتراضي: 1000ms = ثانية واحدة)
+     *   immediate: إيقاف فوري بدون تلاشٍ
+     *   callback: دالة تُنفذ بعد اكتمال التلاشي والإيقاف
+     */
+    stopAmbientMusic(options = {}) {
         this.ambientPlaying = false;
-        if (this.bgAudio) {
-            try {
-                this.bgAudio.pause();
-                this.bgAudio.currentTime = 0;
-            } catch (e) {}
-        }
+        this.initMusicEngine();
+        this.clearFadeTimers();
+
         if (this.synthMusicInterval) {
             clearInterval(this.synthMusicInterval);
             this.synthMusicInterval = null;
         }
+
+        const immediate = (options && options.immediate === true);
+        const fadeDuration = (options && typeof options.fadeDuration === 'number') ? options.fadeDuration : 1000;
+        const callback = (options && typeof options.callback === 'function') ? options.callback : null;
+
+        const player = this.ambientPlayer;
+        if (!player) {
+            this.stopAllActiveMedia(true);
+            if (callback) callback();
+            return;
+        }
+
+        if (immediate || player.paused) {
+            this.stopAllActiveMedia(true);
+            if (callback) callback();
+            return;
+        }
+
+        // تنفيذ التلاشي التدريجي الاحترافي (Fade-Out) بمعدل تحديث 30ms
+        this.isFadingOut = true;
+        const stepTime = 30;
+        const steps = Math.max(1, Math.floor(fadeDuration / stepTime));
+        let currentStep = 0;
+
+        let startVol = 0.5;
+        try {
+            startVol = (typeof player.volume === 'number' && !isNaN(player.volume)) ? player.volume : 0.5;
+        } catch(e) {}
+
+        const timer = setInterval(() => {
+            currentStep++;
+            const progress = currentStep / steps; // من 0 إلى 1
+            const nextVol = Math.max(0, startVol * (1 - progress));
+
+            try {
+                player.volume = nextVol;
+            } catch(e) {}
+
+            if (currentStep >= steps || nextVol <= 0) {
+                clearInterval(timer);
+                this.isFadingOut = false;
+                this.stopAllActiveMedia(true);
+                if (callback) callback();
+            }
+        }, stepTime);
+
+        this.fadeTimers.push(timer);
     }
 
-    toggleAmbientMusic(track = 'goldenword') {
+    stopAllActiveMedia(resetSrc = true) {
+        this.ambientPlaying = false;
+        this.clearFadeTimers();
+
+        if (this.ambientPlayer) {
+            try {
+                this.ambientPlayer.pause();
+                this.ambientPlayer.currentTime = 0;
+                if (resetSrc) {
+                    this.ambientPlayer.removeAttribute('src');
+                    this.ambientPlayer.load();
+                }
+            } catch(e) {}
+        }
+
+        // إيقاف أي عناصر صوتية أخرى قد تكون نشطة في الصفحة
+        try {
+            if (typeof document !== 'undefined') {
+                const audios = document.querySelectorAll('audio');
+                audios.forEach(a => {
+                    try {
+                        a.pause();
+                        a.currentTime = 0;
+                    } catch(err) {}
+                });
+            }
+        } catch(e) {}
+
+        if (this.synthMusicInterval) {
+            clearInterval(this.synthMusicInterval);
+            this.synthMusicInterval = null;
+        }
+
+        this.currentTrackName = null;
+    }
+
+    fadeAudio(audio, startVol, endVol, durationMs) {
+        if (!audio) return;
+        const stepTime = 30;
+        const steps = Math.max(1, Math.floor(durationMs / stepTime));
+        const diff = endVol - startVol;
+        let step = 0;
+
+        const timer = setInterval(() => {
+            step++;
+            const progress = step / steps;
+            try {
+                audio.volume = Math.min(1, Math.max(0, startVol + diff * progress));
+            } catch(e) {}
+
+            if (step >= steps) {
+                clearInterval(timer);
+                try { audio.volume = endVol; } catch(e) {}
+            }
+        }, stepTime);
+
+        this.fadeTimers.push(timer);
+    }
+
+    toggleAmbientMusic(track = 'goldenword', options = {}) {
         if (this.ambientPlaying) {
-            this.stopAmbientMusic();
+            this.stopAmbientMusic(options);
             return false;
         } else {
-            this.startAmbientMusic(track);
+            this.startAmbientMusic(track, options);
             return true;
         }
     }
 
-    playMusicTrack(trackName) {
-        this.startAmbientMusic(trackName);
+    playMusicTrack(trackName, options = {}) {
+        this.startAmbientMusic(trackName, options);
     }
 
     startSynthAmbientMusic() {
-        if (this.synthMusicInterval) clearInterval(this.synthMusicInterval);
-        const calmNotes = [261.63, 329.63, 392.00, 523.25, 659.25];
-        let step = 0;
-        const playCalmStep = () => {
-            if (!this.ambientPlaying || this.muted) return;
-            const note = calmNotes[step % calmNotes.length];
-            this.playTone(note, 'sine', 1.8, 0.08);
-            step++;
-        };
-        playCalmStep();
-        this.synthMusicInterval = setInterval(playCalmStep, 2200);
+        // تم تعطيل النغمات التخليقية لضمان عدم حدوث أي تداخل أو فوضى مع الملفات الصوتية الأصلية
+        if (this.synthMusicInterval) {
+            clearInterval(this.synthMusicInterval);
+            this.synthMusicInterval = null;
+        }
     }
 }
 
