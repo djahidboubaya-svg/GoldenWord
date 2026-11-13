@@ -4654,16 +4654,10 @@
             }
         }
 
-        let lastRemoteMusicActionTime = 0;
-
         function toggleAmbientMusicRemote() {
             triggerHaptic();
-            const now = Date.now();
-            if (now - lastRemoteMusicActionTime < 450) return;
-            lastRemoteMusicActionTime = now;
-
             if (isAmbientMusicActive) {
-                // إذا كانت الموسيقى تعمل حالياً: الضغط في المرة الموالية يوقفها فوراً بتلاشٍ تدريجي هادئ
+                // إذا كانت الموسيقى تعمل حالياً: الضغط يوقفها فوراً
                 stopAmbientMusicRemote(false);
             } else {
                 // إذا كانت متوقفة: يفتح نافذة الاختيار لاختيار أحد المقطعين
@@ -4684,10 +4678,6 @@
 
         function playSelectedMusicTrack(trackKey) {
             triggerHaptic();
-            const now = Date.now();
-            if (now - lastRemoteMusicActionTime < 450) return;
-            lastRemoteMusicActionTime = now;
-
             closeMusicSelectorModal();
 
             currentMusicTrack = trackKey;
@@ -4697,36 +4687,23 @@
             sendStageCommand('start_music', { track: trackKey, active: true });
 
             const toastMsg = (trackKey === 'primot')
-                ? '⚡ تم بدء بث: موسيقى الحماس والتشويق عبر المسلاط'
-                : '🌟 تم بدء بث: شارة الكلمة الذهبية عبر المسلاط';
+                ? '⚡ تم تشغيل: موسيقى الحماس والتشويق'
+                : '🌟 تم تشغيل: شارة الكلمة الذهبية';
             showStageToast(toastMsg);
             if (sound && sound.playClick) sound.playClick();
         }
 
         function stopAmbientMusicRemote(fromModal = false) {
             triggerHaptic();
-            const now = Date.now();
-            if (now - lastRemoteMusicActionTime < 450) return;
-            lastRemoteMusicActionTime = now;
-
             if (fromModal) closeMusicSelectorModal();
 
-            // مؤشر إيقاف تدريجي سلس (Fade-Out)
-            const text = document.getElementById('musicText');
-            const icon = document.getElementById('musicIcon');
-            if (icon) icon.innerText = '⏳';
-            if (text) text.innerText = 'تلاشٍ هادئ...';
+            updateRemoteMusicUI(false);
 
-            // إرسال أمر الإيقاف الاحترافي للمسلاط
-            sendStageCommand('stop_music', { active: false, fadeDuration: 1000 });
+            // إرسال أمر الإيقاف للمسلاط
+            sendStageCommand('stop_music', { active: false });
 
-            showStageToast('🔇 تم إيقاف الموسيقى بتلاشٍ هادئ');
+            showStageToast('🔇 تم إيقاف تشغيل الموسيقى');
             if (sound && sound.playClick) sound.playClick();
-
-            // العودة لوضع السكون بعد اكتمال ثانية التلاشي
-            setTimeout(() => {
-                updateRemoteMusicUI(false);
-            }, 1000);
         }
 
         // =====================================================================

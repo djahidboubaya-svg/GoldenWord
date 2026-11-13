@@ -169,235 +169,79 @@ class GameSoundFX {
     }
 
     // =========================================================================
-    // 12. محرك الموسيقى التفاعلية الاحترافي المانع للتداخل والفوضى
-    // مشغل صوتي مفرد (Single Player Instance) مع Fade-Out تدريجي ومقاوم للتكرار
+    // 12. تشغيل وإيقاف الموسيقى التفاعلية (شارة الكلمة الذهبية وموسيقى التشويق)
     // =========================================================================
-
-    initMusicEngine() {
-        if (!this.fadeTimers) {
-            this.fadeTimers = [];
-        }
-        if (!this.ambientPlayer) {
-            this.ambientPlayer = new Audio();
-            this.ambientPlayer.loop = true;
-            this.ambientPlayer.preload = 'auto';
-        }
-    }
-
-    clearFadeTimers() {
-        if (this.fadeTimers && this.fadeTimers.length > 0) {
-            this.fadeTimers.forEach(t => clearInterval(t));
-            this.fadeTimers = [];
-        }
-    }
-
-    startAmbientMusic(track = 'goldenword', options = {}) {
+    startAmbientMusic(track = 'goldenword') {
         if (this.muted) return;
         this.init();
-        this.initMusicEngine();
 
         const trackLower = String(track || 'goldenword').toLowerCase();
-        let targetFile = 'goldenword.mp3';
-        if (trackLower.includes('primot')) {
-            targetFile = 'primot.mp3';
-        } else if (trackLower.includes('suspense')) {
-            targetFile = 'suspense.mp3';
-        } else {
-            targetFile = 'goldenword.mp3';
-        }
+        let targetFile = trackLower.includes('primot') ? 'primot.mp3' : 'goldenword.mp3';
+        const cleanName = targetFile.replace('.mp3', '');
 
-        const targetVolume = (typeof options.volume === 'number') ? options.volume : 0.50;
-        const fadeInDuration = (typeof options.fadeInDuration === 'number') ? options.fadeInDuration : 400;
-        const trackCleanName = targetFile.replace('.mp3', '');
-
-        // حماية حاسمة من التكرار: إذا كان نفس المقطع يعمل حالياً ولم يتوقف، نتركه يعمل دون أي إعادة أو تداخل
-        if (this.ambientPlaying && this.ambientPlayer && this.currentTrackName === trackCleanName && !this.ambientPlayer.paused) {
+        // إذا كان نفس المقطع يعمل حالياً، نتركه يعمل
+        if (this.ambientPlaying && this.bgAudio && this.currentTrackName === cleanName && !this.bgAudio.paused) {
             return;
         }
 
-        // إيقاف أي موقتات تلاشٍ أو تشغيل سابق فوراً قبل البدء في المقطع الجديد
-        this.clearFadeTimers();
-        this.stopAllActiveMedia(false);
+        // إيقاف أي مقطع قيد التشغيل فوراً لمنع التداخل نهائياً
+        this.stopAmbientMusic();
 
         this.ambientPlaying = true;
-        this.isFadingOut = false;
-        this.currentTrackName = trackCleanName;
-
-        const player = this.ambientPlayer;
-        player.src = `/static/audio/${targetFile}`;
-        player.loop = true;
-        player.volume = 0.01; // يبدأ منخفضاً للتلاشي التصاعدي السلس Fade-in
+        this.currentTrackName = cleanName;
 
         try {
-            const playPromise = player.play();
-            this.currentPlayPromise = playPromise;
+            this.bgAudio = new Audio(`/static/audio/${targetFile}`);
+            this.bgAudio.loop = true;
+            this.bgAudio.volume = 0.50;
 
-            if (playPromise !== undefined) {
-                playPromise.then(() => {
-                    // إذا طلب المستخدم الإيقاف أثناء فترة التحميل، نوقفه فوراً
-                    if (!this.ambientPlaying) {
-                        try {
-                            player.pause();
-                            player.currentTime = 0;
-                        } catch(e) {}
-                        return;
-                    }
-                    // تلاشٍ تصاعدي ناعم لمنع الصدمات الصوتية
-                    this.fadeAudio(player, 0.01, targetVolume, fadeInDuration);
-                }).catch(err => {
-                    console.log("Audio /static/ fallback, trying /audio/:", err);
-                    if (!this.ambientPlaying) return;
+            const p = this.bgAudio.play();
+            if (p !== undefined) {
+                p.catch(err => {
+                    console.log("Audio fallback to /audio/:", err);
                     try {
-                        player.src = `/audio/${targetFile}`;
-                        player.volume = targetVolume;
-                        player.play().catch(e2 => {
-                            console.warn("Audio playback not allowed without user interaction:", e2);
-                        });
+                        this.bgAudio = new Audio(`/audio/${targetFile}`);
+                        this.bgAudio.loop = true;
+                        this.bgAudio.volume = 0.50;
+                        this.bgAudio.play().catch(e2 => console.log("Play failed:", e2));
                     } catch(e3) {}
                 });
             }
         } catch (e) {
-            console.warn("Ambient music play error:", e);
+            console.error("Audio error:", e);
         }
     }
 
-    /**
-     * إيقاف الموسيقى بطريقة احترافية بتلاشٍ صوتي تدريجي (Smooth Fade-Out)
-     * يمنع التداخل نهائياً ويوقف أي أصوات أخرى نشطة في الصفحة
-     * @param {Object} options - إعدادات الإيقاف:
-     *   fadeDuration: مدة التلاشي بالمللي ثانية (الافتراضي: 1000ms = ثانية واحدة)
-     *   immediate: إيقاف فوري بدون تلاشٍ
-     *   callback: دالة تُنفذ بعد اكتمال التلاشي والإيقاف
-     */
-    stopAmbientMusic(options = {}) {
+    stopAmbientMusic() {
         this.ambientPlaying = false;
-        this.initMusicEngine();
-        this.clearFadeTimers();
-
-        if (this.synthMusicInterval) {
-            clearInterval(this.synthMusicInterval);
-            this.synthMusicInterval = null;
-        }
-
-        const immediate = (options && options.immediate === true);
-        const fadeDuration = (options && typeof options.fadeDuration === 'number') ? options.fadeDuration : 1000;
-        const callback = (options && typeof options.callback === 'function') ? options.callback : null;
-
-        const player = this.ambientPlayer;
-        if (!player) {
-            this.stopAllActiveMedia(true);
-            if (callback) callback();
-            return;
-        }
-
-        if (immediate || player.paused) {
-            this.stopAllActiveMedia(true);
-            if (callback) callback();
-            return;
-        }
-
-        // تنفيذ التلاشي التدريجي الاحترافي (Fade-Out) بمعدل تحديث 30ms
-        this.isFadingOut = true;
-        const stepTime = 30;
-        const steps = Math.max(1, Math.floor(fadeDuration / stepTime));
-        let currentStep = 0;
-
-        let startVol = 0.5;
-        try {
-            startVol = (typeof player.volume === 'number' && !isNaN(player.volume)) ? player.volume : 0.5;
-        } catch(e) {}
-
-        const timer = setInterval(() => {
-            currentStep++;
-            const progress = currentStep / steps; // من 0 إلى 1
-            const nextVol = Math.max(0, startVol * (1 - progress));
-
+        if (this.bgAudio) {
             try {
-                player.volume = nextVol;
-            } catch(e) {}
-
-            if (currentStep >= steps || nextVol <= 0) {
-                clearInterval(timer);
-                this.isFadingOut = false;
-                this.stopAllActiveMedia(true);
-                if (callback) callback();
-            }
-        }, stepTime);
-
-        this.fadeTimers.push(timer);
-    }
-
-    stopAllActiveMedia(resetSrc = true) {
-        this.ambientPlaying = false;
-        this.clearFadeTimers();
-
-        if (this.ambientPlayer) {
-            try {
-                this.ambientPlayer.pause();
-                this.ambientPlayer.currentTime = 0;
-                if (resetSrc) {
-                    this.ambientPlayer.removeAttribute('src');
-                    this.ambientPlayer.load();
-                }
-            } catch(e) {}
+                this.bgAudio.pause();
+                this.bgAudio.currentTime = 0;
+                this.bgAudio = null;
+            } catch (e) {}
         }
-
-        // إيقاف أي عناصر صوتية أخرى قد تكون نشطة في الصفحة
-        try {
-            if (typeof document !== 'undefined') {
-                const audios = document.querySelectorAll('audio');
-                audios.forEach(a => {
-                    try {
-                        a.pause();
-                        a.currentTime = 0;
-                    } catch(err) {}
+        if (typeof document !== 'undefined') {
+            try {
+                document.querySelectorAll('audio').forEach(a => {
+                    try { a.pause(); a.currentTime = 0; } catch(e) {}
                 });
-            }
-        } catch(e) {}
-
-        if (this.synthMusicInterval) {
-            clearInterval(this.synthMusicInterval);
-            this.synthMusicInterval = null;
-        }
-
-        this.currentTrackName = null;
-    }
-
-    fadeAudio(audio, startVol, endVol, durationMs) {
-        if (!audio) return;
-        const stepTime = 30;
-        const steps = Math.max(1, Math.floor(durationMs / stepTime));
-        const diff = endVol - startVol;
-        let step = 0;
-
-        const timer = setInterval(() => {
-            step++;
-            const progress = step / steps;
-            try {
-                audio.volume = Math.min(1, Math.max(0, startVol + diff * progress));
             } catch(e) {}
-
-            if (step >= steps) {
-                clearInterval(timer);
-                try { audio.volume = endVol; } catch(e) {}
-            }
-        }, stepTime);
-
-        this.fadeTimers.push(timer);
+        }
     }
 
-    toggleAmbientMusic(track = 'goldenword', options = {}) {
+    toggleAmbientMusic(track = 'goldenword') {
         if (this.ambientPlaying) {
-            this.stopAmbientMusic(options);
+            this.stopAmbientMusic();
             return false;
         } else {
-            this.startAmbientMusic(track, options);
+            this.startAmbientMusic(track);
             return true;
         }
     }
 
-    playMusicTrack(trackName, options = {}) {
-        this.startAmbientMusic(trackName, options);
+    playMusicTrack(trackName) {
+        this.startAmbientMusic(trackName);
     }
 
     startSynthAmbientMusic() {
