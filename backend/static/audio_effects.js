@@ -169,14 +169,19 @@ class GameSoundFX {
     }
 
     // =========================================================================
-    // 12. تشغيل وإيقاف الموسيقى التفاعلية (شارة الكلمة الذهبية وموسيقى التشويق)
+    // 12. تشغيل وإيقاف الموسيقى التفاعلية (شارة الكلمة الذهبية، التشويق، و Algeria 🇩🇿)
     // =========================================================================
     startAmbientMusic(track = 'goldenword') {
         if (this.muted) return;
         this.init();
 
         const trackLower = String(track || 'goldenword').toLowerCase();
-        let targetFile = trackLower.includes('primot') ? 'primot.mp3' : 'goldenword.mp3';
+        let targetFile = 'goldenword.mp3';
+        if (trackLower.includes('algeria')) {
+            targetFile = 'algeria.mp3';
+        } else if (trackLower.includes('primot')) {
+            targetFile = 'primot.mp3';
+        }
         const cleanName = targetFile.replace('.mp3', '');
 
         // إذا كان نفس المقطع يعمل حالياً، نتركه يعمل
@@ -190,10 +195,25 @@ class GameSoundFX {
         this.ambientPlaying = true;
         this.currentTrackName = cleanName;
 
+        const volume = (this.musicVolume !== undefined) ? this.musicVolume : 0.50;
+
         try {
             this.bgAudio = new Audio(`/static/audio/${targetFile}`);
             this.bgAudio.loop = true;
-            this.bgAudio.volume = 0.50;
+            this.bgAudio.volume = volume;
+
+            this.bgAudio.onerror = (err) => {
+                console.warn(`[Audio] التعذر أو عدم توفر الملف الصوتي: ${targetFile}`, err);
+                if (targetFile === 'algeria.mp3') {
+                    this.ambientPlaying = false;
+                    this.currentTrackName = null;
+                    if (typeof window !== 'undefined' && window.dispatchEvent) {
+                        window.dispatchEvent(new CustomEvent('music_file_missing', {
+                            detail: { file: targetFile, track: 'algeria', message: 'ملف الموسيقى Algeria 🇩🇿 (/static/audio/algeria.mp3) غير متوفر حالياً على الخادم' }
+                        }));
+                    }
+                }
+            };
 
             const p = this.bgAudio.play();
             if (p !== undefined) {
@@ -202,13 +222,43 @@ class GameSoundFX {
                     try {
                         this.bgAudio = new Audio(`/audio/${targetFile}`);
                         this.bgAudio.loop = true;
-                        this.bgAudio.volume = 0.50;
-                        this.bgAudio.play().catch(e2 => console.log("Play failed:", e2));
+                        this.bgAudio.volume = volume;
+                        this.bgAudio.onerror = () => {
+                            if (targetFile === 'algeria.mp3') {
+                                this.ambientPlaying = false;
+                                this.currentTrackName = null;
+                                if (typeof window !== 'undefined' && window.dispatchEvent) {
+                                    window.dispatchEvent(new CustomEvent('music_file_missing', {
+                                        detail: { file: targetFile, track: 'algeria', message: 'ملف الموسيقى Algeria 🇩🇿 (/static/audio/algeria.mp3) غير متوفر حالياً على الخادم' }
+                                    }));
+                                }
+                            }
+                        };
+                        this.bgAudio.play().catch(e2 => {
+                            console.log("Play failed:", e2);
+                            if (targetFile === 'algeria.mp3') {
+                                this.ambientPlaying = false;
+                                this.currentTrackName = null;
+                                if (typeof window !== 'undefined' && window.dispatchEvent) {
+                                    window.dispatchEvent(new CustomEvent('music_file_missing', {
+                                        detail: { file: targetFile, track: 'algeria', message: 'ملف الموسيقى Algeria 🇩🇿 غير متوفر حالياً على الخادم' }
+                                    }));
+                                }
+                            }
+                        });
                     } catch(e3) {}
                 });
             }
         } catch (e) {
             console.error("Audio error:", e);
+        }
+    }
+
+    setMusicVolume(vol) {
+        const v = Math.max(0, Math.min(1, parseFloat(vol)));
+        this.musicVolume = v;
+        if (this.bgAudio) {
+            this.bgAudio.volume = v;
         }
     }
 

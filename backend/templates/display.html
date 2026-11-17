@@ -1757,7 +1757,12 @@
                     if (window.gameSound) {
                         const track = (payload && payload.track) ? payload.track : 'goldenword';
                         const isPlaying = window.gameSound.toggleAmbientMusic(track);
-                        const trackTitle = (track === 'primot') ? 'موسيقى التشويق' : 'شارة الكلمة الذهبية';
+                        let trackTitle = 'شارة الكلمة الذهبية';
+                        if (String(track).toLowerCase().includes('algeria')) {
+                            trackTitle = 'Algeria 🇩🇿';
+                        } else if (String(track).toLowerCase().includes('primot')) {
+                            trackTitle = 'موسيقى التشويق';
+                        }
                         showStageMarqueeAlert(isPlaying ? `🎵 تم تشغيل: ${trackTitle}` : '⏸️ تم إيقاف الموسيقى');
                     }
                     break;
@@ -1766,8 +1771,18 @@
                     if (window.gameSound) {
                         const track = (payload && payload.track) ? payload.track : 'goldenword';
                         window.gameSound.startAmbientMusic(track);
-                        const trackTitle = (track === 'primot') ? 'موسيقى التشويق' : 'شارة الكلمة الذهبية';
+                        let trackTitle = 'شارة الكلمة الذهبية';
+                        if (String(track).toLowerCase().includes('algeria')) {
+                            trackTitle = 'Algeria 🇩🇿';
+                        } else if (String(track).toLowerCase().includes('primot')) {
+                            trackTitle = 'موسيقى التشويق';
+                        }
                         showStageMarqueeAlert(`🎵 تم تشغيل: ${trackTitle}`);
+                    }
+                    break;
+                case 'music_volume':
+                    if (window.gameSound && payload && payload.volume !== undefined) {
+                        window.gameSound.setMusicVolume(payload.volume);
                     }
                     break;
                 case 'stop_music':
@@ -1778,6 +1793,11 @@
                     break;
             }
         }
+
+        window.addEventListener('music_file_missing', (e) => {
+            const detail = e.detail || {};
+            showStageMarqueeAlert(detail.message || `⚠️ ملف الموسيقى (${detail.file || ''}) غير متوفر على الخادم`);
+        });
 
         // الاستماع لأوامر المسلاط
         socket.on('display_control_command', handleStageIncomingCommand);

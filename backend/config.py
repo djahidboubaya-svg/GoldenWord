@@ -90,10 +90,14 @@ class Config:
 
     # إعدادات الأمان
     SECRET_KEY = os.getenv("SECRET_KEY") or "golden-one-secure-production-key-2026-tv-show"
-    SESSION_COOKIE_SECURE = False
+    SESSION_COOKIE_SECURE = bool(os.getenv("RENDER") or os.getenv("RENDER_EXTERNAL_URL") or os.getenv("SECURE_COOKIES", "").lower() in ("true", "1"))
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = 'Lax'
     PERMANENT_SESSION_LIFETIME = timedelta(days=2)
+
+    # حساب مدير المنصة العام (Director Credentials)
+    DIRECTOR_USERNAME = os.getenv("DIRECTOR_USERNAME", "boubaaya")
+    DIRECTOR_PASSWORD = os.getenv("DIRECTOR_PASSWORD", "Boubaaya-620312")
 
     # كلمات مرور وأكواد الوصول للمقدم والإدارة
     ADMIN_PIN = os.getenv("ADMIN_PIN", "2026")

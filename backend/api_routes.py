@@ -132,6 +132,7 @@ def get_my_ip():
 # ==============================================================================
 
 @api_blueprint.route('/quotes', methods=['GET', 'POST'])
+@require_role(['admin', 'host', 'teacher', 'institution'])
 def handle_quotes():
     if request.method == 'POST':
         try:
@@ -274,6 +275,7 @@ def handle_quotes():
 
 
 @api_blueprint.route('/quotes/<int:quote_id>', methods=['GET'])
+@require_role(['admin', 'host', 'teacher', 'institution'])
 def get_single_quote(quote_id):
     """جلب تفاصيل مقولة محددة بالمعرّف مع حماية كاملة"""
     try:
@@ -455,6 +457,7 @@ def like_quote(quote_id):
 
 
 @api_blueprint.route('/quotes/stats', methods=['GET'])
+@require_role(['admin', 'host', 'teacher', 'institution'])
 def get_quotes_stats():
     """إحصائيات شاملة ومفصلة عن بنك المقولات والحِكَم بدون أي أخطاء"""
     try:
@@ -541,6 +544,7 @@ def get_quotes_stats():
 # ==============================================================================
 
 @api_blueprint.route('/rooms', methods=['GET', 'POST'])
+@require_role(['admin', 'host', 'teacher', 'institution'])
 def handle_rooms():
     if request.method == 'POST':
         try:
@@ -707,6 +711,7 @@ def handle_rooms():
 
 
 @api_blueprint.route('/rooms/<room_code>', methods=['GET', 'PUT', 'DELETE'])
+@require_role(['admin', 'host', 'teacher', 'institution'])
 def get_or_delete_room(room_code):
     room = Room.query.filter_by(room_code=room_code.strip().upper()).first()
     if not room:
@@ -765,6 +770,7 @@ def get_or_delete_room(room_code):
 
 
 @api_blueprint.route('/institution/data', methods=['GET'])
+@require_role(['admin', 'host', 'teacher', 'institution'])
 def get_institution_data():
     """استرجاع بيانات المؤسسة المحلية: الغرف، المتسابقين، الإجابات، والنتائج"""
     institution = request.args.get('institution', '').strip()
@@ -880,6 +886,7 @@ def get_institution_data():
 
 
 @api_blueprint.route('/institution/clear', methods=['POST'])
+@require_role(['admin', 'host', 'teacher', 'institution'])
 def clear_institution_results():
     """تفريغ نتائج وإجابات غرف المؤسسة فقط محلياً"""
     data = request.get_json() or {}
@@ -1082,6 +1089,7 @@ def get_room_answers(room_code):
 # ==============================================================================
 
 @api_blueprint.route('/multiplayer/create', methods=['POST', 'OPTIONS'])
+@require_role(['admin', 'host', 'teacher'])
 def create_multiplayer_game():
     if request.method == 'OPTIONS':
         return jsonify({}), 200
@@ -1317,6 +1325,7 @@ def submit_multiplayer_answer():
 
 @api_blueprint.route('/save-score/<room_code>', methods=['POST'])
 @api_blueprint.route('/game/save-score/<room_code>', methods=['POST'])
+@require_role(['admin', 'host', 'teacher'])
 def save_score(room_code):
     """حفظ نتيجة التقييم من شاشة العرض أو لجنة التحكيم"""
     try:
@@ -1473,6 +1482,7 @@ def get_target_word(room_code):
 
 
 @api_blueprint.route('/game/determine-winner/<room_code>', methods=['POST'])
+@require_role(['admin', 'host', 'teacher'])
 def determine_winner(room_code):
     """فرز نتائج الغرفة، تعيين الترتيب، وتحديد الفائز"""
     try:
@@ -1571,6 +1581,7 @@ def determine_winner(room_code):
 
 
 @api_blueprint.route('/game/final-results/<room_code>', methods=['GET'])
+@require_role(['admin', 'host', 'teacher', 'display'])
 def get_final_results(room_code):
     """جلب النتائج النهائية الكاملة مرتبة مع هوية الفائز لشاشة التتويج"""
     room = Room.query.filter_by(room_code=room_code.strip().upper()).first()
@@ -1766,6 +1777,7 @@ def admin_determine_all_winners():
 
 
 @api_blueprint.route('/admin/show-winners', methods=['GET'])
+@require_role(['admin', 'host'])
 def admin_show_winners():
     winners = Answer.query.filter_by(is_winner=True).all()
     return jsonify([{
@@ -2178,8 +2190,10 @@ def register_institution():
     ).first()
     if existing_user:
         if existing_user.check_password(password):
-            session['user_role'] = existing_user.role
+            session['user_role'] = existing_user.role or 'teacher'
             session['institution_id'] = existing_user.id
+            session['institution_name'] = existing_user.name
+            session.permanent = True
             return jsonify({
                 'success': True,
                 'message': f'أهلاً بك مجدداً في مؤسسة "{existing_user.name}"! تم تسجيل الدخول بنجاح.',
@@ -2196,8 +2210,10 @@ def register_institution():
     ).first()
     if existing_name:
         if existing_name.check_password(password):
-            session['user_role'] = existing_name.role
+            session['user_role'] = existing_name.role or 'teacher'
             session['institution_id'] = existing_name.id
+            session['institution_name'] = existing_name.name
+            session.permanent = True
             return jsonify({
                 'success': True,
                 'message': f'أهلاً بك مجدداً في مؤسسة "{existing_name.name}"! تم تسجيل الدخول بنجاح.',
@@ -2219,6 +2235,10 @@ def register_institution():
         new_inst.set_password(password)
         db.session.add(new_inst)
         db.session.commit()
+        session['user_role'] = new_inst.role or 'teacher'
+        session['institution_id'] = new_inst.id
+        session['institution_name'] = new_inst.name
+        session.permanent = True
         try:
             storage.upsert_institution(new_inst.to_dict())
         except Exception as st_err:
@@ -2239,7 +2259,7 @@ def register_institution():
 
 @api_blueprint.route('/institution/login', methods=['POST'])
 def login_institution():
-    """تسجيل الدخول للمؤسسة بالتحقق من اسم المستخدم وكلمة المرور"""
+    """تسجيل الدخول للمؤسسة بالتحقق من اسم المستخدم وكلمة المرور وتثبيت الجلسة"""
     data = request.get_json() or {}
     username = (data.get('username') or data.get('userName') or '').strip()
     password = (data.get('password') or '').strip()
@@ -2262,10 +2282,32 @@ def login_institution():
             'error': 'اسم المستخدم أو كلمة المرور غير صحيحة، يرجى التحقق وإعادة المحاولة.'
         }), 401
 
+    session['user_role'] = inst.role or 'teacher'
+    session['institution_id'] = inst.id
+    session['institution_name'] = inst.name
+    session.permanent = True
+
     return jsonify({
         'success': True,
         'message': f'مرحباً بك مجدداً في {inst.name}',
         'institution': inst.to_dict()
+    })
+
+
+@api_blueprint.route('/institution/pairing-token', methods=['GET'])
+@require_role(['admin', 'host', 'teacher', 'institution'])
+def get_institution_pairing_token():
+    """توليد رمز مزامنة مشفر مؤقت لهاتف الأستاذ أو شاشة العرض لربط الأجهزة بأمان"""
+    from .auth import generate_pairing_token
+    room_code = request.args.get('room') or request.args.get('room_code', '')
+    role = request.args.get('role', 'teacher')
+    inst_id = session.get('institution_id')
+    token = generate_pairing_token(room_code=room_code, role=role, institution_id=inst_id)
+    return jsonify({
+        'success': True,
+        'room_code': room_code,
+        'role': role,
+        'token': token
     })
 
 

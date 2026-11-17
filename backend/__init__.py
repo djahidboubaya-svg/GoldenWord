@@ -16,13 +16,14 @@ if sys.stderr and hasattr(sys.stderr, 'reconfigure'):
     except Exception:
         pass
 
-from flask import Flask, render_template, send_from_directory, jsonify, request, session
+from flask import Flask, render_template, send_from_directory, jsonify, request, session, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from flask_socketio import SocketIO
 from sqlalchemy import event, text
 
 from .config import Config
+from .auth import require_role, verify_pairing_token, get_current_user_role
 
 # تهيئة إضافات التطبيق الأساسية
 db = SQLAlchemy()
@@ -353,36 +354,58 @@ def create_app(config_class=Config):
         """الصفحة الرئيسية: صفحة البداية واختيار المؤسسة وتحديد المشرف"""
         return render_template('start.html')
 
+    @app.route('/presentation')
+    @app.route('/promo')
+    @app.route('/landing')
+    def presentation_page():
+        """الصفحة الترويجية والتسويقية الرسمية المستقلة لمنصة الكلمة الذهبية (صفحة عامة غير محمية)"""
+        return render_template('presentation.html')
+
     @app.route('/control-panel')
     @app.route('/host')
+    @require_role(['admin', 'host'], page_route=True)
     def control_panel():
-        """الواجهة الشاملة الحالية لقيادة المنصة (خاصة بالمدير العام للمنصة)"""
+        """الواجهة الشاملة لقيادة المنصة (خاصة بالمدير العام ومقدم البرنامج)"""
         return render_template('control_panel.html')
 
     @app.route('/institution')
     @app.route('/institution-dashboard')
+    @app.route('/dashboard')
+    @require_role(['admin', 'host', 'teacher', 'institution'], page_route=True)
     def institution_dashboard():
-        """واجهة القيادة الخاصة بالمؤسسة"""
+        """واجهة القيادة الخاصة بالمؤسسة المشرفة على المسابقة"""
         return render_template('institution_dashboard.html')
 
     @app.route('/player')
     def player_page():
-        """واجهة هاتف المتسابق"""
-        return render_template('player.html')
+        """واجهة هاتف المتسابق — تتطلب إما تسجيل دخول نشط أو كود غرفة صحيح في قاعدة البيانات"""
+        current_role = get_current_user_role()
+        room_code = request.args.get('room', '').strip().upper()
+        if current_role != 'guest':
+            return render_template('player.html')
+        if room_code:
+            from .models import Room
+            room = Room.query.filter_by(room_code=room_code).first()
+            if room:
+                return render_template('player.html')
+        return redirect('/')
 
     @app.route('/remote')
     @app.route('/teacher')
+    @require_role(['admin', 'host', 'teacher'], page_route=True)
     def remote_page():
         """جهاز تحكم الأستاذ والمقدم المتنقل بالهاتف"""
         return render_template('remote.html')
 
     @app.route('/players-gallery')
+    @require_role(['admin', 'host', 'teacher'], page_route=True)
     def players_gallery():
         """صالة العرض الكبرى ولجنة التحكيم"""
         return render_template('players_gallery.html')
 
     @app.route('/display')
     @app.route('/display/<int:game_id>')
+    @require_role(['admin', 'host', 'teacher', 'display'], page_route=True)
     def display_page(game_id=None):
         """شاشة العرض المباشر على التلفزيون أو المسرح مع دعم كامل للمقولات والغرف من قاعدة البيانات"""
         from .game_logic import scramble_word, get_letter_images, get_letter_order
@@ -444,23 +467,25 @@ def create_app(config_class=Config):
         )
 
     @app.route('/create-newgame')
+    @require_role(['admin', 'host'], page_route=True)
     def create_newgame():
         """شاشة إنشاء مقولات وألعاب جديدة"""
         return render_template('create_game.html')
 
     @app.route('/team-leaders')
+    @require_role(['admin', 'host', 'teacher'], page_route=True)
     def team_leaders():
         """عجلة اختيار رؤساء وقادة الفرق التفاعلية"""
         return render_template('team-leaders.html')
 
     @app.route('/admin')
+    @require_role(['admin'], page_route=True)
     def admin_page():
-        """لوحة إدارة قاعدة البيانات والمحتوى"""
-        session['user_role'] = 'admin'
-        session.permanent = True
+        """لوحة إدارة قاعدة البيانات والمحتوى (مقتصرة على المسؤول العام فقط)"""
         return render_template('admin.html')
 
     @app.route('/test-api')
+    @require_role(['admin'], page_route=True)
     def test_api():
         """صفحة اختبار الـ APIs"""
         return render_template('test_api.html')
@@ -471,16 +496,10 @@ def create_app(config_class=Config):
         from .api_routes import health_check
         return health_check()
 
-    @app.route('/presentation')
-    @app.route('/promo')
-    @app.route('/landing')
-    def presentation_page():
-        """الصفحة الترويجية والتسويقية الرسمية المستقلة لمنصة الكلمة الذهبية"""
-        return render_template('presentation.html')
-
     @app.route('/guide')
     @app.route('/guide/')
     @app.route('/guide/<path:page>')
+    @require_role(['admin', 'host', 'teacher'], page_route=True)
     def serve_guide(page='index.html'):
         """دليل واجهات وأزرار اللعبة التفاعلي"""
         guide_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'docs', 'interfaces-guide')
@@ -488,17 +507,28 @@ def create_app(config_class=Config):
             page = 'index.html'
         return send_from_directory(guide_dir, page)
 
-    @app.route('/static/<path:filename>')
-    def serve_static(filename):
-        """تقديم الملفات الثابتة كالحروف والأيقونات"""
-        return send_from_directory(config_class.STATIC_FOLDER, filename)
+    original_send_static = app.send_static_file
+    def smart_send_static_file(filename):
+        try:
+            return original_send_static(filename)
+        except Exception:
+            if filename.startswith('audio/'):
+                audio_name = filename.split('/', 1)[1]
+                root_templates = os.path.join(config_class.BASE_DIR, 'templates')
+                if os.path.exists(os.path.join(root_templates, audio_name)):
+                    return send_from_directory(root_templates, audio_name)
+            raise
+    app.send_static_file = smart_send_static_file
 
     @app.route('/audio/<path:filename>')
     def serve_audio(filename):
-        """تقديم الملفات الصوتية مباشرة من مجلد الصوتيات أو القوالب"""
+        """تقديم الملفات الصوتية مباشرة من مجلد الصوتيات أو مجلدات القوالب"""
         audio_dir = os.path.join(config_class.STATIC_FOLDER, 'audio')
         if os.path.exists(os.path.join(audio_dir, filename)):
             return send_from_directory(audio_dir, filename)
+        root_templates = os.path.join(config_class.BASE_DIR, 'templates')
+        if os.path.exists(os.path.join(root_templates, filename)):
+            return send_from_directory(root_templates, filename)
         templates_dir = config_class.TEMPLATE_FOLDER
         if os.path.exists(os.path.join(templates_dir, filename)):
             return send_from_directory(templates_dir, filename)
@@ -515,7 +545,9 @@ def create_app(config_class=Config):
     def not_found(error):
         if request.path.startswith('/api/'):
             return jsonify({'error': 'المورد المطلوب غير موجود', 'path': request.path}), 404
-        return render_template('control_panel.html'), 404
+        if request.path.startswith('/static/') or request.path.startswith('/audio/'):
+            return "File not found", 404
+        return redirect('/')
 
     @app.errorhandler(500)
     def internal_error(error):

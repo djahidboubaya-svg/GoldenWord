@@ -3902,6 +3902,25 @@
                     <span id="badgeModalTrackPrimot" style="font-size: 0.95rem; color: #38bdf8; font-weight: bold; background: rgba(56,189,248,0.15); padding: 6px 12px; border-radius: 8px;">تشغيل ▶</span>
                 </button>
 
+                <!-- المقطع 3: Algeria 🇩🇿 -->
+                <button type="button" class="music-track-card" id="btnModalTrackAlgeria" onclick="playSelectedMusicTrack('algeria')" style="background: linear-gradient(135deg, rgba(16,185,129,0.18), rgba(5,150,105,0.08)); border: 2px solid #10b981; border-radius: 14px; padding: 14px 16px; text-align: right; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s; width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 1.8rem;">🇩🇿</span>
+                        <div>
+                            <div style="font-weight: 800; font-size: 1.05rem; color: #10b981;">Algeria 🇩🇿</div>
+                            <div style="font-size: 0.78rem; color: #cbd5e1; margin-top: 2px;">الموسيقى الوطنية والتراثية الجزائرية</div>
+                        </div>
+                    </div>
+                    <span id="badgeModalTrackAlgeria" style="font-size: 0.95rem; color: #10b981; font-weight: bold; background: rgba(16,185,129,0.15); padding: 6px 12px; border-radius: 8px;">تشغيل ▶</span>
+                </button>
+
+                <!-- شريط التحكم بمستوى الصوت للمسلاط -->
+                <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                    <span style="font-size: 0.85rem; color: #94a3b8; font-weight: 800;">🔊 مستوى الصوت:</span>
+                    <input type="range" id="remoteMusicVolumeRange" min="0" max="100" value="60" oninput="changeRemoteMusicVolume(this.value)" style="flex: 1; accent-color: #ffd700; cursor: pointer;">
+                    <span id="remoteMusicVolumeLabel" style="font-size: 0.82rem; color: #ffd700; font-weight: 800; min-width: 32px;">60%</span>
+                </div>
+
                 <!-- زر الإيقاف الاحترافي المباشر بتلاشٍ هادئ -->
                 <button type="button" id="btnModalStopMusic" onclick="stopAmbientMusicRemote(true)" style="display: none; background: linear-gradient(135deg, rgba(239,68,68,0.25), rgba(185,28,28,0.15)); border: 2px solid #ef4444; border-radius: 14px; padding: 13px 16px; color: #fca5a5; font-weight: 800; cursor: pointer; align-items: center; justify-content: center; gap: 10px; width: 100%; font-size: 1rem; box-shadow: 0 4px 14px rgba(239,68,68,0.25); transition: all 0.2s;">
                     <span style="font-size: 1.25rem;">⏹️</span>
@@ -4600,7 +4619,12 @@
             if (isAmbientMusicActive) {
                 if (btn) btn.classList.add('active');
                 if (icon) icon.innerText = '🔊';
-                const shortTitle = (currentMusicTrack === 'primot') ? 'تشويق 🔊' : 'الكلمة الذهبية 🔊';
+                let shortTitle = 'الكلمة الذهبية 🔊';
+                if (currentMusicTrack === 'algeria') {
+                    shortTitle = 'Algeria 🇩🇿';
+                } else if (currentMusicTrack === 'primot') {
+                    shortTitle = 'تشويق 🔊';
+                }
                 if (text) text.innerText = shortTitle;
                 if (bars) bars.style.display = 'flex';
             } else {
@@ -4618,8 +4642,10 @@
             const stopBtn = document.getElementById('btnModalStopMusic');
             const badgeGold = document.getElementById('badgeModalTrackGoldenword');
             const badgePrimot = document.getElementById('badgeModalTrackPrimot');
+            const badgeAlgeria = document.getElementById('badgeModalTrackAlgeria');
             const cardGold = document.getElementById('btnModalTrackGoldenword');
             const cardPrimot = document.getElementById('btnModalTrackPrimot');
+            const cardAlgeria = document.getElementById('btnModalTrackAlgeria');
 
             if (stopBtn) {
                 stopBtn.style.display = isAmbientMusicActive ? 'flex' : 'none';
@@ -4652,6 +4678,27 @@
                     if (cardPrimot) cardPrimot.style.borderColor = '#38bdf8';
                 }
             }
+
+            if (badgeAlgeria) {
+                if (isAmbientMusicActive && currentMusicTrack === 'algeria') {
+                    badgeAlgeria.innerHTML = 'قيد البث 🔊';
+                    badgeAlgeria.style.background = '#22c55e';
+                    badgeAlgeria.style.color = '#fff';
+                    if (cardAlgeria) cardAlgeria.style.borderColor = '#22c55e';
+                } else {
+                    badgeAlgeria.innerHTML = 'تشغيل ▶';
+                    badgeAlgeria.style.background = 'rgba(16,185,129,0.15)';
+                    badgeAlgeria.style.color = '#10b981';
+                    if (cardAlgeria) cardAlgeria.style.borderColor = '#10b981';
+                }
+            }
+        }
+
+        function changeRemoteMusicVolume(vol) {
+            const v = parseInt(vol, 10);
+            const lbl = document.getElementById('remoteMusicVolumeLabel');
+            if (lbl) lbl.textContent = `${v}%`;
+            sendStageCommand('music_volume', { volume: v / 100 });
         }
 
         function toggleAmbientMusicRemote() {
@@ -4660,7 +4707,7 @@
                 // إذا كانت الموسيقى تعمل حالياً: الضغط يوقفها فوراً
                 stopAmbientMusicRemote(false);
             } else {
-                // إذا كانت متوقفة: يفتح نافذة الاختيار لاختيار أحد المقطعين
+                // إذا كانت متوقفة: يفتح نافذة الاختيار لاختيار أحد المقاطع
                 openMusicSelectorModal();
             }
         }
@@ -4686,9 +4733,12 @@
             // إرسال أمر التشغيل للمسلاط مع اسم المقطع المختار
             sendStageCommand('start_music', { track: trackKey, active: true });
 
-            const toastMsg = (trackKey === 'primot')
-                ? '⚡ تم تشغيل: موسيقى الحماس والتشويق'
-                : '🌟 تم تشغيل: شارة الكلمة الذهبية';
+            let toastMsg = '🌟 تم تشغيل: شارة الكلمة الذهبية';
+            if (trackKey === 'algeria') {
+                toastMsg = '🇩🇿 تم تشغيل: Algeria 🇩🇿';
+            } else if (trackKey === 'primot') {
+                toastMsg = '⚡ تم تشغيل: موسيقى الحماس والتشويق';
+            }
             showStageToast(toastMsg);
             if (sound && sound.playClick) sound.playClick();
         }
@@ -6196,6 +6246,12 @@
             } else {
                 updateRemoteMusicUI(false);
             }
+        });
+
+        window.addEventListener('music_file_missing', (e) => {
+            const detail = e.detail || {};
+            showStageToast(detail.message || `⚠️ ملف الموسيقى (${detail.file || ''}) غير متوفر على الخادم`);
+            updateRemoteMusicUI(false);
         });
 
         // Initialize on page load

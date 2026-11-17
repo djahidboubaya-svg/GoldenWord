@@ -1,4 +1,4 @@
-from flask import request
+from flask import request, session
 from flask_socketio import emit, join_room, leave_room
 from datetime import datetime
 try:
@@ -664,7 +664,12 @@ def register_socket_events(socketio):
         # 5. بث وتتبع حالة الموسيقى للمسلاط ولكافة الريموتات المتصلة لضمان التزامن الكامل
         if command in ('start_music', 'play_music'):
             track = str(payload.get('track', 'goldenword')).strip()
-            title = 'موسيقى التشويق (Primot)' if 'primot' in track.lower() else 'شارة الكلمة الذهبية'
+            if 'algeria' in track.lower():
+                title = 'Algeria 🇩🇿'
+            elif 'primot' in track.lower():
+                title = 'موسيقى التشويق (Primot)'
+            else:
+                title = 'شارة الكلمة الذهبية'
             music_status = {
                 'is_playing': True,
                 'track': track,

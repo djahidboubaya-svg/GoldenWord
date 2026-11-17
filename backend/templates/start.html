@@ -1406,21 +1406,30 @@
             if (modal) modal.style.display = 'none';
         }
 
-        function handleDirectorLogin(event) {
+        async function handleDirectorLogin(event) {
             event.preventDefault();
             const usernameInput = document.getElementById('directorUsername').value.trim();
             const passwordInput = document.getElementById('directorPassword').value;
             const errorEl = document.getElementById('directorAuthError');
 
-            // التحقق من اسم المدير: "boubaaya" وكلمة السر: "Boubaaya-620312"
-            if (usernameInput === 'boubaaya' && passwordInput === 'Boubaaya-620312') {
-                sessionStorage.setItem('golden_platform_director', 'true');
-                closePlatformDirectorModal();
-                // فتح واجهة القيادة الشاملة الكبرى
-                window.location.href = '/control-panel';
-            } else {
+            try {
+                const res = await fetch('/auth/director-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ username: usernameInput, password: passwordInput })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    sessionStorage.setItem('golden_platform_director', 'true');
+                    closePlatformDirectorModal();
+                    window.location.href = '/control-panel';
+                } else {
+                    errorEl.style.display = 'flex';
+                    document.getElementById('directorPassword').focus();
+                }
+            } catch (err) {
+                console.error(err);
                 errorEl.style.display = 'flex';
-                document.getElementById('directorPassword').focus();
             }
         }
 

@@ -1904,8 +1904,28 @@
         }
 
         // 3 و 4. كود كيار المتسابق والمنشط
-        function openQRModal(mode = 'player') {
+        let cachedRemotePairingToken = '';
+
+        async function fetchPairingTokenForRemote() {
+            const code = currentActiveRoom.room_code || '';
+            try {
+                const res = await fetch(`/api/institution/pairing-token?room=${encodeURIComponent(code)}&role=teacher`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.success && data.token) {
+                        cachedRemotePairingToken = data.token;
+                    }
+                }
+            } catch (e) {
+                console.warn('Pairing token fetch error:', e);
+            }
+        }
+
+        async function openQRModal(mode = 'player') {
             document.getElementById('qrModal').style.display = 'flex';
+            if (mode === 'remote') {
+                await fetchPairingTokenForRemote();
+            }
             switchQRMode(mode);
         }
 
@@ -1915,7 +1935,7 @@
             if (container) container.innerHTML = '';
         }
 
-        function switchQRMode(mode) {
+        async function switchQRMode(mode) {
             currentQRMode = mode;
             const playerBtn = document.getElementById('qrTabPlayer');
             const remoteBtn = document.getElementById('qrTabRemote');
@@ -1932,6 +1952,9 @@
                 playerBtn.classList.remove('active');
                 titleEl.innerHTML = '<span>📱</span> كود كيار ريموت الأستاذ والمنشط';
                 descEl.textContent = 'امسح هذا الرمز بكاميرا هاتفك للتحكم اللاسلكي بالمؤقت والتقييم عن بُعد بحرية:';
+                if (!cachedRemotePairingToken) {
+                    await fetchPairingTokenForRemote();
+                }
             }
 
             renderCurrentQRCode();
@@ -1946,7 +1969,11 @@
             if (mode === 'player') {
                 return code ? `${origin}/player?room=${encodeURIComponent(code)}` : `${origin}/player`;
             } else {
-                return code ? `${origin}/remote?room=${encodeURIComponent(code)}` : `${origin}/remote`;
+                let remoteUrl = code ? `${origin}/remote?room=${encodeURIComponent(code)}` : `${origin}/remote`;
+                if (cachedRemotePairingToken) {
+                    remoteUrl += (remoteUrl.includes('?') ? '&' : '?') + `auth_token=${encodeURIComponent(cachedRemotePairingToken)}`;
+                }
+                return remoteUrl;
             }
         }
 
@@ -2318,21 +2345,30 @@
             document.getElementById('directorAuthModal').style.display = 'none';
         }
 
-        function handleDirectorLogin(event) {
+        async function handleDirectorLogin(event) {
             event.preventDefault();
             const usernameInput = document.getElementById('directorUsername').value.trim();
             const passwordInput = document.getElementById('directorPassword').value;
             const errorEl = document.getElementById('directorAuthError');
 
-            // التحقق من اسم المدير: "boubaaya" وكلمة السر: "Boubaaya-620312"
-            if (usernameInput === 'boubaaya' && passwordInput === 'Boubaaya-620312') {
-                sessionStorage.setItem('golden_platform_director', 'true');
-                closePlatformDirectorModal();
-                // فتح واجهة القيادة الشاملة الحالية
-                window.location.href = '/control-panel';
-            } else {
+            try {
+                const res = await fetch('/auth/director-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ username: usernameInput, password: passwordInput })
+                });
+                const data = await res.json();
+                if (res.ok && data.success) {
+                    sessionStorage.setItem('golden_platform_director', 'true');
+                    closePlatformDirectorModal();
+                    window.location.href = '/control-panel';
+                } else {
+                    errorEl.style.display = 'flex';
+                    document.getElementById('directorPassword').focus();
+                }
+            } catch (err) {
+                console.error(err);
                 errorEl.style.display = 'flex';
-                document.getElementById('directorPassword').focus();
             }
         }
 
