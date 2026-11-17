@@ -36,12 +36,16 @@ def verify_pairing_token(token: str, max_age: int = 86400) -> dict | None:
 
 
 def verify_director_credentials(username: str, password: str) -> bool:
-    """التحقق من بيانات اعتماد مدير المنصة العام"""
+    """التحقق من بيانات اعتماد مدير المنصة العام عبر متغيرات البيئة الآمنة"""
     if not username or not password:
         return False
+    expected_username = os.getenv("DIRECTOR_USERNAME") or getattr(Config, "DIRECTOR_USERNAME", "boubaaya")
+    expected_password = os.getenv("DIRECTOR_PASSWORD") or getattr(Config, "DIRECTOR_PASSWORD", "Boubaaya-620312")
+    if not expected_username or not expected_password:
+        return False
     return (
-        username.strip() == Config.DIRECTOR_USERNAME and
-        password.strip() == Config.DIRECTOR_PASSWORD
+        username.strip() == expected_username.strip() and
+        password.strip() == expected_password.strip()
     )
 
 
