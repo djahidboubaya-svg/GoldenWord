@@ -3914,6 +3914,31 @@
                     <span id="badgeModalTrackAlgeria" style="font-size: 0.95rem; color: #10b981; font-weight: bold; background: rgba(16,185,129,0.15); padding: 6px 12px; border-radius: 8px;">تشغيل ▶</span>
                 </button>
 
+                <!-- المقطع 4: Dreams 🎵 -->
+                <button type="button" class="music-track-card" id="btnModalTrackDreams" onclick="playSelectedMusicTrack('dreams')" style="background: linear-gradient(135deg, rgba(168,85,247,0.18), rgba(126,34,206,0.08)); border: 2px solid #a855f7; border-radius: 14px; padding: 14px 16px; text-align: right; cursor: pointer; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s; width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 1.8rem;">✨</span>
+                        <div>
+                            <div style="font-weight: 800; font-size: 1.05rem; color: #c084fc;">Dreams 🎵</div>
+                            <div style="font-size: 0.78rem; color: #cbd5e1; margin-top: 2px;">موسيقى الأحلام الإلهامية الهادئة والتأمل</div>
+                        </div>
+                    </div>
+                    <span id="badgeModalTrackDreams" style="font-size: 0.95rem; color: #c084fc; font-weight: bold; background: rgba(168,85,247,0.15); padding: 6px 12px; border-radius: 8px;">تشغيل ▶</span>
+                </button>
+
+                <!-- اختيار مخرج الصوت (حل مشكلة تشغيل المنصة على هاتف أو تابلت مكان الحاسوب) -->
+                <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <span style="font-size: 0.8rem; color: #94a3b8; font-weight: 800;">🔊 مخرج الصوت:</span>
+                        <span id="audioTargetDesc" style="font-size: 0.75rem; color: #ffd700;">المسلاط بالقاعة 📺</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
+                        <button type="button" id="btnAudioTargetStage" onclick="setAudioOutputTarget('stage')" style="padding: 7px 4px; font-size: 0.78rem; font-weight: 800; border-radius: 8px; border: 1.5px solid #ffd700; background: rgba(255,215,0,0.2); color: #ffd700; cursor: pointer; text-align: center;">📺 المسلاط</button>
+                        <button type="button" id="btnAudioTargetLocal" onclick="setAudioOutputTarget('local')" style="padding: 7px 4px; font-size: 0.78rem; font-weight: 800; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #cbd5e1; cursor: pointer; text-align: center;">📱 هذا الجهاز</button>
+                        <button type="button" id="btnAudioTargetBoth" onclick="setAudioOutputTarget('both')" style="padding: 7px 4px; font-size: 0.78rem; font-weight: 800; border-radius: 8px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #cbd5e1; cursor: pointer; text-align: center;">🔊 كلاهما</button>
+                    </div>
+                </div>
+
                 <!-- شريط التحكم بمستوى الصوت للمسلاط -->
                 <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
                     <span style="font-size: 0.85rem; color: #94a3b8; font-weight: 800;">🔊 مستوى الصوت:</span>
@@ -4603,9 +4628,62 @@
         }
 
         // =====================================================================
-        // إدارة الموسيقى التفاعلية للمسرح (تحكم احترافي مزامن مع المسلاط)
+        // إدارة الموسيقى التفاعلية للمسرح (تحكم احترافي مزامن مع المسلاط ودعم الهواتف والتابلت)
         // =====================================================================
         let currentMusicTrack = 'goldenword';
+        let teacherAudioOutputTarget = localStorage.getItem('teacherAudioTarget') || 'stage';
+
+        function setAudioOutputTarget(target) {
+            teacherAudioOutputTarget = target;
+            localStorage.setItem('teacherAudioTarget', target);
+            updateAudioTargetUI();
+            if (sound && sound.playClick) sound.playClick();
+            if (target === 'local') {
+                showStageToast('📱 مخرج الصوت: هذا الهاتف/التابلت مباشرة');
+            } else if (target === 'both') {
+                showStageToast('🔊 مخرج الصوت: المسلاط وهذا الهاتف معاً');
+            } else {
+                showStageToast('📺 مخرج الصوت: شاشة المسلاط بالقاعة');
+            }
+        }
+
+        function updateAudioTargetUI() {
+            const btnStage = document.getElementById('btnAudioTargetStage');
+            const btnLocal = document.getElementById('btnAudioTargetLocal');
+            const btnBoth = document.getElementById('btnAudioTargetBoth');
+            const desc = document.getElementById('audioTargetDesc');
+
+            [btnStage, btnLocal, btnBoth].forEach(b => {
+                if (b) {
+                    b.style.borderColor = 'rgba(255,255,255,0.2)';
+                    b.style.background = 'rgba(255,255,255,0.06)';
+                    b.style.color = '#cbd5e1';
+                }
+            });
+
+            if (teacherAudioOutputTarget === 'local') {
+                if (btnLocal) {
+                    btnLocal.style.borderColor = '#38bdf8';
+                    btnLocal.style.background = 'rgba(56,189,248,0.2)';
+                    btnLocal.style.color = '#38bdf8';
+                }
+                if (desc) desc.textContent = 'سماعة الهاتف/التابلت 📱';
+            } else if (teacherAudioOutputTarget === 'both') {
+                if (btnBoth) {
+                    btnBoth.style.borderColor = '#10b981';
+                    btnBoth.style.background = 'rgba(16,185,129,0.2)';
+                    btnBoth.style.color = '#10b981';
+                }
+                if (desc) desc.textContent = 'المسلاط والهاتف معاً 🔊';
+            } else {
+                if (btnStage) {
+                    btnStage.style.borderColor = '#ffd700';
+                    btnStage.style.background = 'rgba(255,215,0,0.2)';
+                    btnStage.style.color = '#ffd700';
+                }
+                if (desc) desc.textContent = 'المسلاط بالقاعة 📺';
+            }
+        }
 
         function updateRemoteMusicUI(isActive, trackKey = null) {
             isAmbientMusicActive = !!isActive;
@@ -4624,6 +4702,8 @@
                     shortTitle = 'Algeria 🇩🇿';
                 } else if (currentMusicTrack === 'primot') {
                     shortTitle = 'تشويق 🔊';
+                } else if (currentMusicTrack === 'dreams') {
+                    shortTitle = 'Dreams 🎵';
                 }
                 if (text) text.innerText = shortTitle;
                 if (bars) bars.style.display = 'flex';
@@ -4643,9 +4723,11 @@
             const badgeGold = document.getElementById('badgeModalTrackGoldenword');
             const badgePrimot = document.getElementById('badgeModalTrackPrimot');
             const badgeAlgeria = document.getElementById('badgeModalTrackAlgeria');
+            const badgeDreams = document.getElementById('badgeModalTrackDreams');
             const cardGold = document.getElementById('btnModalTrackGoldenword');
             const cardPrimot = document.getElementById('btnModalTrackPrimot');
             const cardAlgeria = document.getElementById('btnModalTrackAlgeria');
+            const cardDreams = document.getElementById('btnModalTrackDreams');
 
             if (stopBtn) {
                 stopBtn.style.display = isAmbientMusicActive ? 'flex' : 'none';
@@ -4692,12 +4774,29 @@
                     if (cardAlgeria) cardAlgeria.style.borderColor = '#10b981';
                 }
             }
+
+            if (badgeDreams) {
+                if (isAmbientMusicActive && currentMusicTrack === 'dreams') {
+                    badgeDreams.innerHTML = 'قيد البث 🔊';
+                    badgeDreams.style.background = '#22c55e';
+                    badgeDreams.style.color = '#fff';
+                    if (cardDreams) cardDreams.style.borderColor = '#22c55e';
+                } else {
+                    badgeDreams.innerHTML = 'تشغيل ▶';
+                    badgeDreams.style.background = 'rgba(168,85,247,0.15)';
+                    badgeDreams.style.color = '#c084fc';
+                    if (cardDreams) cardDreams.style.borderColor = '#a855f7';
+                }
+            }
         }
 
         function changeRemoteMusicVolume(vol) {
             const v = parseInt(vol, 10);
             const lbl = document.getElementById('remoteMusicVolumeLabel');
             if (lbl) lbl.textContent = `${v}%`;
+            if (sound && sound.setMusicVolume) {
+                sound.setMusicVolume(v / 100);
+            }
             sendStageCommand('music_volume', { volume: v / 100 });
         }
 
@@ -4713,6 +4812,7 @@
         }
 
         function openMusicSelectorModal() {
+            updateAudioTargetUI();
             updateModalMusicCards();
             const modal = document.getElementById('musicTrackModal');
             if (modal) modal.style.display = 'flex';
@@ -4730,17 +4830,28 @@
             currentMusicTrack = trackKey;
             updateRemoteMusicUI(true, trackKey);
 
-            // إرسال أمر التشغيل للمسلاط مع اسم المقطع المختار
-            sendStageCommand('start_music', { track: trackKey, active: true });
+            // 1. تشغيل عبر شاشة المسلاط
+            if (teacherAudioOutputTarget === 'stage' || teacherAudioOutputTarget === 'both') {
+                sendStageCommand('start_music', { track: trackKey, active: true });
+            }
+
+            // 2. تشغيل محلي على الهاتف أو التابلت مباشرة (حل مشكلة تشغيل المنصة بدون حاسوب)
+            if (teacherAudioOutputTarget === 'local' || teacherAudioOutputTarget === 'both') {
+                if (sound && sound.startAmbientMusic) {
+                    sound.startAmbientMusic(trackKey);
+                }
+            }
 
             let toastMsg = '🌟 تم تشغيل: شارة الكلمة الذهبية';
             if (trackKey === 'algeria') {
                 toastMsg = '🇩🇿 تم تشغيل: Algeria 🇩🇿';
             } else if (trackKey === 'primot') {
                 toastMsg = '⚡ تم تشغيل: موسيقى الحماس والتشويق';
+            } else if (trackKey === 'dreams') {
+                toastMsg = '✨ تم تشغيل: Dreams 🎵';
             }
             showStageToast(toastMsg);
-            if (sound && sound.playClick) sound.playClick();
+            if (sound && sound.playClick && teacherAudioOutputTarget === 'stage') sound.playClick();
         }
 
         function stopAmbientMusicRemote(fromModal = false) {
@@ -4748,6 +4859,11 @@
             if (fromModal) closeMusicSelectorModal();
 
             updateRemoteMusicUI(false);
+
+            // إيقاف الصوت محلياً على هذا الجهاز
+            if (sound && sound.stopAmbientMusic) {
+                sound.stopAmbientMusic();
+            }
 
             // إرسال أمر الإيقاف للمسلاط
             sendStageCommand('stop_music', { active: false });

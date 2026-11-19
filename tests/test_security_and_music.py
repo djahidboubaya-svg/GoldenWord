@@ -245,6 +245,47 @@ class SecurityAndMusicTestCase(unittest.TestCase):
         res_audio = self.client.get('/audio/algeria.mp3')
         self.assertEqual(res_audio.status_code, 200)
 
+    def test_15_dreams_music_and_mobile_integration(self):
+        """15. Intégration de la musique Dreams 🎵 et support mobile/tablette"""
+        # Verify remote.html has Dreams 🎵 option and mobile output controls
+        with open(os.path.join(os.path.dirname(__file__), '..', 'backend', 'templates', 'remote.html'), encoding='utf-8') as f:
+            remote_html = f.read()
+        self.assertIn('btnModalTrackDreams', remote_html)
+        self.assertIn('Dreams 🎵', remote_html)
+        self.assertIn("playSelectedMusicTrack('dreams')", remote_html)
+        self.assertIn('btnAudioTargetLocal', remote_html)
+        self.assertIn('setAudioOutputTarget', remote_html)
+
+        # Verify audio_effects.js supports dreams track and mobile unlocker
+        with open(os.path.join(os.path.dirname(__file__), '..', 'backend', 'static', 'audio_effects.js'), encoding='utf-8') as f:
+            audio_js = f.read()
+        self.assertIn('dreams.mp3', audio_js)
+        self.assertIn('unlockMobileAudio', audio_js)
+        self.assertIn('audio_autoplay_blocked', audio_js)
+
+        # Verify sockets.py broadcasts track_title Dreams 🎵
+        with open(os.path.join(os.path.dirname(__file__), '..', 'backend', 'sockets.py'), encoding='utf-8') as f:
+            sockets_py = f.read()
+        self.assertIn("dream", sockets_py)
+        self.assertIn("Dreams 🎵", sockets_py)
+
+        # Verify display.html has Dreams and mobile unlock banner
+        with open(os.path.join(os.path.dirname(__file__), '..', 'backend', 'templates', 'display.html'), encoding='utf-8') as f:
+            display_html = f.read()
+        self.assertIn("Dreams 🎵", display_html)
+        self.assertIn("stageAudioUnlockBanner", display_html)
+        self.assertIn("unlockMobileStageAudio", display_html)
+
+        # Verify audio serving routes for dreams
+        res_static = self.client.get('/static/audio/dreams.mp3')
+        self.assertEqual(res_static.status_code, 200)
+
+        res_audio = self.client.get('/audio/dreams.mp3')
+        self.assertEqual(res_audio.status_code, 200)
+
+        res_audio_cap = self.client.get('/audio/Dreams.mp3')
+        self.assertEqual(res_audio_cap.status_code, 200)
+
 
 if __name__ == '__main__':
     unittest.main()

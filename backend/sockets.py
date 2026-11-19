@@ -668,6 +668,8 @@ def register_socket_events(socketio):
                 title = 'Algeria 🇩🇿'
             elif 'primot' in track.lower():
                 title = 'موسيقى التشويق (Primot)'
+            elif 'dream' in track.lower():
+                title = 'Dreams 🎵'
             else:
                 title = 'شارة الكلمة الذهبية'
             music_status = {

@@ -515,23 +515,29 @@ def create_app(config_class=Config):
             if filename.startswith('audio/'):
                 audio_name = filename.split('/', 1)[1]
                 root_templates = os.path.join(config_class.BASE_DIR, 'templates')
-                if os.path.exists(os.path.join(root_templates, audio_name)):
-                    return send_from_directory(root_templates, audio_name)
+                for cand in [audio_name, audio_name.lower(), audio_name.capitalize(), audio_name.title()]:
+                    if os.path.exists(os.path.join(root_templates, cand)):
+                        return send_from_directory(root_templates, cand)
             raise
     app.send_static_file = smart_send_static_file
 
     @app.route('/audio/<path:filename>')
     def serve_audio(filename):
-        """تقديم الملفات الصوتية مباشرة من مجلد الصوتيات أو مجلدات القوالب"""
-        audio_dir = os.path.join(config_class.STATIC_FOLDER, 'audio')
-        if os.path.exists(os.path.join(audio_dir, filename)):
-            return send_from_directory(audio_dir, filename)
-        root_templates = os.path.join(config_class.BASE_DIR, 'templates')
-        if os.path.exists(os.path.join(root_templates, filename)):
-            return send_from_directory(root_templates, filename)
-        templates_dir = config_class.TEMPLATE_FOLDER
-        if os.path.exists(os.path.join(templates_dir, filename)):
-            return send_from_directory(templates_dir, filename)
+        """تقديم الملفات الصوتية مباشرة من مجلد الصوتيات أو مجلدات القوالب مع دعم تام لتوافق التسميات"""
+        dirs = [
+            os.path.join(config_class.STATIC_FOLDER, 'audio'),
+            os.path.join(config_class.BASE_DIR, 'templates'),
+            config_class.TEMPLATE_FOLDER,
+            config_class.STATIC_FOLDER
+        ]
+        candidates = [filename, filename.lower(), filename.capitalize(), filename.title()]
+        for d in dirs:
+            if not os.path.isdir(d):
+                continue
+            for cand in candidates:
+                p = os.path.join(d, cand)
+                if os.path.exists(p):
+                    return send_from_directory(d, cand)
         return send_from_directory(config_class.STATIC_FOLDER, filename)
 
     @app.route('/templates/<path:filename>')

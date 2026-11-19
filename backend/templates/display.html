@@ -842,6 +842,12 @@
         <span id="stageAlertText">تنبيه عاجل من الأستاذ!</span>
     </div>
 
+    <!-- لافتة تفعيل الصوت للأجهزة اللوحية والهواتف عند فتح المنصة بدون حاسوب -->
+    <div id="stageAudioUnlockBanner" onclick="unlockMobileStageAudio()" style="display: none; position: fixed; bottom: 35px; left: 50%; transform: translateX(-50%); z-index: 999999; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; padding: 14px 32px; border-radius: 40px; font-size: 1.25rem; font-weight: 800; box-shadow: 0 12px 35px rgba(16, 185, 129, 0.65); border: 2.5px solid #ffffff; cursor: pointer; align-items: center; gap: 12px; transition: transform 0.2s;">
+        <span style="font-size: 1.6rem;">🔊</span>
+        <span>المس الشاشة هنا لتفعيل الصوت والموسيقى</span>
+    </div>
+
     <!-- المحتوى الرئيسي للمسرح (المقولة والحروف) -->
     <div class="main-stage-content">
         <div class="quote-box" id="quoteBox">
@@ -1762,6 +1768,8 @@
                             trackTitle = 'Algeria 🇩🇿';
                         } else if (String(track).toLowerCase().includes('primot')) {
                             trackTitle = 'موسيقى التشويق';
+                        } else if (String(track).toLowerCase().includes('dream')) {
+                            trackTitle = 'Dreams 🎵';
                         }
                         showStageMarqueeAlert(isPlaying ? `🎵 تم تشغيل: ${trackTitle}` : '⏸️ تم إيقاف الموسيقى');
                     }
@@ -1776,6 +1784,8 @@
                             trackTitle = 'Algeria 🇩🇿';
                         } else if (String(track).toLowerCase().includes('primot')) {
                             trackTitle = 'موسيقى التشويق';
+                        } else if (String(track).toLowerCase().includes('dream')) {
+                            trackTitle = 'Dreams 🎵';
                         }
                         showStageMarqueeAlert(`🎵 تم تشغيل: ${trackTitle}`);
                     }
@@ -1798,6 +1808,37 @@
             const detail = e.detail || {};
             showStageMarqueeAlert(detail.message || `⚠️ ملف الموسيقى (${detail.file || ''}) غير متوفر على الخادم`);
         });
+
+        // دعم تفعيل الصوت اللحظي للأجهزة اللوحية والهواتف وتجاوز حظر Autoplay
+        function unlockMobileStageAudio() {
+            if (window.gameSound && window.gameSound.unlockMobileAudio) {
+                window.gameSound.unlockMobileAudio();
+            }
+            const banner = document.getElementById('stageAudioUnlockBanner');
+            if (banner) banner.style.display = 'none';
+        }
+
+        window.addEventListener('audio_autoplay_blocked', (e) => {
+            console.warn('[Display] Autoplay blocked on mobile/tablet:', e.detail);
+            const banner = document.getElementById('stageAudioUnlockBanner');
+            if (banner) {
+                banner.style.display = 'flex';
+            }
+        });
+
+        window.addEventListener('audio_autoplay_unlocked', () => {
+            const banner = document.getElementById('stageAudioUnlockBanner');
+            if (banner) banner.style.display = 'none';
+        });
+
+        const mobileUnlockEvents = ['touchstart', 'touchend', 'click', 'pointerdown'];
+        const autoUnlockMobileOnce = () => {
+            if (window.gameSound && window.gameSound.unlockMobileAudio) {
+                window.gameSound.unlockMobileAudio();
+            }
+            mobileUnlockEvents.forEach(ev => window.removeEventListener(ev, autoUnlockMobileOnce));
+        };
+        mobileUnlockEvents.forEach(ev => window.addEventListener(ev, autoUnlockMobileOnce, { passive: true, capture: true }));
 
         // الاستماع لأوامر المسلاط
         socket.on('display_control_command', handleStageIncomingCommand);

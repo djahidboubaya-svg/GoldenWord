@@ -6,6 +6,55 @@ class GameSoundFX {
     constructor() {
         this.ctx = null;
         this.muted = localStorage.getItem('goldenOneMuted') === 'true';
+        this.ambientPlaying = false;
+        this.bgAudio = null;
+        this.currentTrackName = null;
+        this.pendingTrack = null;
+        this.musicVolume = 0.50;
+        this._isUnlocked = false;
+
+        // تهيئة مستمع التفاعل لفك حظر الصوت تلقائياً على الهواتف والأجهزة اللوحية
+        this._setupMobileAudioUnlocker();
+    }
+
+    _setupMobileAudioUnlocker() {
+        if (typeof window === 'undefined') return;
+        const unlock = () => {
+            this.unlockMobileAudio();
+        };
+        const events = ['touchstart', 'touchend', 'click', 'pointerdown', 'keydown'];
+        events.forEach(evt => {
+            window.addEventListener(evt, unlock, { capture: true, passive: true });
+        });
+    }
+
+    unlockMobileAudio() {
+        this.init();
+        if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+        }
+        this._isUnlocked = true;
+
+        // تجهيز عنصر الصوت المسبق للأجهزة اللوحية والهواتف
+        if (!this.bgAudio) {
+            try {
+                this.bgAudio = new Audio();
+                this.bgAudio.loop = true;
+                this.bgAudio.volume = this.musicVolume || 0.50;
+            } catch (e) {}
+        }
+
+        // إذا كان هناك مقطع مطلوب قيد الانتظار بسبب حظر المتصفح للمس على الهاتف/التابلت
+        if (this.pendingTrack) {
+            const trackToPlay = this.pendingTrack;
+            this.pendingTrack = null;
+            this.startAmbientMusic(trackToPlay);
+            if (typeof window !== 'undefined' && window.dispatchEvent) {
+                window.dispatchEvent(new CustomEvent('audio_autoplay_unlocked', {
+                    detail: { track: trackToPlay }
+                }));
+            }
+        }
     }
 
     init() {
@@ -169,7 +218,8 @@ class GameSoundFX {
     }
 
     // =========================================================================
-    // 12. تشغيل وإيقاف الموسيقى التفاعلية (شارة الكلمة الذهبية، التشويق، و Algeria 🇩🇿)
+    // 12. تشغيل وإيقاف الموسيقى التفاعلية (شارة الكلمة الذهبية، التشويق، Algeria 🇩🇿، و Dreams 🎵)
+    // مع دعم كامل واستثنائي للتشغيل على الهواتف والأجهزة اللوحية وتجاوز قيود Autoplay
     // =========================================================================
     startAmbientMusic(track = 'goldenword') {
         if (this.muted) return;
@@ -177,10 +227,17 @@ class GameSoundFX {
 
         const trackLower = String(track || 'goldenword').toLowerCase();
         let targetFile = 'goldenword.mp3';
+        let trackKey = 'goldenword';
+
         if (trackLower.includes('algeria')) {
             targetFile = 'algeria.mp3';
+            trackKey = 'algeria';
         } else if (trackLower.includes('primot')) {
             targetFile = 'primot.mp3';
+            trackKey = 'primot';
+        } else if (trackLower.includes('dream')) {
+            targetFile = 'dreams.mp3';
+            trackKey = 'dreams';
         }
         const cleanName = targetFile.replace('.mp3', '');
 
@@ -197,56 +254,98 @@ class GameSoundFX {
 
         const volume = (this.musicVolume !== undefined) ? this.musicVolume : 0.50;
 
+        const dispatchMissing = () => {
+            this.ambientPlaying = false;
+            this.currentTrackName = null;
+            if (typeof window !== 'undefined' && window.dispatchEvent) {
+                const names = {
+                    'algeria': 'Algeria 🇩🇿',
+                    'dreams': 'Dreams 🎵',
+                    'primot': 'موسيقى التشويق',
+                    'goldenword': 'شارة الكلمة الذهبية'
+                };
+                const displayTitle = names[trackKey] || targetFile;
+                window.dispatchEvent(new CustomEvent('music_file_missing', {
+                    detail: {
+                        file: targetFile,
+                        track: trackKey,
+                        message: `ملف الموسيقى ${displayTitle} (/static/audio/${targetFile}) غير متوفر حالياً على الخادم`
+                    }
+                }));
+            }
+        };
+
+        const handleBlocked = () => {
+            this.ambientPlaying = false;
+            this.pendingTrack = trackKey;
+            if (typeof window !== 'undefined' && window.dispatchEvent) {
+                window.dispatchEvent(new CustomEvent('audio_autoplay_blocked', {
+                    detail: {
+                        track: trackKey,
+                        file: targetFile,
+                        message: 'يتطلب متصفح هاتفك أو جهازك اللوحي لمسة واحدة لتفعيل الصوت والموسيقى'
+                    }
+                }));
+            }
+        };
+
         try {
-            this.bgAudio = new Audio(`/static/audio/${targetFile}`);
+            if (!this.bgAudio) {
+                this.bgAudio = new Audio(`/static/audio/${targetFile}`);
+            } else {
+                this.bgAudio.src = `/static/audio/${targetFile}`;
+            }
             this.bgAudio.loop = true;
             this.bgAudio.volume = volume;
 
             this.bgAudio.onerror = (err) => {
                 console.warn(`[Audio] التعذر أو عدم توفر الملف الصوتي: ${targetFile}`, err);
-                if (targetFile === 'algeria.mp3') {
-                    this.ambientPlaying = false;
-                    this.currentTrackName = null;
-                    if (typeof window !== 'undefined' && window.dispatchEvent) {
-                        window.dispatchEvent(new CustomEvent('music_file_missing', {
-                            detail: { file: targetFile, track: 'algeria', message: 'ملف الموسيقى Algeria 🇩🇿 (/static/audio/algeria.mp3) غير متوفر حالياً على الخادم' }
-                        }));
+                // محاولة المسار البديل /audio/
+                try {
+                    this.bgAudio.src = `/audio/${targetFile}`;
+                    this.bgAudio.onerror = () => {
+                        dispatchMissing();
+                    };
+                    const pFall = this.bgAudio.play();
+                    if (pFall !== undefined) {
+                        pFall.catch(eFall => {
+                            if (eFall && eFall.name === 'NotAllowedError') {
+                                handleBlocked();
+                            } else {
+                                dispatchMissing();
+                            }
+                        });
                     }
+                } catch (eFallback) {
+                    dispatchMissing();
                 }
             };
 
             const p = this.bgAudio.play();
             if (p !== undefined) {
                 p.catch(err => {
-                    console.log("Audio fallback to /audio/:", err);
-                    try {
-                        this.bgAudio = new Audio(`/audio/${targetFile}`);
-                        this.bgAudio.loop = true;
-                        this.bgAudio.volume = volume;
-                        this.bgAudio.onerror = () => {
-                            if (targetFile === 'algeria.mp3') {
-                                this.ambientPlaying = false;
-                                this.currentTrackName = null;
-                                if (typeof window !== 'undefined' && window.dispatchEvent) {
-                                    window.dispatchEvent(new CustomEvent('music_file_missing', {
-                                        detail: { file: targetFile, track: 'algeria', message: 'ملف الموسيقى Algeria 🇩🇿 (/static/audio/algeria.mp3) غير متوفر حالياً على الخادم' }
-                                    }));
+                    console.log("[Audio] Play caught, trying fallback or checking permissions:", err);
+                    if (err && err.name === 'NotAllowedError') {
+                        // حظر التشغيل التلقائي من متصفح الهاتف أو الجهاز اللوحي
+                        handleBlocked();
+                    } else {
+                        try {
+                            this.bgAudio.src = `/audio/${targetFile}`;
+                            this.bgAudio.onerror = () => {
+                                dispatchMissing();
+                            };
+                            this.bgAudio.play().catch(e2 => {
+                                console.log("[Audio] Fallback play failed:", e2);
+                                if (e2 && e2.name === 'NotAllowedError') {
+                                    handleBlocked();
+                                } else {
+                                    dispatchMissing();
                                 }
-                            }
-                        };
-                        this.bgAudio.play().catch(e2 => {
-                            console.log("Play failed:", e2);
-                            if (targetFile === 'algeria.mp3') {
-                                this.ambientPlaying = false;
-                                this.currentTrackName = null;
-                                if (typeof window !== 'undefined' && window.dispatchEvent) {
-                                    window.dispatchEvent(new CustomEvent('music_file_missing', {
-                                        detail: { file: targetFile, track: 'algeria', message: 'ملف الموسيقى Algeria 🇩🇿 غير متوفر حالياً على الخادم' }
-                                    }));
-                                }
-                            }
-                        });
-                    } catch(e3) {}
+                            });
+                        } catch(e3) {
+                            dispatchMissing();
+                        }
+                    }
                 });
             }
         } catch (e) {
