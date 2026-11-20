@@ -226,7 +226,7 @@ class Institution(db.Model):
             is_expired = False
             should_show_renewal = False
 
-        director_email = os.getenv('PLATFORM_DIRECTOR_EMAIL', 'boubaaya.director@gmail.com')
+        director_email = os.getenv('PLATFORM_DIRECTOR_EMAIL', 'boubaaya5@gmail.com')
 
         return {
             'validity_days': total_days,

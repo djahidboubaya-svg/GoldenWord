@@ -1451,9 +1451,12 @@
                     </div>
                     <div>
                         <label style="display: block; color: #cbd5e1; font-size: 0.88rem; margin-bottom: 6px; font-weight: 700;">
-                            👑 بريد مدير المنصة المستلم:
+                            👑 بريد وهاتف مدير المنصة:
                         </label>
-                        <input type="text" id="renewalDirectorEmail" readonly value="boubaaya.director@gmail.com" style="width: 100%; padding: 10px 14px; border-radius: 10px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 215, 0, 0.4); color: #38bdf8; font-weight: 700; font-size: 0.92rem; direction: ltr;">
+                        <input type="text" id="renewalDirectorEmail" readonly value="boubaaya5@gmail.com" style="width: 100%; padding: 10px 14px; border-radius: 10px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 215, 0, 0.4); color: #38bdf8; font-weight: 700; font-size: 0.92rem; direction: ltr;">
+                        <div style="margin-top: 6px; font-size: 0.85rem; color: #94a3b8;">
+                            <i class="fa-solid fa-phone" style="color: #10b981;"></i> هاتف المدير / واتساب: <a href="tel:0776301974" style="color: #ffd700; text-decoration: none; font-weight: 700;" dir="ltr">0776 30 19 74</a>
+                        </div>
                     </div>
                 </div>
 
@@ -1546,7 +1549,7 @@
             is_day_10: false,
             is_expired: false,
             should_show_renewal: false,
-            director_email: 'boubaaya.director@gmail.com'
+            director_email: 'boubaaya5@gmail.com'
         };
 
         async function checkInstitutionValidity() {
@@ -1621,7 +1624,7 @@
             const instName = localStorage.getItem('golden_institution_name') || 'المؤسسة المنظمة';
             const userName = localStorage.getItem('golden_user_name') || '';
             const userEmail = localStorage.getItem('golden_user_email') || '';
-            const directorEmail = institutionValidityData.director_email || 'boubaaya.director@gmail.com';
+            const directorEmail = institutionValidityData.director_email || 'boubaaya5@gmail.com';
 
             const instEl = document.getElementById('renewalInstName');
             if (instEl) instEl.value = instName;
@@ -1649,7 +1652,7 @@
         function sendViaMailClient() {
             const instName = document.getElementById('renewalInstName').value;
             const hostName = document.getElementById('renewalHostName').value;
-            const directorEmail = document.getElementById('renewalDirectorEmail').value || 'boubaaya.director@gmail.com';
+            const directorEmail = document.getElementById('renewalDirectorEmail').value || 'boubaaya5@gmail.com';
             const message = document.getElementById('renewalMessage').value;
 
             const subject = encodeURIComponent(`طلب تجديد تسجيل مؤسسة: ${instName} (المنشط: ${hostName})`);

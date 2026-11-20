@@ -206,8 +206,9 @@ class TestApiAndAuth(unittest.TestCase):
             self.assertIn('أنشئ غرفة المسابقة', html)
             self.assertIn('أشرك التلاميذ', html)
             self.assertIn('انطلق التحدي', html)
-            # فحص بريد التواصل
-            self.assertIn('boubaaya.director@gmail.com', html)
+            # فحص بريد وهاتف التواصل
+            self.assertIn('boubaaya5@gmail.com', html)
+            self.assertIn('0776301974', html)
 
 
 if __name__ == '__main__':

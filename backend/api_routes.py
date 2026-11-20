@@ -2316,7 +2316,7 @@ def get_institution_validity():
     """التحقق من فترة صلاحية تسجيل المؤسسة (10 أيام قابلة للتجديد في اليوم العاشر)"""
     name = (request.args.get('name') or request.args.get('institution') or '').strip()
     inst_id = request.args.get('id')
-    director_email = os.getenv('PLATFORM_DIRECTOR_EMAIL', 'boubaaya.director@gmail.com')
+    director_email = os.getenv('PLATFORM_DIRECTOR_EMAIL', 'boubaaya5@gmail.com')
 
     inst = None
     if inst_id:
@@ -2368,7 +2368,7 @@ def submit_renewal_request():
     if not inst_name:
         return jsonify({'success': False, 'error': 'يرجى تحديد اسم المؤسسة'}), 400
 
-    director_email = os.getenv('PLATFORM_DIRECTOR_EMAIL', 'boubaaya.director@gmail.com')
+    director_email = os.getenv('PLATFORM_DIRECTOR_EMAIL', 'boubaaya5@gmail.com')
 
     inst = Institution.query.filter(func.lower(Institution.name) == inst_name.lower()).first()
     inst_id = inst.id if inst else None
