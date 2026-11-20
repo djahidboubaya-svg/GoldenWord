@@ -37,6 +37,7 @@ if __name__ == '__main__':
     print(f"   • عجلة قادة الفرق:      http://localhost:{port}/team-leaders")
     print(f"   • لوحة الإدارة:         http://localhost:{port}/admin")
     print(f"   • الصفحة الترويجية:    http://localhost:{port}/presentation")
+    print(f"   • دليل فيديو اللعبة:   http://localhost:{port}/video-guide")
     print(f"📊 قاعدة البيانات النشطة: {Config.DB_PATH}")
     print("=" * 65)
 

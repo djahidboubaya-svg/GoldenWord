@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 580" width="100%" height="100%" style="background:#0a0f1d; font-family:'Cairo', 'Tajawal', sans-serif;" direction="rtl">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#1e293b" />
+    </linearGradient>
+    <linearGradient id="headerGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="50%" stop-color="#ffd700" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <linearGradient id="btnGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd700" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="rgba(30, 41, 59, 0.95)" />
+      <stop offset="100%" stop-color="rgba(15, 23, 42, 0.95)" />
+    </linearGradient>
+    
+    <!-- Realistic Skin Gradient for Human Finger -->
+    <linearGradient id="skinGrad" x1="30%" y1="0%" x2="70%" y2="100%">
+      <stop offset="0%" stop-color="#fed7aa" />
+      <stop offset="40%" stop-color="#fdba74" />
+      <stop offset="80%" stop-color="#ea580c" />
+      <stop offset="100%" stop-color="#9a3412" />
+    </linearGradient>
+    <linearGradient id="nailGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffedd5" />
+      <stop offset="100%" stop-color="#fdba74" />
+    </linearGradient>
+
+    <!-- Filters -->
+    <filter id="btnGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#ffd700" flood-opacity="0.55"/>
+    </filter>
+    <filter id="touchRipple" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+    </filter>
+    <filter id="fingerShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="10" dy="16" stdDeviation="12" flood-color="#000000" flood-opacity="0.65"/>
+    </filter>
+  </defs>
+
+  <!-- Real Background with Floating Arabic Letters -->
+  <rect width="1000" height="580" fill="url(#bgGrad)" />
+  <text x="70" y="150" font-size="80" font-weight="900" fill="#ffd700" opacity="0.05">ق</text>
+  <text x="900" y="220" font-size="110" font-weight="900" fill="#ffd700" opacity="0.04">و</text>
+  <text x="490" y="530" font-size="95" font-weight="900" fill="#ffd700" opacity="0.03">ل</text>
+
+  <!-- Step Header Banner -->
+  <g transform="translate(40, 20)">
+    <rect width="920" height="55" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+    <rect x="750" y="8" width="155" height="38" rx="8" fill="#ffd700" />
+    <text x="827" y="33" fill="#0f172a" font-size="18" font-weight="900" text-anchor="middle">نقطة الانطلاق</text>
+    <text x="730" y="34" fill="#ffd700" font-size="18" font-weight="bold">بوابة الدخول وتحديد المؤسسة والمشرف</text>
+    <text x="40" y="34" fill="#94a3b8" font-size="14">الواجهة: بوابة البداية الرسمية (/start)</text>
+  </g>
+
+  <!-- Portal Card Simulation -->
+  <g transform="translate(180, 95)">
+    <!-- Card Border & Background -->
+    <rect width="640" height="365" rx="22" fill="url(#cardGrad)" stroke="#ffd700" stroke-width="2" />
+    
+    <!-- Top Glowing Line -->
+    <rect x="0" y="0" width="640" height="4" fill="url(#headerGold)" rx="2" />
+
+    <!-- Brand Badge & Title -->
+    <text x="320" y="42" font-size="28" font-weight="900" fill="url(#headerGold)" text-anchor="middle" filter="drop-shadow(0 0 10px rgba(255,215,0,0.5))">👑 الكلمة الذهبية — GOLDEN WORD</text>
+    <text x="320" y="70" font-size="14" fill="#cbd5e1" text-anchor="middle">بوابة الدخول وانطلاق المنافسة التربوية الرسمية</text>
+
+    <!-- Institution Selection Pills -->
+    <g transform="translate(70, 90)">
+      <!-- Medium School Card (Selected) -->
+      <rect x="260" y="0" width="230" height="70" rx="14" fill="rgba(255,215,0,0.12)" stroke="#ffd700" stroke-width="2" />
+      <text x="375" y="32" font-size="20" text-anchor="middle">🏫</text>
+      <text x="375" y="55" font-size="14" font-weight="bold" fill="#ffd700" text-anchor="middle">التعليم المتوسط (CEM)</text>
+      
+      <!-- Primary School Card -->
+      <rect x="10" y="0" width="230" height="70" rx="14" fill="rgba(30,41,59,0.7)" stroke="#334155" stroke-width="1.5" opacity="0.65" />
+      <text x="125" y="32" font-size="20" text-anchor="middle">🎒</text>
+      <text x="125" y="55" font-size="14" font-weight="bold" fill="#94a3b8" text-anchor="middle">التعليم الابتدائي (Primaire)</text>
+    </g>
+
+    <!-- Supervisor Role Input Fields -->
+    <g transform="translate(70, 180)">
+      <!-- Role / Supervisor field -->
+      <rect x="10" y="0" width="480" height="48" rx="10" fill="#0f172a" stroke="#334155" stroke-width="1.5" />
+      <text x="470" y="30" font-size="14" fill="#94a3b8" text-anchor="start">👤 صفة المشرف: أستاذ منسق / مقدم المسابقة</text>
+      <text x="30" y="30" font-size="16">✅</text>
+    </g>
+
+    <!-- TARGET BUTTON: Start Game Portal Button -->
+    <g id="loginTarget" transform="translate(140, 255)">
+      <!-- Pulsing Target Frame -->
+      <rect x="-8" y="-8" width="376" height="66" rx="33" fill="none" stroke="#ffd700" stroke-width="3" stroke-dasharray="8,5" opacity="0.9" />
+      
+      <!-- Button -->
+      <rect width="360" height="50" rx="25" fill="url(#btnGold)" stroke="#ffffff" stroke-width="2.5" filter="url(#btnGlow)" />
+      
+      <!-- Button Text -->
+      <text x="180" y="32" font-size="18" font-weight="900" fill="#0f172a" text-anchor="middle">🚀 دخول لوحة القيادة وانطلاق المسابقة</text>
+      
+      <!-- Touch Ripple Effect -->
+      <circle cx="180" cy="25" r="32" fill="rgba(255, 255, 255, 0.4)" filter="url(#touchRipple)" />
+      <circle cx="180" cy="25" r="18" fill="none" stroke="#ffffff" stroke-width="2.5" opacity="0.9" />
+      <circle cx="180" cy="25" r="7" fill="#ffffff" />
+    </g>
+  </g>
+
+  <!-- REALISTIC HUMAN HAND & POINTING FINGER -->
+  <g filter="url(#fingerShadow)" transform="rotate(-12, 500, 375)">
+    <path d="M 580 580 
+             C 570 500, 545 430, 530 380 
+             C 520 345, 515 320, 510 295
+             C 507 283, 500 280, 492 283
+             C 484 286, 481 295, 483 310
+             C 487 340, 490 375, 485 415
+             C 480 455, 465 515, 455 580 Z" 
+          fill="url(#skinGrad)" stroke="#7c2d12" stroke-width="1.2" />
+
+    <!-- Fingernail -->
+    <ellipse cx="497" cy="293" rx="8" ry="11" fill="url(#nailGrad)" stroke="#ea580c" stroke-width="0.8" />
+    <path d="M 492 291 Q 497 287 502 291" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.8" />
+
+    <!-- Crease lines -->
+    <path d="M 490 340 Q 500 343 511 339" fill="none" stroke="#9a3412" stroke-width="1.5" opacity="0.6" />
+    <path d="M 497 405 Q 513 410 525 403" fill="none" stroke="#9a3412" stroke-width="1.8" opacity="0.5" />
+  </g>
+
+  <!-- Action Instruction Box at Bottom -->
+  <g transform="translate(50, 480)">
+    <rect width="900" height="75" rx="14" fill="#0f172a" stroke="#ffd700" stroke-width="2" />
+    <text x="870" y="32" fill="#ffd700" font-size="16" font-weight="bold">👉 الإجراء المطلوب:</text>
+    <text x="870" y="55" fill="#f8fafc" font-size="15">قم بالدخول إلى بوابة البداية، حدد المؤسسة والطور التعليمي، ثم اضغط على «🚀 دخول لوحة القيادة» لبدء التحكم المباشر.</text>
+  </g>
+</svg>

@@ -361,6 +361,13 @@ def create_app(config_class=Config):
         """الصفحة الترويجية والتسويقية الرسمية المستقلة لمنصة الكلمة الذهبية (صفحة عامة غير محمية)"""
         return render_template('presentation.html')
 
+    @app.route('/video-guide')
+    @app.route('/storyboard')
+    @app.route('/video-walkthrough')
+    def video_guide_page():
+        """دليل محاكاة اللعبة المصوّر (Storyboard & Video Simulation) المخصص لصناعة الفيديو"""
+        return render_template('video_guide.html')
+
     @app.route('/control-panel')
     @app.route('/host')
     @require_role(['admin', 'host'], page_route=True)
