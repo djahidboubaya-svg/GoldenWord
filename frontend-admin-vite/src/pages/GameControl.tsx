@@ -248,7 +248,9 @@ const GameControl: React.FC = () => {
   }, [language]);
 
   useEffect(() => {
-    const interval = setInterval(fetchAvailableRooms, 3000);
+    const interval = setInterval(() => {
+      if (!document.hidden) fetchAvailableRooms();
+    }, 15000);
     return () => clearInterval(interval);
   }, []);
 
@@ -269,8 +271,9 @@ const GameControl: React.FC = () => {
       }
     })();
 
-    // جلب الإجابات كل 3 ثواني
+    // جلب الإجابات كل 15 ثانية فقط عند نشاط التبويب لتقليل استهلاك قاعدة البيانات
     const fetchRoomAnswers = async () => {
+      if (document.hidden) return;
       try {
         const res = await axios.get(`http://localhost:5000/api/rooms/${selectedRoomCode}/answers`);
         setAnswers(res.data || []);
@@ -280,7 +283,7 @@ const GameControl: React.FC = () => {
     };
 
     fetchRoomAnswers();
-    const interval = setInterval(fetchRoomAnswers, 3000);
+    const interval = setInterval(fetchRoomAnswers, 15000);
     return () => clearInterval(interval);
   }, [selectedRoomCode]);
 

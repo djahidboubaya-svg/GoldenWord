@@ -9,7 +9,10 @@ except ImportError:
 
 from . import db, storage
 from .models import Room, Player, Answer
-from .game_logic import calculate_word_price, scramble_word, get_letter_images, get_letter_order, normalize_arabic_text
+from .game_logic import (
+    calculate_word_price, scramble_word, get_letter_images, get_letter_order,
+    normalize_arabic_text, check_letters_match
+)
 
 
 def register_socket_events(socketio):
@@ -102,7 +105,7 @@ def register_socket_events(socketio):
         # تحديث بيانات الغرفة إذا أُرسلت كلمة جديدة
         if 'target_word' in data and data['target_word']:
             room.target_word = data['target_word']
-            room.scrambled_letters = scramble_word(data['target_word'])
+            room.scrambled_letters = scramble_word(data['target_word'], room.language)
             room.letter_order = get_letter_order(room.scrambled_letters, room.language)
             db.session.commit()
 
@@ -186,8 +189,8 @@ def register_socket_events(socketio):
 
             # حساب السعر البرمجي
             calculated_price = calculate_word_price(submitted_word, room.language)
-            scrambled = room.scrambled_letters or scramble_word(submitted_word) or submitted_word
-            is_valid_chars = all(c in scrambled for c in submitted_word if c != ' ') if scrambled else True
+            scrambled = room.scrambled_letters or scramble_word(submitted_word, room.language) or submitted_word
+            is_valid_chars = check_letters_match(submitted_word, scrambled, room.language)
             is_price_correct = (calculated_price == suggested_price)
             score = calculated_price if is_valid_chars and is_price_correct else 0
 
@@ -450,10 +453,11 @@ def register_socket_events(socketio):
                         winners = calculated_winners
 
                     db.session.commit()
-                    try:
-                        storage.sync_db_to_json(db.session, {'Answer': Answer})
-                    except Exception as st_err:
-                        print(f"⚠️ [JSON storage socket winners warning]: {st_err}", flush=True)
+                    if db.engine.dialect.name != 'postgresql':
+                        try:
+                            storage.sync_db_to_json(db.session, {'Answer': Answer})
+                        except Exception as st_err:
+                            print(f"⚠️ [JSON storage socket winners warning]: {st_err}", flush=True)
                     print(f"👑 [Socket حفظ الفائزين] تم تثبيت نتائج وفائزي الغرفة {room_code} في قاعدة البيانات", flush=True)
         except Exception as e:
             db.session.rollback()

@@ -66,9 +66,9 @@ class Config:
         IS_POSTGRES = True
         SQLALCHEMY_ENGINE_OPTIONS = {
             'pool_pre_ping': True,
-            'pool_recycle': 300,
-            'pool_size': int(os.getenv("DB_POOL_SIZE", "10")),
-            'max_overflow': int(os.getenv("DB_MAX_OVERFLOW", "20")),
+            'pool_recycle': 240,
+            'pool_size': int(os.getenv("DB_POOL_SIZE", "3")),
+            'max_overflow': int(os.getenv("DB_MAX_OVERFLOW", "5")),
             'connect_args': {
                 'sslmode': os.getenv("DB_SSLMODE", "require"),
                 'connect_timeout': 15
@@ -136,6 +136,7 @@ class Config:
     JSON_SORT_KEYS = False
 
     # إعدادات التطبيق
+    APP_EDITION = os.getenv("APP_EDITION", "ar").strip().lower()  # 'ar' (النسخة الأصلية) أو 'fr' (النسخة الفرنسية)
     DEBUG = os.getenv("FLASK_DEBUG", "False").lower() in ("true", "1", "t")
     TESTING = os.getenv("FLASK_TESTING", "False").lower() in ("true", "1", "t")
     TEMPLATES_AUTO_RELOAD = True

@@ -60,7 +60,7 @@ def create_app(config_class=Config):
     # تحميل الإعدادات
     app.config.from_object(config_class)
 
-    # ترويسات الأمان ومنع التخزين المؤقت للصفحات
+    # ترويسات الأمان ومنع التخزين المؤقت للصفحات + حقن النسخة الفرنسية تلقائياً عند تفعيل وضع فرنسا
     @app.after_request
     def add_security_headers(response):
         response.headers['X-Content-Type-Options'] = 'nosniff'
@@ -70,6 +70,26 @@ def create_app(config_class=Config):
             response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
             response.headers['Pragma'] = 'no-cache'
             response.headers['Expires'] = '0'
+
+            try:
+                is_fr = (
+                    request.path == '/fr'
+                    or request.path.startswith('/fr/')
+                    or request.args.get('edition', '').lower() == 'fr'
+                    or session.get('edition') == 'fr'
+                    or str(getattr(config_class, 'APP_EDITION', 'ar')).lower() == 'fr'
+                )
+                skip_endpoints = {'index', 'presentation_page', 'serve_guide', 'static'}
+                if is_fr and response.status_code == 200 and request.endpoint not in skip_endpoints:
+                    response.direct_passthrough = False
+                    html = response.get_data(as_text=True)
+                    if 'fr_edition.js' not in html and '</head>' in html:
+                        html = html.replace('<html lang="ar" dir="rtl"', '<html lang="fr" dir="ltr"', 1)
+                        html = html.replace('lang="ar" dir="rtl"', 'lang="fr" dir="ltr"', 1)
+                        html = html.replace('</head>', '    <script src="/static/fr_edition.js"></script>\n</head>', 1)
+                        response.set_data(html)
+            except Exception:
+                pass
         return response
 
     # تكوين مشاركة الموارد (CORS)
@@ -308,29 +328,37 @@ def create_app(config_class=Config):
         except Exception as mig_err:
             print(f"ℹ️ [ملاحظة في تحديث هيكل الجداول] {mig_err}")
 
-        # حقن وتحديث مكتبة المقولات التربوية الثلاثين
+        # حقن وتحديث مكتبة المقولات التربوية الثلاثين + البنك البيداغوجي الفرنسي
         try:
             from .quotes_data import seed_quotes
             seed_quotes(db, Quote)
         except Exception as seed_err:
             print(f"⚠️ [تحذير عند حقن المقولات] {seed_err}")
-
-        # مزامنة وتأمين حفظ البيانات في ملفات JSON التلقائية (JSON Storage Service)
         try:
-            from .storage import sync_json_to_db, sync_db_to_json
-            models_dict = {
-                'Institution': Institution,
-                'Quote': Quote,
-                'Room': Room,
-                'Player': Player,
-                'Answer': Answer,
-                'Game': Game
-            }
-            sync_json_to_db(db.session, models_dict)
-            sync_db_to_json(db.session, models_dict)
-            print("💾 [خدمة تخزين JSON] تم تفعيل المزامنة المزدوجة التلقائية بنجاح.")
-        except Exception as json_sync_err:
-            print(f"⚠️ [تحذير مزامنة JSON]: {json_sync_err}")
+            from .quotes_fr_france import seed_france_quotes
+            seed_france_quotes(db, Quote)
+        except Exception as seed_fr_err:
+            print(f"⚠️ [تحذير عند حقن مقولات فرنسا] {seed_fr_err}")
+
+        # مزامنة وتأمين حفظ البيانات في ملفات JSON التلقائية (فقط لوضع SQLite المحلي لتفادي استهلاك Egress على PostgreSQL السحابي)
+        if not Config.IS_POSTGRES:
+            try:
+                from .storage import sync_json_to_db, sync_db_to_json
+                models_dict = {
+                    'Institution': Institution,
+                    'Quote': Quote,
+                    'Room': Room,
+                    'Player': Player,
+                    'Answer': Answer,
+                    'Game': Game
+                }
+                sync_json_to_db(db.session, models_dict)
+                sync_db_to_json(db.session, models_dict)
+                print("💾 [خدمة تخزين JSON] تم تفعيل المزامنة المزدوجة التلقائية بنجاح.")
+            except Exception as json_sync_err:
+                print(f"⚠️ [تحذير مزامنة JSON]: {json_sync_err}")
+        else:
+            print("🐘 [PostgreSQL السحابي] تم تخطي مزامنة JSON التلقائية عند التشغيل لتقليل استهلاك النطاق الترددي (Egress).")
 
     # تسجيل المخططات (Blueprints)
     from .api_routes import api_blueprint
@@ -339,24 +367,65 @@ def create_app(config_class=Config):
     app.register_blueprint(api_blueprint)
     app.register_blueprint(auth_blueprint)
 
+    # تسجيل مخطط استوديو البث التلفزيوني (TV Show Studio)
+    try:
+        from tv_studio.app import tv_bp, init_tv_socketio
+        app.register_blueprint(tv_bp)
+        init_tv_socketio(socketio)
+        print("📺 [استوديو التلفزيون] تم تفعيل منصة البث المباشر وقناة المتسابقين (/tv) بنجاح.")
+    except Exception as tv_init_err:
+        print(f"⚠️ [تحذير عند تفعيل استوديو التلفزيون]: {tv_init_err}")
+
     # تسجيل أحداث SocketIO التفاعلية
     from .sockets import register_socket_events
     register_socket_events(socketio)
 
     # ==========================================================================
     # مسارات قوالب واجهات المستخدم (Template Frontend Views)
+    # مع دعم النسخة الفرنسية الكاملة (/fr/* أو APP_EDITION=fr)
     # ==========================================================================
+
+    def _resolve_edition() -> str:
+        req_ed = (request.args.get('edition') or request.args.get('lang') or '').strip().lower()
+        if req_ed in ('fr', 'ar'):
+            session['edition'] = req_ed
+            return req_ed
+        if request.path == '/fr' or request.path.startswith('/fr/'):
+            session['edition'] = 'fr'
+            return 'fr'
+        sess_ed = (session.get('edition') or '').strip().lower()
+        if sess_ed in ('fr', 'ar'):
+            return sess_ed
+        cfg_ed = str(getattr(config_class, 'APP_EDITION', 'ar')).strip().lower()
+        return 'fr' if cfg_ed == 'fr' else 'ar'
+
+    @app.context_processor
+    def inject_edition_context():
+        ed = _resolve_edition()
+        return {
+            'edition': ed,
+            'is_fr_edition': (ed == 'fr'),
+            'fr_prefix': '/fr' if ed == 'fr' else ''
+        }
 
     @app.route('/')
     @app.route('/start')
     @app.route('/welcome')
+    @app.route('/fr')
+    @app.route('/fr/start')
+    @app.route('/fr/welcome')
     def index():
         """الصفحة الرئيسية: صفحة البداية واختيار المؤسسة وتحديد المشرف"""
+        if _resolve_edition() == 'fr':
+            return render_template('fr/start_fr.html')
         return render_template('start.html')
 
     @app.route('/presentation')
     @app.route('/promo')
     @app.route('/landing')
+    @app.route('/fr/presentation')
+    @app.route('/fr/promo')
+    @app.route('/fr/landing')
     def presentation_page():
         """الصفحة الترويجية والتسويقية الرسمية المستقلة لمنصة الكلمة الذهبية (صفحة عامة غير محمية)"""
         return render_template('presentation.html')
@@ -364,12 +433,16 @@ def create_app(config_class=Config):
     @app.route('/video-guide')
     @app.route('/storyboard')
     @app.route('/video-walkthrough')
+    @app.route('/fr/video-guide')
+    @app.route('/fr/storyboard')
     def video_guide_page():
         """دليل محاكاة اللعبة المصوّر (Storyboard & Video Simulation) المخصص لصناعة الفيديو"""
         return render_template('video_guide.html')
 
     @app.route('/control-panel')
     @app.route('/host')
+    @app.route('/fr/control-panel')
+    @app.route('/fr/host')
     @require_role(['admin', 'host'], page_route=True)
     def control_panel():
         """الواجهة الشاملة لقيادة المنصة (خاصة بالمدير العام ومقدم البرنامج)"""
@@ -378,14 +451,19 @@ def create_app(config_class=Config):
     @app.route('/institution')
     @app.route('/institution-dashboard')
     @app.route('/dashboard')
+    @app.route('/fr/institution')
+    @app.route('/fr/institution-dashboard')
+    @app.route('/fr/dashboard')
     @require_role(['admin', 'host', 'teacher', 'institution'], page_route=True)
     def institution_dashboard():
         """واجهة القيادة الخاصة بالمؤسسة المشرفة على المسابقة"""
         return render_template('institution_dashboard.html')
 
     @app.route('/player')
+    @app.route('/fr/player')
     def player_page():
         """واجهة هاتف المتسابق — تتطلب إما تسجيل دخول نشط أو كود غرفة صحيح في قاعدة البيانات"""
+        ed = _resolve_edition()
         current_role = get_current_user_role()
         room_code = request.args.get('room', '').strip().upper()
         if current_role != 'guest':
@@ -394,17 +472,22 @@ def create_app(config_class=Config):
             from .models import Room
             room = Room.query.filter_by(room_code=room_code).first()
             if room:
+                if (room.language or '').lower() == 'fr' and ed != 'fr' and request.args.get('edition') != 'ar':
+                    session['edition'] = 'fr'
                 return render_template('player.html')
-        return redirect('/')
+        return redirect('/fr' if ed == 'fr' else '/')
 
     @app.route('/remote')
     @app.route('/teacher')
+    @app.route('/fr/remote')
+    @app.route('/fr/teacher')
     @require_role(['admin', 'host', 'teacher'], page_route=True)
     def remote_page():
         """جهاز تحكم الأستاذ والمقدم المتنقل بالهاتف"""
         return render_template('remote.html')
 
     @app.route('/players-gallery')
+    @app.route('/fr/players-gallery')
     @require_role(['admin', 'host', 'teacher'], page_route=True)
     def players_gallery():
         """صالة العرض الكبرى ولجنة التحكيم"""
@@ -412,6 +495,8 @@ def create_app(config_class=Config):
 
     @app.route('/display')
     @app.route('/display/<int:game_id>')
+    @app.route('/fr/display')
+    @app.route('/fr/display/<int:game_id>')
     @require_role(['admin', 'host', 'teacher', 'display'], page_route=True)
     def display_page(game_id=None):
         """شاشة العرض المباشر على التلفزيون أو المسرح مع دعم كامل للمقولات والغرف من قاعدة البيانات"""
@@ -474,24 +559,28 @@ def create_app(config_class=Config):
         )
 
     @app.route('/create-newgame')
+    @app.route('/fr/create-newgame')
     @require_role(['admin', 'host'], page_route=True)
     def create_newgame():
         """شاشة إنشاء مقولات وألعاب جديدة"""
         return render_template('create_game.html')
 
     @app.route('/team-leaders')
+    @app.route('/fr/team-leaders')
     @require_role(['admin', 'host', 'teacher'], page_route=True)
     def team_leaders():
         """عجلة اختيار رؤساء وقادة الفرق التفاعلية"""
         return render_template('team-leaders.html')
 
     @app.route('/admin')
+    @app.route('/fr/admin')
     @require_role(['admin'], page_route=True)
     def admin_page():
         """لوحة إدارة قاعدة البيانات والمحتوى (مقتصرة على المسؤول العام فقط)"""
         return render_template('admin.html')
 
     @app.route('/test-api')
+    @app.route('/fr/test-api')
     @require_role(['admin'], page_route=True)
     def test_api():
         """صفحة اختبار الـ APIs"""
@@ -506,6 +595,9 @@ def create_app(config_class=Config):
     @app.route('/guide')
     @app.route('/guide/')
     @app.route('/guide/<path:page>')
+    @app.route('/fr/guide')
+    @app.route('/fr/guide/')
+    @app.route('/fr/guide/<path:page>')
     @require_role(['admin', 'host', 'teacher'], page_route=True)
     def serve_guide(page='index.html'):
         """دليل واجهات وأزرار اللعبة التفاعلي"""
@@ -560,7 +652,7 @@ def create_app(config_class=Config):
             return jsonify({'error': 'المورد المطلوب غير موجود', 'path': request.path}), 404
         if request.path.startswith('/static/') or request.path.startswith('/audio/'):
             return "File not found", 404
-        return redirect('/')
+        return redirect('/fr' if _resolve_edition() == 'fr' else '/')
 
     @app.errorhandler(500)
     def internal_error(error):

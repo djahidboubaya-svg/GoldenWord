@@ -2,14 +2,10 @@ services:
   - type: web
     name: goldenword
     runtime: python
-    plan: starter
+    plan: free
     region: frankfurt
     buildCommand: pip install -r requirements.txt
     startCommand: python run.py
-    disk:
-      name: golden-word-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
@@ -17,8 +13,6 @@ services:
         value: "false"
       - key: FLASK_HOST
         value: 0.0.0.0
-      - key: DATA_DIR
-        value: /var/data
       - key: SECRET_KEY
         generateValue: true
       - key: ADMIN_PIN
@@ -27,5 +21,9 @@ services:
         value: "2026"
       - key: DB_SSLMODE
         value: "require"
+      - key: DB_POOL_SIZE
+        value: "3"
+      - key: DB_MAX_OVERFLOW
+        value: "5"
       - key: DATABASE_URL
         sync: false

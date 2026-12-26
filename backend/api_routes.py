@@ -1,3 +1,4 @@
+import os
 import socket
 import string
 import random
@@ -15,7 +16,8 @@ from .models import Room, Player, Answer, Quote, Game, Institution, RenewalReque
 from .auth import require_role
 from .game_logic import (
     calculate_word_price, scramble_word, get_letter_images,
-    get_letter_order, generate_unique_room_code, normalize_arabic_text
+    get_letter_order, generate_unique_room_code, normalize_arabic_text,
+    normalize_latin_text, check_letters_match
 )
 
 api_blueprint = Blueprint('api', __name__, url_prefix='/api')
@@ -41,9 +43,9 @@ def pick_appropriate_target_word(quote_text: str = '', language: str = 'ar') -> 
         for raw_w in quote_text.replace(',', ' ').replace('.', ' ').replace(':', ' ').replace('!', ' ').replace('?', ' ').replace("'", ' ').split():
             w = raw_w.strip()
             if lang in ('fr', 'en'):
-                w_letters = ''.join([c for c in w if c.isalpha()])
+                w_letters = normalize_latin_text(w, uppercase=True)
                 if 4 <= len(w_letters) <= 8:
-                    clean_words.append(w_letters.upper())
+                    clean_words.append(w_letters)
             else:
                 w_ar = ''.join([c for c in w if '\u0600' <= c <= '\u06FF'])
                 if 4 <= len(w_ar) <= 7:
@@ -559,7 +561,7 @@ def handle_rooms():
 
             existing_codes = set()
             try:
-                existing_codes = {r.room_code for r in Room.query.all()}
+                existing_codes = {r[0] for r in db.session.query(Room.room_code).all()}
             except Exception:
                 pass
 
@@ -570,7 +572,7 @@ def handle_rooms():
             if not target_word:
                 target_word = pick_appropriate_target_word(quote, language)
 
-            scrambled = scramble_word(target_word)
+            scrambled = scramble_word(target_word, language)
             letter_order = get_letter_order(scrambled, language)
 
             # ضمان تسجيل المؤسسة تلقائياً في جدول المؤسسات إذا كانت جديدة
@@ -1101,7 +1103,7 @@ def create_multiplayer_game():
     if not target_word:
         return jsonify({'error': 'الكلمة المستهدفة مطلوبة'}), 400
 
-    existing_codes = {r.room_code for r in Room.query.all()}
+    existing_codes = {r[0] for r in db.session.query(Room.room_code).all()}
     room_code = generate_unique_room_code(existing_codes)
     scrambled = scramble_word(target_word)
 
@@ -1251,11 +1253,11 @@ def submit_multiplayer_answer():
 
         lang = room.language or 'ar'
         calculated_price = calculate_word_price(submitted_word, lang)
-        raw_scrambled = room.scrambled_letters or scramble_word(submitted_word) or submitted_word
+        raw_scrambled = room.scrambled_letters or scramble_word(submitted_word, lang) or submitted_word
         scrambled = str(raw_scrambled)[:100]
         safe_word = submitted_word[:100]
 
-        is_valid_chars = all(c in scrambled for c in safe_word if c != ' ') if scrambled else True
+        is_valid_chars = check_letters_match(safe_word, scrambled, lang)
         is_price_correct = (calculated_price == suggested_price)
         score = calculated_price if is_valid_chars and is_price_correct else 0
 
@@ -1541,10 +1543,11 @@ def determine_winner(room_code):
             })
 
         db.session.commit()
-        try:
-            storage.sync_db_to_json(db.session, {'Answer': Answer})
-        except Exception as st_err:
-            print(f"⚠️ [JSON storage determine_winner warning]: {st_err}")
+        if db.engine.dialect.name != 'postgresql':
+            try:
+                storage.sync_db_to_json(db.session, {'Answer': Answer})
+            except Exception as st_err:
+                print(f"⚠️ [JSON storage determine_winner warning]: {st_err}")
 
         top_winner = winners[0] if winners else (rankings[0] if rankings else None)
         win_payload = {
@@ -1850,11 +1853,13 @@ def admin_get_analytics():
     accuracy_rate = round((accepted_words / total_answers * 100), 1) if total_answers > 0 else 0
     price_accuracy_rate = round((correct_prices / total_answers * 100), 1) if total_answers > 0 else 0
 
-    # متوسط النقاط
-    answers = Answer.query.all()
-    scores = [a.final_score for a in answers if a.final_score is not None]
-    avg_score = round(sum(scores) / len(scores), 1) if scores else 0
-    highest_score = max(scores) if scores else 0
+    # متوسط النقاط وأعلى نتيجة (استعلام تجميعي مباشر بدون سحب كل الصفوف)
+    score_stats = db.session.query(
+        func.avg(Answer.final_score),
+        func.max(Answer.final_score)
+    ).filter(Answer.final_score.isnot(None)).first()
+    avg_score = round(float(score_stats[0]), 1) if score_stats and score_stats[0] is not None else 0
+    highest_score = score_stats[1] if score_stats and score_stats[1] is not None else 0
 
     # أعلى نتيجة مع اسم المتسابق
     top_answer = Answer.query.order_by(Answer.final_score.desc()).first()
@@ -1867,28 +1872,37 @@ def admin_get_analytics():
             'room_code': top_answer.room_code
         }
 
-    # توزيع اللغات للغرف
+    # توزيع اللغات للغرف (GROUP BY بدلاً من سحب كل الغرف)
     lang_counts = {'ar': 0, 'fr': 0, 'en': 0}
-    rooms = Room.query.all()
-    for r in rooms:
-        code = (r.language or 'ar').lower()
-        lang_counts[code] = lang_counts.get(code, 0) + 1
+    for lang_val, cnt in db.session.query(Room.language, func.count(Room.id)).group_by(Room.language).all():
+        code = (lang_val or 'ar').lower()
+        lang_counts[code] = lang_counts.get(code, 0) + cnt
 
-    # أنشط المتسابقين الحقيقيين
-    players = Player.query.all()
-    top_players = []
-    for p in players:
-        p_scores = [a.final_score or 0 for a in p.answers]
-        total_p_score = sum(p_scores)
-        top_players.append({
-            'id': p.id,
-            'name': p.name,
-            'answers_count': len(p.answers),
-            'total_score': total_p_score,
-            'created_at': p.created_at.isoformat() if p.created_at else None
-        })
-    top_players.sort(key=lambda x: (x['total_score'], x['answers_count']), reverse=True)
-    top_players = top_players[:10]
+    # أنشط المتسابقين الحقيقيين (استعلام مجمّع واحد لأفضل 10 بدلاً من N+1)
+    top_players_rows = (
+        db.session.query(
+            Player.id,
+            Player.name,
+            Player.created_at,
+            func.count(Answer.id).label('answers_count'),
+            func.coalesce(func.sum(Answer.final_score), 0).label('total_score')
+        )
+        .outerjoin(Answer, Answer.player_id == Player.id)
+        .group_by(Player.id, Player.name, Player.created_at)
+        .order_by(func.coalesce(func.sum(Answer.final_score), 0).desc(), func.count(Answer.id).desc())
+        .limit(10)
+        .all()
+    )
+    top_players = [
+        {
+            'id': row.id,
+            'name': row.name,
+            'answers_count': int(row.answers_count or 0),
+            'total_score': float(row.total_score or 0),
+            'created_at': row.created_at.isoformat() if row.created_at else None
+        }
+        for row in top_players_rows
+    ]
 
     # آخر الأنشطة الحقيقية
     recent_answers = Answer.query.order_by(Answer.created_at.desc()).limit(8).all()
@@ -2170,6 +2184,9 @@ def admin_extend_institution_validity(inst_id):
 def register_institution():
     """تسجيل حساب مؤسسة جديد وتخزينه في جدول المؤسسات بقاعدة البيانات بكلمة سر مشفرة"""
     data = request.get_json() or {}
+    is_fr = (str(data.get('edition') or session.get('edition') or '').strip().lower() == 'fr')
+    if is_fr:
+        session['edition'] = 'fr'
     name = (data.get('institutionName') or data.get('institution_name') or data.get('name') or '').strip()
     inst_type = (data.get('institutionType') or data.get('institution_type') or data.get('type') or 'educational').strip()
     username = (data.get('userName') or data.get('user_name') or data.get('username') or '').strip()
@@ -2178,11 +2195,11 @@ def register_institution():
     password = (data.get('password') or data.get('userPassword') or '').strip()
 
     if not name:
-        return jsonify({'success': False, 'error': 'يرجى كتابة اسم المؤسسة'}), 400
+        return jsonify({'success': False, 'error': "Veuillez saisir le nom de l'établissement ou de la structure" if is_fr else 'يرجى كتابة اسم المؤسسة'}), 400
     if not username:
-        return jsonify({'success': False, 'error': 'يرجى كتابة اسم المستخدم'}), 400
+        return jsonify({'success': False, 'error': "Veuillez saisir un nom d'utilisateur" if is_fr else 'يرجى كتابة اسم المستخدم'}), 400
     if not password or len(password) < 4:
-        return jsonify({'success': False, 'error': 'يرجى إدخال كلمة مرور مكونة من 4 أحرف أو أرقام على الأقل'}), 400
+        return jsonify({'success': False, 'error': 'Veuillez saisir un mot de passe d\'au moins 4 caractères' if is_fr else 'يرجى إدخال كلمة مرور مكونة من 4 أحرف أو أرقام على الأقل'}), 400
 
     # التحقق من عدم تكرار اسم المستخدم
     existing_user = Institution.query.filter(
@@ -2196,12 +2213,12 @@ def register_institution():
             session.permanent = True
             return jsonify({
                 'success': True,
-                'message': f'أهلاً بك مجدداً في مؤسسة "{existing_user.name}"! تم تسجيل الدخول بنجاح.',
+                'message': f'Bon retour dans votre espace « {existing_user.name} » ! Connexion réussie.' if is_fr else f'أهلاً بك مجدداً في مؤسسة "{existing_user.name}"! تم تسجيل الدخول بنجاح.',
                 'institution': existing_user.to_dict()
             }), 200
         return jsonify({
             'success': False,
-            'error': f'اسم المستخدم "{username}" مسجل مسبقاً! يرجى إدخال كلمة المرور الصحيحة أو الضغط على زر "دخول".'
+            'error': f'L\'identifiant "{username}" est déjà utilisé. Saisissez le bon mot de passe ou cliquez sur « Connexion ».' if is_fr else f'اسم المستخدم "{username}" مسجل مسبقاً! يرجى إدخال كلمة المرور الصحيحة أو الضغط على زر "دخول".'
         }), 409
 
     # التحقق من عدم تكرار اسم المؤسسة
@@ -2216,12 +2233,12 @@ def register_institution():
             session.permanent = True
             return jsonify({
                 'success': True,
-                'message': f'أهلاً بك مجدداً في مؤسسة "{existing_name.name}"! تم تسجيل الدخول بنجاح.',
+                'message': f'Bon retour dans votre espace « {existing_name.name} » ! Connexion réussie.' if is_fr else f'أهلاً بك مجدداً في مؤسسة "{existing_name.name}"! تم تسجيل الدخول بنجاح.',
                 'institution': existing_name.to_dict()
             }), 200
         return jsonify({
             'success': False,
-            'error': f'المؤسسة "{name}" مسجلة مسبقاً! يرجى إدخال كلمة المرور الصحيحة أو الضغط على زر "دخول".'
+            'error': f'L\'établissement "{name}" est déjà enregistré. Saisissez le bon mot de passe ou cliquez sur « Connexion ».' if is_fr else f'المؤسسة "{name}" مسجلة مسبقاً! يرجى إدخال كلمة المرور الصحيحة أو الضغط على زر "دخول".'
         }), 409
 
     try:
@@ -2246,14 +2263,14 @@ def register_institution():
 
         return jsonify({
             'success': True,
-            'message': 'تم تسجيل المؤسسة وحفظها بنجاح في قاعدة البيانات',
+            'message': f'Compte d\'essai (10 jours) activé pour « {new_inst.name} » ! Redirection vers votre espace de pilotage...' if is_fr else 'تم تسجيل المؤسسة وحفظها بنجاح في قاعدة البيانات',
             'institution': new_inst.to_dict()
         }), 201
     except Exception as e:
         db.session.rollback()
         return jsonify({
             'success': False,
-            'error': f'حدث خطأ في قاعدة البيانات أثناء تسجيل المؤسسة: {str(e)}'
+            'error': f'Erreur lors de l\'enregistrement : {str(e)}' if is_fr else f'حدث خطأ في قاعدة البيانات أثناء تسجيل المؤسسة: {str(e)}'
         }), 500
 
 
@@ -2261,13 +2278,16 @@ def register_institution():
 def login_institution():
     """تسجيل الدخول للمؤسسة بالتحقق من اسم المستخدم وكلمة المرور وتثبيت الجلسة"""
     data = request.get_json() or {}
+    is_fr = (str(data.get('edition') or session.get('edition') or '').strip().lower() == 'fr')
+    if is_fr:
+        session['edition'] = 'fr'
     username = (data.get('username') or data.get('userName') or '').strip()
     password = (data.get('password') or '').strip()
 
     if not username or not password:
         return jsonify({
             'success': False,
-            'error': 'يرجى إدخال اسم المستخدم وكلمة المرور'
+            'error': 'Veuillez saisir votre identifiant et votre mot de passe' if is_fr else 'يرجى إدخال اسم المستخدم وكلمة المرور'
         }), 400
 
     # البحث باسم المستخدم أو اسم المؤسسة
@@ -2279,7 +2299,7 @@ def login_institution():
     if not inst or not inst.check_password(password):
         return jsonify({
             'success': False,
-            'error': 'اسم المستخدم أو كلمة المرور غير صحيحة، يرجى التحقق وإعادة المحاولة.'
+            'error': 'Identifiant ou mot de passe incorrect. Veuillez vérifier vos informations.' if is_fr else 'اسم المستخدم أو كلمة المرور غير صحيحة، يرجى التحقق وإعادة المحاولة.'
         }), 401
 
     session['user_role'] = inst.role or 'teacher'
@@ -2289,7 +2309,7 @@ def login_institution():
 
     return jsonify({
         'success': True,
-        'message': f'مرحباً بك مجدداً في {inst.name}',
+        'message': f'Bienvenue dans votre espace {inst.name}' if is_fr else f'مرحباً بك مجدداً في {inst.name}',
         'institution': inst.to_dict()
     })
 
@@ -2359,6 +2379,7 @@ def get_institution_validity():
 def submit_renewal_request():
     """استلام استمارة طلب تجديد تسجيل المؤسسة الموجهة لمدير المنصة عبر البريد الإلكتروني"""
     data = request.get_json() or {}
+    is_fr = (str(data.get('edition') or session.get('edition') or '').strip().lower() == 'fr')
     inst_name = (data.get('institution_name') or data.get('institutionName') or data.get('name') or '').strip()
     host_name = (data.get('host_name') or data.get('hostName') or data.get('user_name') or '').strip()
     email = (data.get('email') or data.get('userEmail') or '').strip()
@@ -2366,7 +2387,7 @@ def submit_renewal_request():
     message = (data.get('message') or '').strip()
 
     if not inst_name:
-        return jsonify({'success': False, 'error': 'يرجى تحديد اسم المؤسسة'}), 400
+        return jsonify({'success': False, 'error': "Veuillez préciser le nom de l'établissement" if is_fr else 'يرجى تحديد اسم المؤسسة'}), 400
 
     director_email = os.getenv('PLATFORM_DIRECTOR_EMAIL', 'boubaaya5@gmail.com')
 
@@ -2390,13 +2411,13 @@ def submit_renewal_request():
 
         return jsonify({
             'success': True,
-            'message': 'تم إرسال طلب التجديد بنجاح لمدير المنصة عبر البريد الإلكتروني وسيتم تمديد الصلاحية قريباً.',
+            'message': 'Votre demande de prolongation / licence a bien été transmise au directeur de la plateforme.' if is_fr else 'تم إرسال طلب التجديد بنجاح لمدير المنصة عبر البريد الإلكتروني وسيتم تمديد الصلاحية قريباً.',
             'request': req.to_dict(),
             'director_email': director_email
         }), 201
     except Exception as e:
         db.session.rollback()
-        return jsonify({'success': False, 'error': f'تعذر حفظ طلب التجديد: {str(e)}'}), 500
+        return jsonify({'success': False, 'error': f'Erreur lors de l\'enregistrement de la demande : {str(e)}' if is_fr else f'تعذر حفظ طلب التجديد: {str(e)}'}), 500
 
 
 @api_blueprint.route('/admin/renewal-requests', methods=['GET'])
