@@ -129,10 +129,11 @@ def require_role(allowed_roles, page_route: bool = False):
 
             # مسارات صفحات الويب
             if page_route:
+                login_redirect = '/fr' if (request.path.startswith('/fr') or session.get('edition') == 'fr' or getattr(Config, 'APP_EDITION', 'ar') == 'fr') else '/'
                 if current_role == 'guest':
-                    return redirect('/')
+                    return redirect(login_redirect)
                 if not is_authenticated_for(allowed_roles):
-                    return redirect('/')
+                    return redirect(login_redirect)
                 return f(*args, **kwargs)
 
             # مسارات الـ API الداخلية
