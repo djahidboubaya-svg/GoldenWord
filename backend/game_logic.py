@@ -1,5 +1,7 @@
 import random
 import re
+import unicodedata
+from collections import Counter
 
 # ترتيب الحروف الأبجدية العربية وقيمها (مpreserved بالضبط من الكود الأصلي)
 ARABIC_ALPHABET_ORDER = {
@@ -32,19 +34,62 @@ def normalize_arabic_text(text: str, remove_diacritics: bool = True) -> str:
     return cleaned
 
 
-def scramble_word(word: str) -> str:
+def normalize_latin_text(text: str, uppercase: bool = True) -> str:
+    """Normalise un mot français/latin (suppression des accents et ligatures œ/æ) pour le moteur de jeu."""
+    if not text:
+        return ""
+    cleaned = text.strip()
+    cleaned = (
+        cleaned.replace('œ', 'oe').replace('Œ', 'OE')
+               .replace('æ', 'ae').replace('Æ', 'AE')
+    )
+    decomposed = unicodedata.normalize('NFKD', cleaned)
+    ascii_letters = ''.join(
+        ch for ch in decomposed
+        if not unicodedata.combining(ch) and ('a' <= ch.lower() <= 'z')
+    )
+    return ascii_letters.upper() if uppercase else ascii_letters.lower()
+
+
+def check_letters_match(submitted_word: str, scrambled_letters: str, language: str = 'ar') -> bool:
+    """Vérifie que le mot soumis utilise uniquement les lettres disponibles (insensible à la casse et aux accents en FR/EN)."""
+    if not scrambled_letters:
+        return True
+    lang = (language or 'ar').lower().strip()
+    if lang == 'ar':
+        sub_clean = normalize_arabic_text(submitted_word).replace(" ", "")
+        scr_clean = normalize_arabic_text(scrambled_letters).replace(" ", "")
+        if not sub_clean:
+            return False
+        return all(c in scr_clean for c in sub_clean)
+    sub_clean = normalize_latin_text(submitted_word, uppercase=True)
+    scr_clean = normalize_latin_text(scrambled_letters, uppercase=True)
+    if not sub_clean:
+        return False
+    sub_counts = Counter(sub_clean)
+    scr_counts = Counter(scr_clean)
+    return all(sub_counts[ch] <= scr_counts[ch] for ch in sub_counts)
+
+
+def scramble_word(word: str, language: str = 'ar') -> str:
     """خلط حروف الكلمة عشوائياً"""
     if not word:
         return ""
-    letters = list(word.replace(" ", ""))
+    lang = (language or 'ar').lower().strip()
+    if lang != 'ar':
+        normalized = normalize_latin_text(word, uppercase=True)
+        letters = list(normalized) if normalized else list(word.replace(" ", "").upper())
+    else:
+        letters = list(word.replace(" ", ""))
     if len(letters) <= 1:
-        return word
+        return ''.join(letters)
 
+    target_compare = ''.join(letters)
     # التأكد من أن الترتيب المخلوط يختلف عن الكلمة الأصلية إن أمكن
     for _ in range(10):
         random.shuffle(letters)
         scrambled = ''.join(letters)
-        if scrambled != word:
+        if scrambled != target_compare:
             return scrambled
 
     return ''.join(letters)
@@ -58,18 +103,18 @@ def calculate_word_price(word: str, language: str = 'ar') -> int:
     if not word or not language:
         return 0
 
-    clean_word = normalize_arabic_text(word) if language == 'ar' else word.strip()
-    clean_word = clean_word.replace(" ", "")
-
+    lang = language.lower().strip()
     total = 0
-    if language == 'ar':
+    if lang == 'ar':
+        clean_word = normalize_arabic_text(word).replace(" ", "")
         for idx, char in enumerate(clean_word, start=1):
             total += ARABIC_ALPHABET_ORDER.get(char, 0) * idx
     else:
+        clean_word = normalize_latin_text(word, uppercase=False)
         alphabet = 'abcdefghijklmnopqrstuvwxyz'
         for idx, char in enumerate(clean_word, start=1):
-            if char.lower() in alphabet:
-                total += (alphabet.index(char.lower()) + 1) * idx
+            if char in alphabet:
+                total += (alphabet.index(char) + 1) * idx
 
     return total
 
@@ -79,13 +124,15 @@ def get_letter_order(letters: str, language: str = 'ar') -> dict:
     if not letters:
         return {}
 
-    if language == 'ar':
+    lang = (language or 'ar').lower().strip()
+    if lang == 'ar':
         return {letter: ARABIC_ALPHABET_ORDER.get(letter, 0) for letter in letters if letter != ' '}
 
+    clean_letters = normalize_latin_text(letters, uppercase=True)
     alphabet = 'abcdefghijklmnopqrstuvwxyz'
     return {
         letter: alphabet.index(letter.lower()) + 1
-        for letter in letters if letter.lower() in alphabet
+        for letter in clean_letters if letter.lower() in alphabet
     }
 
 
@@ -94,17 +141,21 @@ def get_letter_images(letters: str, language: str = 'ar') -> list:
     if not letters:
         return []
 
+    lang = (language or 'ar').lower().strip()
     base_url = "/static/letters"
     images = []
-    for letter in letters:
-        if letter == ' ':
-            continue
-        if language == 'ar':
+    if lang == 'ar':
+        for letter in letters:
+            if letter == ' ':
+                continue
             name = ARABIC_LETTER_NAMES.get(letter, letter)
             filename = f"lettre_ar_{name}.png"
-        else:
-            filename = f"lettre_fr_{letter.lower()}.png"
-        images.append(f"{base_url}/{filename}")
+            images.append(f"{base_url}/{filename}")
+    else:
+        clean_letters = normalize_latin_text(letters, uppercase=False)
+        for letter in clean_letters:
+            if 'a' <= letter <= 'z':
+                images.append(f"{base_url}/lettre_fr_{letter}.png")
 
     return images
 
@@ -126,12 +177,17 @@ def evaluate_submission(submitted_word: str, target_word: str, suggested_price: 
     - صحة السعر المقترح
     - النتيجة النهائية المستحقة
     """
-    calculated_price = calculate_word_price(submitted_word, language)
+    lang = (language or 'ar').lower().strip()
+    calculated_price = calculate_word_price(submitted_word, lang)
     is_price_correct = (calculated_price == suggested_price) and (suggested_price > 0)
 
     # التحقق من أن الكلمة مطابقة أو مقبولة
-    clean_submitted = normalize_arabic_text(submitted_word).replace(" ", "")
-    clean_target = normalize_arabic_text(target_word).replace(" ", "")
+    if lang == 'ar':
+        clean_submitted = normalize_arabic_text(submitted_word).replace(" ", "")
+        clean_target = normalize_arabic_text(target_word).replace(" ", "")
+    else:
+        clean_submitted = normalize_latin_text(submitted_word, uppercase=True)
+        clean_target = normalize_latin_text(target_word, uppercase=True)
 
     is_word_accepted = (clean_submitted == clean_target) if target_word else True
 
