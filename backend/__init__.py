@@ -323,6 +323,14 @@ def create_app(config_class=Config):
                             created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
                         )
                     """))
+                    # مزامنة تسلسلات SERIAL لجميع الجداول في PostgreSQL لمنع خطأ UniqueViolation (Key id already exists)
+                    for tbl in ('institution', 'quote', 'room', 'player', 'answer', 'game', 'renewal_request'):
+                        try:
+                            conn.execute(text(
+                                f"SELECT setval(pg_get_serial_sequence('{tbl}', 'id'), COALESCE((SELECT MAX(id) FROM {tbl}), 0) + 1, false)"
+                            ))
+                        except Exception as seq_err:
+                            print(f"ℹ️ [ملاحظة مزامنة التسلسل لجدول {tbl}]: {seq_err}")
                     conn.commit()
                 print("🐘 [Supabase PostgreSQL] تم التحقق من سلامة الجداول وحقول التجديد وصلاحية المؤسسة بنجاح.")
         except Exception as mig_err:
